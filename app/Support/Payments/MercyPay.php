@@ -45,7 +45,7 @@ class MercyPay
                 'success_url' => $successUrl,
                 'cancel_url' => $cancelUrl,
                 'payment_method_types' => ['mobile_money'],
-                'allowed_countries' => ['CMR'],
+                // Sans allowed_countries : tous les pays Mobile Money ouverts chez Mercy Pay
                 'metadata' => ['order' => $order->uuid],
             ])));
     }

@@ -47,9 +47,12 @@ class MercyPayTest extends TestCase
         ]);
     }
 
-    private function remote(array $with = []): void
+    private function remote(array $with = [], array $session = []): void
     {
-        Http::fake(['mercy-pay.com/api/v1/payments/pay_1' => Http::response([
+        Http::fake(['mercy-pay.com/api/v1/checkout_sessions/cs_1' => Http::response([
+            'id' => 'cs_1', 'status' => 'completed', 'amount' => 14500, 'currency' => 'XAF', 'livemode' => false,
+            'payment' => ['id' => 'pay_1'], ...$session,
+        ]), 'mercy-pay.com/api/v1/payments/pay_1' => Http::response([
             'id' => 'pay_1', 'status' => 'succeeded', 'checkout_session' => 'cs_1', 'amount' => 14500, 'currency' => 'XAF',
             'livemode' => false, 'mobile_money_provider' => 'MTN_MOMO_CMR', ...$with,
         ])]);
@@ -113,11 +116,11 @@ class MercyPayTest extends TestCase
     public function test_a_payment_that_does_not_match_is_never_activated()
     {
         $admin = User::factory()->superAdmin()->create();
-        foreach ([['amount' => 100], ['currency' => 'EUR'], ['checkout_session' => 'cs_autre'], ['livemode' => true]] as $i => $wrong) {
+        foreach ([[['amount' => 100], []], [['checkout_session' => 'cs_autre'], []], [['livemode' => true], []], [[], ['amount' => 100]], [['currency' => 'CDF'], ['currency' => 'CDF']]] as $i => $wrong) {
             SubscriptionOrder::query()->delete();
             $order = $this->order();
             Http::swap(new Factory);
-            $this->remote($wrong);
+            $this->remote(...$wrong);
             $this->hook($this->event(id: "evt_{$i}"))->assertOk();
 
             $this->assertSame(SubscriptionOrder::REVIEW, $order->fresh()->status, json_encode($wrong));
@@ -125,6 +128,17 @@ class MercyPayTest extends TestCase
         }
         $this->assertSame(0, SubscriptionPayment::count());
         Notification::assertSentTo($admin, LiveNotification::class);
+    }
+
+    public function test_a_payment_converted_to_another_currency_is_accepted_at_the_price_asked()
+    {
+        $order = $this->order();
+        $this->remote(['amount' => 6543210, 'currency' => 'CDF', 'mobile_money_country' => 'COD', 'mobile_money_provider' => 'VODACOM_MPESA_COD']);
+        $this->hook($this->event())->assertOk();
+
+        $payment = SubscriptionPayment::sole();
+        $this->assertSame([14500, 'XAF', 'mobile_money'], [$payment->amount, $payment->currency, $payment->method]);
+        $this->assertSame('CDF', $order->fresh()->details['charged']['currency']);
     }
 
     public function test_the_webhook_alone_is_not_trusted()
@@ -197,7 +211,6 @@ class MercyPayTest extends TestCase
         SubscriptionOrder::query()->update(['created_at' => now()->subMinutes(45)]);
         $this->remote();
         Http::fake([
-            'mercy-pay.com/api/v1/checkout_sessions/cs_1' => Http::response(['status' => 'completed', 'payment' => ['id' => 'pay_1']]),
             'mercy-pay.com/api/v1/checkout_sessions/cs_2' => Http::response(['status' => 'expired', 'payment' => null]),
         ]);
 
@@ -206,7 +219,7 @@ class MercyPayTest extends TestCase
         $this->assertSame(SubscriptionOrder::EXPIRED, $expired->fresh()->status);
     }
 
-    public function test_the_client_offers_mobile_money_in_cameroon_only_and_reports_errors_without_the_key()
+    public function test_the_client_offers_mobile_money_in_every_open_country_and_reports_errors_without_the_key()
     {
         $order = $this->order();
         Http::fake(['mercy-pay.com/api/v1/checkout_sessions' => Http::sequence()
@@ -214,7 +227,7 @@ class MercyPayTest extends TestCase
             ->push(['error' => ['code' => 'validation_failed']], 422)]);
 
         $this->assertSame('cs_9', (new MercyPay)->createSession($order, 'https://motriks.com/ok', 'https://motriks.com/non')['id']);
-        Http::assertSent(fn ($r) => $r['payment_method_types'] === ['mobile_money'] && $r['allowed_countries'] === ['CMR']
+        Http::assertSent(fn ($r) => $r['payment_method_types'] === ['mobile_money'] && ! isset($r['allowed_countries'])
             && $r['amount'] === 14500 && $r['metadata']['order'] === $order->uuid && $r->hasHeader('Idempotency-Key') && $r->hasHeader('Authorization', 'Bearer mp_sandbox_test'));
 
         try {

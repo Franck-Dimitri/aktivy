@@ -40,6 +40,7 @@ class SubscriptionPayment extends Model
     public const METHODS = [
         'orange_money' => 'Orange Money',
         'mtn_momo' => 'MTN Mobile Money',
+        'mobile_money' => 'Mobile Money',
         'virement' => 'Virement bancaire',
         'especes' => 'Espèces',
         'cheque' => 'Chèque',

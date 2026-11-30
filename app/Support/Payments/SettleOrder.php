@@ -15,8 +15,6 @@ use App\Support\Notifications\Notify;
  */
 class SettleOrder
 {
-    private const METHODS = ['MTN_MOMO_CMR' => 'mtn_momo', 'ORANGE_CMR' => 'orange_money'];
-
     public function __construct(private MercyPay $mercyPay, private ActivateSubscription $activate) {}
 
     /** Résultat : paid, already, pending ou review. */
@@ -35,15 +33,19 @@ class SettleOrder
 
         // Jamais sur la foi du seul webhook
         $remote = $this->mercyPay->payment($paymentId);
+        $session = $this->mercyPay->session((string) $order->checkout_session);
 
-        if (($remote['status'] ?? null) !== 'succeeded') {
+        if (($remote['status'] ?? null) !== 'succeeded' || ($session['status'] ?? null) !== 'completed') {
             return 'pending';
         }
 
         $same = ($remote['id'] ?? null) === $paymentId
             && ($remote['checkout_session'] ?? null) === $order->checkout_session
-            && (int) ($remote['amount'] ?? -1) === $order->amount
-            && ($remote['currency'] ?? null) === $order->currency
+            // Hors XAF, le paiement porte le montant converti en monnaie locale : seule la session garde le prix demandé
+            && (int) ($session['amount'] ?? -1) === $order->amount
+            && ($session['currency'] ?? null) === $order->currency
+            && (($remote['currency'] ?? null) !== $order->currency || (int) ($remote['amount'] ?? -1) === $order->amount)
+            && ($session['livemode'] ?? $order->livemode) === $order->livemode
             && ($remote['livemode'] ?? null) === $order->livemode;
 
         if (! $same) {
@@ -72,7 +74,7 @@ class SettleOrder
                 return [
                     'amount' => $order->amount,
                     'currency' => $order->currency,
-                    'method' => self::METHODS[$remote['mobile_money_provider'] ?? ''] ?? 'autre',
+                    'method' => self::method((string) ($remote['mobile_money_provider'] ?? '')),
                     'plan' => $order->plan,
                     'extra_packs' => $order->extra_packs,
                     'supervisor_packs' => $order->supervisor_packs,
@@ -82,10 +84,12 @@ class SettleOrder
                     'period_end' => $period['end'],
                 ];
             },
-            function ($payment) use ($order, $paymentId, &$outcome) {
+            function ($payment) use ($order, $paymentId, $remote, &$outcome) {
                 $order->update([
                     'status' => SubscriptionOrder::PAID, 'payment_reference' => $paymentId, 'failure_code' => null,
                     'paid_at' => now(), 'subscription_payment_id' => $payment->id,
+                    // Montant réellement prélevé, en unités mineures de la monnaie du payeur
+                    'details' => [...($order->details ?? []), 'charged' => array_intersect_key($remote, array_flip(['amount', 'currency', 'mobile_money_country', 'mobile_money_provider']))],
                 ]);
                 $outcome = 'paid';
             },
@@ -94,6 +98,15 @@ class SettleOrder
         return $outcome === 'review'
             ? $this->review($order, $paymentId, 'le forfait ne peut pas être activé automatiquement')
             : $outcome;
+    }
+
+    private static function method(string $provider): string
+    {
+        return match (true) {
+            str_starts_with($provider, 'MTN_') => 'mtn_momo',
+            str_starts_with($provider, 'ORANGE_') => 'orange_money',
+            default => 'mobile_money',
+        };
     }
 
     private function review(SubscriptionOrder $order, string $paymentId, string $why): string

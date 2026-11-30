@@ -20,7 +20,15 @@ return [
     'recommended' => 'business',
 
     // Opérateurs Mobile Money ouverts chez Mercy Pay (docs.mercy-pay.com/payments/overview), et nombre de pays
-    'operators' => ['MTN MoMo', 'Orange Money', 'Airtel Money', 'Moov Money', 'M-Pesa', 'Free Money', 'Zamtel'],
+    'operators' => [
+        ['name' => 'MTN MoMo', 'url' => '/images/operators/mtn.webp'],
+        ['name' => 'Orange Money', 'url' => '/images/operators/orange-money.svg'],
+        ['name' => 'Airtel Money', 'url' => '/images/operators/airtel-money.webp'],
+        ['name' => 'Moov Money', 'url' => '/images/operators/moov-money.webp'],
+        ['name' => 'M-Pesa', 'url' => '/images/operators/mpesa.webp'],
+        ['name' => 'Free Money', 'url' => '/images/operators/free-money.webp'],
+        ['name' => 'Zamtel', 'url' => '/images/operators/zamtel.webp'],
+    ],
     'countries' => 13,
 
     'packs' => [

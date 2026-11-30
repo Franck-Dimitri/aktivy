@@ -11,7 +11,7 @@ export function TrustBar({
     operators,
     countries,
 }: {
-    operators: string[];
+    operators: { name: string; url: string }[];
     countries: number;
 }) {
     return (
@@ -35,12 +35,18 @@ export function TrustBar({
                     aria-label="Opérateurs Mobile Money"
                     className="mt-3 flex flex-wrap justify-center gap-2"
                 >
-                    {operators.map((name) => (
+                    {operators.map((o) => (
                         <li
-                            key={name}
-                            className="rounded-full border border-border bg-card px-4 py-2 text-sm font-bold text-foreground"
+                            key={o.name}
+                            className="flex h-14 w-20 items-center justify-center rounded-xl border border-border bg-white p-2"
                         >
-                            {name}
+                            <img
+                                src={o.url}
+                                alt={o.name}
+                                title={o.name}
+                                loading="lazy"
+                                className="max-h-full max-w-full object-contain"
+                            />
                         </li>
                     ))}
                 </ul>

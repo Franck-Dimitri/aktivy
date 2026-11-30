@@ -98,9 +98,9 @@ Route::get('/', function (Request $request) use ($paymentLogos, $payable) {
 Route::get('/accueil', fn () => redirect('/', 301))->name('landing');
 
 // Page Tarifs
-// Abonnements payables par Mobile Money seulement : pas de logos de cartes ici
+// Pied de page : les opérateurs acceptés, sans cartes (abonnements payables par Mobile Money)
 Route::get('/tarifs', fn () => PublicPages::render('pricing', [
-    'paymentLogos' => array_values(array_filter($paymentLogos(), fn (array $l) => ! preg_match('/visa|master/i', $l['name']))),
+    'paymentLogos' => config('plans.operators'),
     'pricing' => PlanPresenter::pricing(),
     // Gérant connecté qui peut payer en ligne : les boutons mènent au paiement
     'payable' => $payable(request()->user()),

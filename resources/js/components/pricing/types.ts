@@ -38,7 +38,7 @@ export type Pricing = {
     trial_days: number;
     recommended: PlanKey;
     /** Opérateurs Mobile Money acceptés. */
-    operators: string[];
+    operators: { name: string; url: string }[];
     countries: number;
 };
 

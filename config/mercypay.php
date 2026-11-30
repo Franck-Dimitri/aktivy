@@ -17,6 +17,12 @@ return [
      */
     'sandbox_companies' => array_filter(explode(',', (string) env('MERCYPAY_SANDBOX_COMPANIES', 'ekotto-distribution'))),
 
+    /*
+     * Essai en argent réel à petit montant, pour une seule entreprise : « slug:montant » (ex. ekotto-distribution:105).
+     * Vide : prix normaux pour tous. À retirer après l'essai.
+     */
+    'test_price' => (string) env('MERCYPAY_TEST_PRICE', ''),
+
     'webhook_secret' => env('MERCYPAY_WEBHOOK_SECRET'),
 
     'base_url' => env('MERCYPAY_BASE_URL', 'https://mercy-pay.com'),

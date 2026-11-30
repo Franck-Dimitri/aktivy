@@ -70,6 +70,21 @@ class CheckoutTest extends TestCase
         $this->assertSame(Plan::Starter, $this->company->fresh()->currentPlan());
     }
 
+    public function test_a_test_price_only_applies_to_the_chosen_company()
+    {
+        config(['mercypay.test_price' => 'ekotto-distribution:105']);
+        $this->assertSame(14500, SubscriptionQuote::for($this->company, Plan::Pro, 'monthly')['amount']);
+
+        $this->company->forceFill(['slug' => 'ekotto-distribution'])->save();
+        $this->assertSame(105, SubscriptionQuote::for($this->company, Plan::Pro, 'monthly')['amount']);
+        $this->assertNotNull(SubscriptionQuote::for($this->company, Plan::Starter, 'monthly')['refusal']);
+
+        foreach (['', 'ekotto-distribution', 'ekotto-distribution:0', 'ekotto-distribution:abc', ':105'] as $bad) {
+            config(['mercypay.test_price' => $bad]);
+            $this->assertSame(14500, SubscriptionQuote::for($this->company, Plan::Pro, 'monthly')['amount'], $bad);
+        }
+    }
+
     public function test_paying_twice_reuses_the_open_order()
     {
         $this->fakeSession();

@@ -29,8 +29,14 @@ class SubscriptionQuote
             $lines[] = ['label' => "{$supervisorPacks} pack".($supervisorPacks > 1 ? 's' : '')." superviseur, {$duration}", 'amount' => $supervisorPacks * Plan::supervisorPackPrice() * $factor];
         }
 
-        $total = array_sum(array_column($lines, 'amount'));
         $credit = $kind === 'upgrade' ? self::unusedValue($company) : 0;
+
+        if ($plan !== Plan::Starter && ($test = self::testPrice($company)) !== null) {
+            $lines = [['label' => "{$plan->label()}, {$duration} (prix de test)", 'amount' => $test]];
+            $credit = 0;
+        }
+
+        $total = array_sum(array_column($lines, 'amount'));
         $period = ActivateSubscription::periodFor($company, new SubscriptionOrder(['plan' => $plan, 'billing' => $billing]));
 
         $refusal = match (true) {
@@ -55,6 +61,14 @@ class SubscriptionQuote
             'period_end' => $period ? $period['end']->format('d/m/Y') : null,
             'refusal' => $refusal,
         ];
+    }
+
+    /** Prix de test de cette entreprise, s'il y en a un (config mercypay.test_price). */
+    private static function testPrice(Company $company): ?int
+    {
+        [$slug, $amount] = array_pad(explode(':', config('mercypay.test_price'), 2), 2, '');
+
+        return $slug !== '' && $slug === $company->slug && ctype_digit($amount) && (int) $amount > 0 ? (int) $amount : null;
     }
 
     /** Part non utilisée du dernier paiement de la période en cours (0 si le forfait a été accordé sans paiement). */

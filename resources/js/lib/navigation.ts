@@ -31,6 +31,7 @@ import { index as adminAudit } from '@/routes/admin/audit';
 import { index as adminSubscriptions } from '@/routes/admin/subscriptions';
 import { index as adminSupport } from '@/routes/admin/support';
 import { index as adminInvoices } from '@/routes/admin/invoices';
+import { index as adminPayments } from '@/routes/admin/payments';
 import { edit as companySettings } from '@/routes/company/settings';
 import { subscription as companySubscription } from '@/routes/company';
 import { index as companyInvoices } from '@/routes/company/invoices';
@@ -188,6 +189,11 @@ function baseMenu(role: Role): MenuGroup[] {
                         title: 'Abonnements',
                         icon: CreditCard,
                         href: adminSubscriptions().url,
+                    },
+                    {
+                        title: 'Paiements en ligne',
+                        icon: CreditCard,
+                        href: adminPayments().url,
                     },
                     {
                         title: 'Factures',

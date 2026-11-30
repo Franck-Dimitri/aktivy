@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DocumentController;
 use App\Http\Controllers\Admin\ImpersonationController;
 use App\Http\Controllers\Admin\InvoiceController as AdminInvoiceController;
+use App\Http\Controllers\Admin\OnlinePaymentController;
 use App\Http\Controllers\Admin\SubscriptionController as AdminSubscriptionController;
 use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\Admin\TrafficController;
@@ -200,6 +201,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('entreprises/{company}/paiements', [AdminSubscriptionController::class, 'store'])->name('subscriptions.payments.store');
             Route::post('entreprises/{company}/relance', [AdminSubscriptionController::class, 'remind'])->name('subscriptions.remind');
             Route::get('factures/{payment}', [AdminSubscriptionController::class, 'invoice'])->name('subscriptions.invoice');
+
+            // Paiements en ligne (Mercy Pay) : commandes, événements, vérification
+            Route::get('paiements', [OnlinePaymentController::class, 'index'])->name('payments.index');
+            Route::post('paiements/{order}/verifier', [OnlinePaymentController::class, 'verify'])->middleware('throttle:20,1')->name('payments.verify');
+            Route::post('paiements/{order}/traite', [OnlinePaymentController::class, 'resolve'])->name('payments.resolve');
+            Route::post('paiements/evenements/{event}/reprendre', [OnlinePaymentController::class, 'replay'])->name('payments.replay');
 
             // Toutes les factures émises par Motriks, et leur aperçu (PDF affiché dans l'application)
             Route::get('factures', [AdminInvoiceController::class, 'index'])->name('invoices.index');

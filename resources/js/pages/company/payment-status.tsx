@@ -16,7 +16,7 @@ import { download } from '@/routes/company/invoices';
 
 type Order = {
     uuid: string;
-    status: 'pending' | 'paid' | 'failed' | 'expired' | 'review';
+    status: 'pending' | 'paid' | 'failed' | 'expired' | 'review' | 'resolved';
     label: string;
     plan: PlanKey;
     amount: number;
@@ -68,27 +68,36 @@ export default function PaymentStatus({
                       : `${order.label} est actif`,
                   `${order.scheduled ? `Il démarre le ${order.period_start}. ` : ''}Jusqu’au ${order.period_end}. Votre facture est prête.`,
               ] as const)
-            : order.status === 'review'
+            : order.status === 'resolved'
               ? ([
-                    Clock3,
-                    'text-amber-600',
-                    'Paiement reçu, vérification en cours',
-                    'Notre équipe doit confirmer votre paiement. Ne payez pas une seconde fois.',
+                    CheckCircle2,
+                    'text-brand-text',
+                    'Paiement traité',
+                    'Notre équipe a traité votre paiement. Écrivez-nous pour toute question.',
                 ] as const)
-              : pending && !canceled && !failure
+              : order.status === 'review'
                 ? ([
                       Clock3,
                       'text-amber-600',
-                      'Paiement en cours de confirmation',
-                      'Approuvez le paiement sur votre téléphone si ce n’est pas fait. Cette page se met à jour toute seule.',
+                      'Paiement reçu, vérification en cours',
+                      'Notre équipe doit confirmer votre paiement. Ne payez pas une seconde fois.',
                   ] as const)
-                : ([
-                      XCircle,
-                      'text-red-600',
-                      pending ? 'Paiement non terminé' : 'Paiement non abouti',
-                      failure ??
-                          'Aucun paiement n’a été confirmé. Vous pouvez recommencer.',
-                  ] as const);
+                : pending && !canceled && !failure
+                  ? ([
+                        Clock3,
+                        'text-amber-600',
+                        'Paiement en cours de confirmation',
+                        'Approuvez le paiement sur votre téléphone si ce n’est pas fait. Cette page se met à jour toute seule.',
+                    ] as const)
+                  : ([
+                        XCircle,
+                        'text-red-600',
+                        pending
+                            ? 'Paiement non terminé'
+                            : 'Paiement non abouti',
+                        failure ??
+                            'Aucun paiement n’a été confirmé. Vous pouvez recommencer.',
+                    ] as const);
 
     return (
         <>

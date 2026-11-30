@@ -44,6 +44,18 @@ class SubscriptionOrder extends Model
     /** Payée, mais quelque chose ne correspond pas : décision humaine. */
     public const REVIEW = 'review';
 
+    /** « À vérifier » réglée à la main par un administrateur. */
+    public const RESOLVED = 'resolved';
+
+    public const LABELS = [
+        self::PAID => 'Payée',
+        self::PENDING => 'En attente',
+        self::REVIEW => 'À vérifier',
+        self::FAILED => 'Non ouverte',
+        self::EXPIRED => 'Expirée',
+        self::RESOLVED => 'Traitée',
+    ];
+
     protected $attributes = ['status' => self::PENDING];
 
     protected function casts(): array

@@ -18,14 +18,14 @@ class SettleOrder
     public function __construct(private MercyPay $mercyPay, private ActivateSubscription $activate) {}
 
     /** Résultat : paid, already, pending ou review. */
-    public function settle(SubscriptionOrder $order, string $paymentId): string
+    public function settle(SubscriptionOrder $order, string $paymentId, bool $force = false): string
     {
-        if ($order->status === SubscriptionOrder::PAID && $order->payment_reference === $paymentId) {
+        if (in_array($order->status, [SubscriptionOrder::PAID, SubscriptionOrder::RESOLVED], true) && $order->payment_reference === $paymentId) {
             return 'already';
         }
 
         // Déjà signalée à l'administrateur : pas de seconde alerte pour le même paiement
-        if ($order->status === SubscriptionOrder::REVIEW && $order->payment_reference === $paymentId) {
+        if (! $force && $order->status === SubscriptionOrder::REVIEW && $order->payment_reference === $paymentId) {
             return 'review';
         }
 
@@ -59,7 +59,7 @@ class SettleOrder
             function ($company) use ($order, $paymentId, $remote, &$outcome) {
                 // Sous verrou : un autre traitement a pu passer juste avant
                 $order->refresh();
-                if ($order->status === SubscriptionOrder::PAID) {
+                if (in_array($order->status, [SubscriptionOrder::PAID, SubscriptionOrder::RESOLVED], true)) {
                     $outcome = $order->payment_reference === $paymentId ? 'already' : 'review';
 
                     return null;
@@ -91,7 +91,7 @@ class SettleOrder
                     'status' => SubscriptionOrder::PAID, 'payment_reference' => $paymentId, 'failure_code' => null,
                     'paid_at' => now(), 'subscription_payment_id' => $payment->id,
                     // Montant réellement prélevé, en unités mineures de la monnaie du payeur
-                    'details' => [...($order->details ?? []), 'charged' => array_intersect_key($remote, array_flip(['amount', 'currency', 'mobile_money_country', 'mobile_money_provider']))],
+                    'details' => [...($order->details ?? []), 'charged' => array_intersect_key($remote, array_flip(['amount', 'currency', 'mobile_money_country', 'mobile_money_provider', 'fee_amount', 'net_amount']))],
                 ]);
                 $outcome = 'paid';
             },
@@ -107,9 +107,10 @@ class SettleOrder
     }
 
     /** Relit la session d'une commande en attente : paie, ferme, ou ne change rien. */
-    public function check(SubscriptionOrder $order): void
+    public function check(SubscriptionOrder $order, bool $force = false): void
     {
-        if ($order->status !== SubscriptionOrder::PENDING || ! $order->checkout_session || $order->livemode !== MercyPay::livemode()) {
+        $open = $force ? [SubscriptionOrder::PENDING, SubscriptionOrder::EXPIRED, SubscriptionOrder::REVIEW] : [SubscriptionOrder::PENDING];
+        if (! in_array($order->status, $open, true) || ! $order->checkout_session || $order->livemode !== MercyPay::livemode()) {
             return;
         }
 
@@ -117,10 +118,10 @@ class SettleOrder
         $payment = $session['payment']['id'] ?? null;
 
         if (($session['status'] ?? null) === 'completed' && $payment) {
-            $this->settle($order, $payment);
-        } elseif (in_array($session['status'] ?? null, ['expired', 'cancelled'], true)
+            $this->settle($order, $payment, $force);
+        } elseif ($order->status === SubscriptionOrder::PENDING && (in_array($session['status'] ?? null, ['expired', 'cancelled'], true)
             // Session abandonnée : Mercy Pay la laisse « created » même après son expiration
-            || (($session['status'] ?? null) === 'created' && ! $payment && $order->created_at->lt(now()->subMinutes(45)))) {
+            || (($session['status'] ?? null) === 'created' && ! $payment && $order->created_at->lt(now()->subMinutes(45))))) {
             $order->update(['status' => SubscriptionOrder::EXPIRED]);
         }
     }
@@ -137,7 +138,7 @@ class SettleOrder
     private function review(SubscriptionOrder $order, string $paymentId, string $why): string
     {
         // Une commande déjà payée le reste : seul le second paiement est à traiter
-        if ($order->status !== SubscriptionOrder::PAID) {
+        if (! in_array($order->status, [SubscriptionOrder::PAID, SubscriptionOrder::RESOLVED], true)) {
             $order->update(['status' => SubscriptionOrder::REVIEW, 'payment_reference' => $paymentId]);
         }
         self::alert("Paiement {$paymentId} de {$order->company->name} à vérifier : {$why}.");

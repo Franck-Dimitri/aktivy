@@ -214,12 +214,12 @@ class LiveNotification extends TextNotification
 
     public static function onlinePayment(Company $company, string $plan, int $amount): self
     {
-        return new self('online_payment', 'module', "Paiement en ligne · {$company->name}", "{$plan} : ".PdfDocument::money($amount, 'XAF').' reçus par Mobile Money.', 'admin.subscriptions.index');
+        return new self('online_payment', 'module', "Paiement en ligne · {$company->name}", "{$plan} : ".PdfDocument::money($amount, 'XAF').' reçus par Mobile Money.', 'admin.payments.index');
     }
 
     public static function paymentAlert(string $message): self
     {
-        return new self('payment_alert', 'module', 'Paiement à vérifier', $message, 'admin.subscriptions.index');
+        return new self('payment_alert', 'module', 'Paiement à vérifier', $message, 'admin.payments.index');
     }
 
     public static function moduleDeactivated(string $module): self

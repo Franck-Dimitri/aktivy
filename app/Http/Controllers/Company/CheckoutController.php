@@ -148,7 +148,7 @@ class CheckoutController extends Controller
         $order->update([
             'checkout_session' => $session['id'],
             'checkout_url' => $session['checkout_url'],
-            'expires_at' => isset($session['expires_at']) ? Carbon::parse($session['expires_at']) : now()->addMinutes(30),
+            'expires_at' => isset($session['expires_at']) ? Carbon::parse($session['expires_at'])->setTimezone(config('app.timezone')) : now()->addMinutes(30),
         ]);
 
         return $order;

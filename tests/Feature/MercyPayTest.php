@@ -141,6 +141,21 @@ class MercyPayTest extends TestCase
         $this->assertSame('CDF', $order->fresh()->details['charged']['currency']);
     }
 
+    public function test_real_payment_events_carry_our_metadata_instead_of_the_session()
+    {
+        $order = $this->order();
+        $data = ['checkout_session' => null, 'metadata' => ['order' => $order->uuid]];
+        $this->hook($this->event('payment.failed', [...$data, 'failure_code' => 'payment_not_approved']))->assertOk();
+        $this->assertSame('payment_not_approved', $order->fresh()->failure_code);
+
+        $this->remote();
+        $this->hook($this->event('payment.succeeded', $data, 'evt_2'))->assertOk();
+        $this->assertSame(SubscriptionOrder::PAID, $order->fresh()->status);
+
+        $this->hook($this->event('payment.succeeded', ['checkout_session' => null, 'metadata' => ['order' => "x' or 1=1"]], 'evt_3'))->assertOk();
+        $this->assertSame(1, SubscriptionPayment::count());
+    }
+
     public function test_the_webhook_alone_is_not_trusted()
     {
         $order = $this->order();

@@ -8,6 +8,7 @@ use App\Support\Payments\MercyPay;
 use App\Support\Payments\SettleOrder;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Str;
 use Throwable;
 
 class ProcessMercyPayEvent implements ShouldQueue
@@ -37,8 +38,8 @@ class ProcessMercyPayEvent implements ShouldQueue
         $data = $event->payload['data'] ?? [];
 
         match ($event->type) {
-            'payment.succeeded' => $this->succeeded($event, $settle, $data['checkout_session'] ?? null, $data['id'] ?? null),
-            'checkout_session.completed' => $this->succeeded($event, $settle, $data['id'] ?? null,
+            'payment.succeeded' => $this->succeeded($event, $settle, self::order($data), $data['id'] ?? null),
+            'checkout_session.completed' => $this->succeeded($event, $settle, SubscriptionOrder::firstWhere('checkout_session', (string) ($data['id'] ?? '')),
                 $mercyPay->session((string) ($data['id'] ?? ''))['payment']['id'] ?? null),
             'payment.failed' => $this->failedPayment($event, $data),
             'payment.refunded', 'payment.disputed', 'payment.dispute_closed', 'refund.succeeded', 'refund.failed' => $this->attention($event, $data),
@@ -46,12 +47,27 @@ class ProcessMercyPayEvent implements ShouldQueue
         };
     }
 
-    private function succeeded(PaymentWebhookEvent $event, SettleOrder $settle, ?string $session, ?string $payment): void
+    /**
+     * Commande d'un paiement : sa session, ou nos metadata quand l'événement ne porte pas la session (cas réel).
+     * SettleOrder vérifie ensuite auprès de Mercy Pay que ce paiement est bien celui de cette session.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private static function order(array $data): ?SubscriptionOrder
     {
-        $order = $session ? SubscriptionOrder::where('checkout_session', $session)->first() : null;
+        if ($session = $data['checkout_session'] ?? null) {
+            return SubscriptionOrder::firstWhere('checkout_session', (string) $session);
+        }
 
+        $uuid = $data['metadata']['order'] ?? null;
+
+        return is_string($uuid) && Str::isUuid($uuid) ? SubscriptionOrder::firstWhere('uuid', $uuid) : null;
+    }
+
+    private function succeeded(PaymentWebhookEvent $event, SettleOrder $settle, ?SubscriptionOrder $order, ?string $payment): void
+    {
         if (! $order || ! $payment) {
-            SettleOrder::alert('Paiement '.($payment ?? $session ?? $event->event_id).' reçu sans commande correspondante.');
+            SettleOrder::alert('Paiement '.($payment ?? $event->event_id).' reçu sans commande correspondante.');
             $this->close($event, 'ignored', 'commande introuvable');
 
             return;
@@ -63,9 +79,10 @@ class ProcessMercyPayEvent implements ShouldQueue
     /** Le client peut réessayer dans la même session : la commande reste ouverte. */
     private function failedPayment(PaymentWebhookEvent $event, array $data): void
     {
-        SubscriptionOrder::where('checkout_session', $data['checkout_session'] ?? '')
-            ->where('status', SubscriptionOrder::PENDING)
-            ->update(['failure_code' => mb_substr((string) ($data['failure_code'] ?? 'unspecified_failure'), 0, 60)]);
+        $order = self::order($data);
+        if ($order?->status === SubscriptionOrder::PENDING) {
+            $order->update(['failure_code' => mb_substr((string) ($data['failure_code'] ?? 'unspecified_failure'), 0, 60)]);
+        }
 
         $this->close($event, 'processed');
     }

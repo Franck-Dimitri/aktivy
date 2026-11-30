@@ -39,7 +39,7 @@ class CheckoutTest extends TestCase
     private function fakeSession(string $url = 'https://mercy-pay.com/c/cs_1', int $status = 201): void
     {
         Http::fake(['mercy-pay.com/api/v1/checkout_sessions' => Http::response(
-            $status < 300 ? ['data' => ['id' => 'cs_1', 'checkout_url' => $url, 'expires_at' => now()->addMinutes(30)->toIso8601String()]] : ['error' => ['code' => 'server_error']], $status,
+            $status < 300 ? ['data' => ['id' => 'cs_1', 'checkout_url' => $url, 'expires_at' => now()->addMinutes(30)->utc()->toIso8601String()]] : ['error' => ['code' => 'server_error']], $status,
         )]);
     }
 
@@ -62,6 +62,8 @@ class CheckoutTest extends TestCase
         $this->pay('pro', 'annual')->assertRedirect('https://mercy-pay.com/c/cs_1');
 
         $order = SubscriptionOrder::sole();
+        // Heure donnée en UTC, gardée à l'heure de l'application
+        $this->assertEqualsWithDelta(30, now()->diffInMinutes($order->expires_at), 1);
         $this->assertSame([145000, 'annual', 'pending', 'cs_1', false], [$order->amount, $order->billing, $order->status, $order->checkout_session, $order->livemode]);
         Http::assertSent(fn ($r) => $r['amount'] === 145000);
         // Rien n'est actif avant la confirmation

@@ -8,6 +8,7 @@ import { PlanCard } from '@/components/pricing/plan-card';
 import { PlanComparator } from '@/components/pricing/plan-comparator';
 import { TrustBar } from '@/components/pricing/trust-bar';
 import {
+    checkoutUrl,
     outlineButton,
     solidButton,
     whatsappLink,
@@ -38,8 +39,26 @@ const FAQ = [
     },
 ];
 
-function PlanAction({ plan, solid }: { plan: PricingPlan; solid: boolean }) {
+function PlanAction({
+    plan,
+    solid,
+    payable,
+    billing,
+}: {
+    plan: PricingPlan;
+    solid: boolean;
+    payable: boolean;
+    billing: Billing;
+}) {
     const className = solid ? solidButton : outlineButton;
+
+    if (payable && plan.price > 0) {
+        return (
+            <Link href={checkoutUrl(plan.key, billing)} className={className}>
+                Choisir {plan.short}
+            </Link>
+        );
+    }
 
     if (plan.key === 'entreprise') {
         return (
@@ -68,8 +87,10 @@ function PlanAction({ plan, solid }: { plan: PricingPlan; solid: boolean }) {
 export default function PricingPage({
     pricing,
     paymentLogos,
+    payable = false,
 }: {
     pricing: Pricing;
+    payable?: boolean;
     paymentLogos?: { name: string; url: string }[];
 }) {
     const [billing, setBilling] = useState<Billing>('monthly');
@@ -139,6 +160,8 @@ export default function PricingPage({
                                     recommended={recommended}
                                     action={
                                         <PlanAction
+                                            payable={payable}
+                                            billing={billing}
                                             plan={plan}
                                             solid={recommended}
                                         />
@@ -174,6 +197,8 @@ export default function PricingPage({
                                 initialB={pricing.recommended}
                                 renderAction={(plan) => (
                                     <PlanAction
+                                        payable={payable}
+                                        billing={billing}
                                         plan={plan}
                                         solid={plan.key === pricing.recommended}
                                     />

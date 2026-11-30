@@ -24,6 +24,8 @@ class BlockWhileImpersonating
         'two-factor.*',
         'passkey.store',
         'passkey.destroy',
+        // Payer engage l'argent du client
+        'company.checkout.store',
     ];
 
     public function handle(Request $request, Closure $next): Response
@@ -36,7 +38,7 @@ class BlockWhileImpersonating
             && (! $request->isMethodSafe() || $reveals2fa)
             && $request->routeIs(...self::BLOCKED)) {
             if ($request->header('X-Inertia')) {
-                return back()->with('error', 'Action impossible pendant une connexion « en tant que » : seul le gérant peut modifier ses réglages personnels.');
+                return back()->with('error', 'Action impossible pendant une connexion « en tant que » : seul le gérant peut modifier ses réglages personnels ou payer.');
             }
 
             abort(403, 'Action impossible pendant une connexion « en tant que ».');

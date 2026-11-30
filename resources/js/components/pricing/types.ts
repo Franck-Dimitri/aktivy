@@ -88,6 +88,9 @@ export function bestOf(a: FeatureValue, b: FeatureValue): 'a' | 'b' | null {
 export const whatsappLink = (message: string) =>
     `${CONTACT.whatsappUrl}?text=${encodeURIComponent(message)}`;
 
+export const checkoutUrl = (plan: PlanKey, billing: Billing = 'monthly') =>
+    `/abonnement/payer?forfait=${plan}${billing === 'annual' ? '&periode=annuel' : ''}`;
+
 const FOCUS =
     'focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none';
 

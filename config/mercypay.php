@@ -11,6 +11,12 @@ return [
 
     'api_key' => env('MERCYPAY_API_KEY'),
 
+    /*
+     * Avec une clé sandbox, un numéro de test activerait un forfait gratuitement : en production, seules
+     * ces entreprises (slugs séparés par des virgules) peuvent payer en sandbox.
+     */
+    'sandbox_companies' => array_filter(explode(',', (string) env('MERCYPAY_SANDBOX_COMPANIES', 'ekotto-distribution'))),
+
     'webhook_secret' => env('MERCYPAY_WEBHOOK_SECRET'),
 
     'base_url' => env('MERCYPAY_BASE_URL', 'https://mercy-pay.com'),

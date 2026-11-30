@@ -15,7 +15,7 @@ class ReconcileOrdersCommand extends Command
 
     protected $description = 'Vérifie chez Mercy Pay les commandes d’abonnement en attente';
 
-    public function handle(MercyPay $mercyPay, SettleOrder $settle): int
+    public function handle(SettleOrder $settle): int
     {
         if (! MercyPay::configured()) {
             return self::SUCCESS;
@@ -27,16 +27,9 @@ class ReconcileOrdersCommand extends Command
             ->where('created_at', '>', now()->subDays(3))
             ->whereNotNull('checkout_session')
             ->orderBy('id')->limit(50)->get()
-            ->each(function (SubscriptionOrder $order) use ($mercyPay, $settle) {
+            ->each(function (SubscriptionOrder $order) use ($settle) {
                 try {
-                    $session = $mercyPay->session($order->checkout_session);
-                    $payment = $session['payment']['id'] ?? null;
-
-                    if (($session['status'] ?? null) === 'completed' && $payment) {
-                        $settle->settle($order, $payment);
-                    } elseif (in_array($session['status'] ?? null, ['expired', 'cancelled'], true)) {
-                        $order->update(['status' => SubscriptionOrder::EXPIRED]);
-                    }
+                    $settle->check($order);
                 } catch (MercyPayException $e) {
                     logger()->warning('[paiement] '.$e->getMessage());
                 }

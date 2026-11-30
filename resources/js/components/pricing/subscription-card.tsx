@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import { Download } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import type { InvoiceItem } from '@/components/invoices/invoice-preview';
@@ -9,6 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { formatDate, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { checkoutUrl } from './types';
 import { download } from '@/routes/company/invoices';
 import { PaymentHistory } from './payment-history';
 import { PlanBanner } from './plan-banner';
@@ -48,6 +50,8 @@ export type Subscription = {
     plan: SubscriptionState;
     pricing: Pricing;
     payments: InvoiceItem[];
+    /** Paiement en ligne ouvert pour cette entreprise ; sinon, WhatsApp. */
+    payable: boolean;
 };
 
 /**
@@ -55,7 +59,7 @@ export type Subscription = {
  * `children` : le reste du tableau de bord, placé entre le rappel et le bloc quand rien ne presse.
  */
 export function SubscriptionCard({
-    subscription: { plan, pricing, payments },
+    subscription: { plan, pricing, payments, payable },
     company,
     children,
 }: {
@@ -214,14 +218,31 @@ export function SubscriptionCard({
                                   ? 'Reprendre un forfait'
                                   : 'Changer de forfait'}
                         </button>
-                        <a
-                            href={askPayment}
-                            target="_blank"
-                            rel="noreferrer"
-                            className={outlineButton}
-                        >
-                            Payer par Mobile Money
-                        </a>
+                        {payable && paid ? (
+                            <Link
+                                href={checkoutUrl(current)}
+                                className={outlineButton}
+                            >
+                                Payer par Mobile Money
+                            </Link>
+                        ) : payable ? (
+                            <button
+                                type="button"
+                                onClick={compare}
+                                className={outlineButton}
+                            >
+                                Payer par Mobile Money
+                            </button>
+                        ) : (
+                            <a
+                                href={askPayment}
+                                target="_blank"
+                                rel="noreferrer"
+                                className={outlineButton}
+                            >
+                                Payer par Mobile Money
+                            </a>
+                        )}
                         {payments[0] && (
                             <a
                                 href={download(payments[0].uuid).url}
@@ -303,8 +324,9 @@ export function SubscriptionCard({
                 <DialogContent className="max-h-dvh overflow-y-auto rounded-none p-5 max-sm:h-dvh max-sm:max-w-none sm:max-h-[90dvh] sm:max-w-2xl sm:rounded-2xl">
                     <DialogTitle>Comparer les forfaits</DialogTitle>
                     <DialogDescription>
-                        Votre choix est transmis à notre équipe sur WhatsApp,
-                        qui active le forfait après paiement.
+                        {payable
+                            ? 'Choisissez un forfait, puis payez par Mobile Money.'
+                            : 'Votre choix est transmis à notre équipe sur WhatsApp, qui active le forfait après paiement.'}
                     </DialogDescription>
                     {comparing && (
                         <PlanComparator
@@ -317,6 +339,13 @@ export function SubscriptionCard({
                                     <span className="flex min-h-11 items-center justify-center text-center text-sm text-muted-foreground">
                                         Forfait actuel
                                     </span>
+                                ) : payable && p.price > 0 ? (
+                                    <Link
+                                        href={checkoutUrl(p.key)}
+                                        className={solidButton}
+                                    >
+                                        Choisir {p.short}
+                                    </Link>
                                 ) : (
                                     <a
                                         href={whatsappLink(

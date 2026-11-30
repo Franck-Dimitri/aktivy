@@ -84,33 +84,40 @@ class ActivateSubscription
     }
 
     /**
-     * Période ouverte par une commande payée ; null si elle ne peut pas s'appliquer sans décision humaine.
+     * Ce que ce forfait représente pour l'entreprise : new, trial (essai en cours), renewal, upgrade,
+     * downgrade, ou unlimited (forfait accordé sans date de fin).
+     */
+    public static function kind(Company $company, Plan $plan): string
+    {
+        $current = $company->currentPlan();
+        $rank = fn (Plan $p) => array_search($p, Plan::cases(), true);
+
+        return match (true) {
+            $current === Plan::Starter => 'new',
+            $company->plan_ends_on === null => 'unlimited',
+            (bool) $company->plan_trial => 'trial',
+            $plan === $current => 'renewal',
+            $rank($plan) > $rank($current) => 'upgrade',
+            default => 'downgrade',
+        };
+    }
+
+    /**
+     * Période ouverte par une commande ; null si elle ne peut pas s'appliquer sans décision humaine.
      *
      * @return array{start: CarbonImmutable, end: CarbonImmutable}|null
      */
     public static function periodFor(Company $company, SubscriptionOrder $order): ?array
     {
-        $today = CarbonImmutable::today();
-        $current = $company->currentPlan();
-        $rank = fn (Plan $plan) => array_search($plan, Plan::cases(), true);
-        $start = $today;
+        $kind = self::kind($company, $order->plan);
 
-        if ($current !== Plan::Starter) {
-            // Forfait accordé sans date de fin : un paiement ne doit pas lui en donner une
-            if ($company->plan_ends_on === null) {
-                return null;
-            }
-
-            $endsOn = CarbonImmutable::parse($company->plan_ends_on);
-
-            if ($company->plan_trial || $order->plan === $current) {
-                // Essai ou renouvellement : les jours restants sont conservés
-                $start = $endsOn;
-            } elseif ($rank($order->plan) < $rank($current)) {
-                // Forfait inférieur en cours de période : il prendrait effet trop tôt
-                return null;
-            }
+        // Un crédit déduit ne vaut que pour le changement de forfait pour lequel il a été calculé
+        if (in_array($kind, ['unlimited', 'downgrade'], true) || (($order->details['credit'] ?? 0) > 0 && $kind !== 'upgrade')) {
+            return null;
         }
+
+        // Essai ou renouvellement : les jours restants sont conservés
+        $start = in_array($kind, ['trial', 'renewal'], true) ? CarbonImmutable::parse($company->plan_ends_on) : CarbonImmutable::today();
 
         return ['start' => $start, 'end' => $start->addMonthsNoOverflow($order->months())];
     }

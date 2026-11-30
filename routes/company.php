@@ -4,6 +4,7 @@ use App\Enums\Module;
 use App\Enums\Role;
 use App\Http\Controllers\Company\ActivityController;
 use App\Http\Controllers\Company\AffectationController;
+use App\Http\Controllers\Company\CheckoutController;
 use App\Http\Controllers\Company\CompanyDocumentController;
 use App\Http\Controllers\Company\CompanySettingsController;
 use App\Http\Controllers\Company\DailyReportController;
@@ -66,6 +67,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('import/{type}', [ImportController::class, 'store'])->middleware('throttle:10,1')->name('company.import.store');
 
             Route::get('abonnement', SubscriptionController::class)->name('company.subscription');
+            // Paiement par Mobile Money (Mercy Pay)
+            Route::get('abonnement/payer', [CheckoutController::class, 'create'])->name('company.checkout.create');
+            Route::post('abonnement/payer', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('company.checkout.store');
+            Route::get('abonnement/paiement/{order}', [CheckoutController::class, 'show'])->name('company.checkout.show');
+            Route::post('abonnement/paiement/{order}/verifier', [CheckoutController::class, 'verify'])->middleware('throttle:10,1')->name('company.checkout.verify');
+
             Route::get('abonnement/factures', [InvoiceController::class, 'index'])->name('company.invoices.index');
             Route::get('abonnement/factures/{payment}/apercu', [InvoiceController::class, 'preview'])->name('company.invoices.preview');
             Route::get('abonnement/factures/{payment}', [InvoiceController::class, 'show'])->name('company.invoices.show');

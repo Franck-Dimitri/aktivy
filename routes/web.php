@@ -31,6 +31,7 @@ use App\Http\Controllers\TelegramWebhookController;
 use App\Http\Controllers\Webhooks\MercyPayWebhookController;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\VerifyMercyPaySignature;
+use App\Support\Payments\MercyPay;
 use App\Support\Plans\PlanPresenter;
 use App\Support\Seo\PublicPages;
 use Illuminate\Http\Request;
@@ -95,6 +96,8 @@ Route::get('/accueil', fn () => redirect('/', 301))->name('landing');
 Route::get('/tarifs', fn () => PublicPages::render('pricing', [
     'paymentLogos' => array_values(array_filter($paymentLogos(), fn (array $l) => ! preg_match('/visa|master/i', $l['name']))),
     'pricing' => PlanPresenter::pricing(),
+    // Gérant connecté qui peut payer en ligne : les boutons mènent au paiement
+    'payable' => ($user = request()->user())?->hasRole(Role::CompanyAdmin) && $user->company && MercyPay::available($user->company),
 ]))->name('pricing');
 
 // Plan du site pour les moteurs de recherche (pages publiques, généré à la volée)

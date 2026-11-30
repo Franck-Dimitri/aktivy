@@ -46,7 +46,8 @@ class SettleOrder
             && ($session['currency'] ?? null) === $order->currency
             && (($remote['currency'] ?? null) !== $order->currency || (int) ($remote['amount'] ?? -1) === $order->amount)
             && ($session['livemode'] ?? $order->livemode) === $order->livemode
-            && ($remote['livemode'] ?? null) === $order->livemode;
+            && ($remote['livemode'] ?? null) === $order->livemode
+            && MercyPay::allows($order->company);
 
         if (! $same) {
             return $this->review($order, $paymentId, 'le paiement ne correspond pas à la commande');
@@ -98,6 +99,23 @@ class SettleOrder
         return $outcome === 'review'
             ? $this->review($order, $paymentId, 'le forfait ne peut pas être activé automatiquement')
             : $outcome;
+    }
+
+    /** Relit la session d'une commande en attente : paie, ferme, ou ne change rien. */
+    public function check(SubscriptionOrder $order): void
+    {
+        if ($order->status !== SubscriptionOrder::PENDING || ! $order->checkout_session || $order->livemode !== MercyPay::livemode()) {
+            return;
+        }
+
+        $session = $this->mercyPay->session($order->checkout_session);
+        $payment = $session['payment']['id'] ?? null;
+
+        if (($session['status'] ?? null) === 'completed' && $payment) {
+            $this->settle($order, $payment);
+        } elseif (in_array($session['status'] ?? null, ['expired', 'cancelled'], true)) {
+            $order->update(['status' => SubscriptionOrder::EXPIRED]);
+        }
     }
 
     private static function method(string $provider): string

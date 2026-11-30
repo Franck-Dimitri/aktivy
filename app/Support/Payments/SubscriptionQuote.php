@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Support\Payments;
+
+use App\Enums\Plan;
+use App\Models\Company;
+use App\Models\SubscriptionOrder;
+
+/** Prix d'une commande, toujours calculé par le serveur. */
+class SubscriptionQuote
+{
+    /**
+     * @return array{plan: string, label: string, billing: string, kind: string, extra_packs: int, supervisor_packs: int, lines: list<array{label: string, amount: int}>, credit: int, amount: int, period_end: string|null, refusal: string|null}
+     */
+    public static function for(Company $company, Plan $plan, string $billing): array
+    {
+        $kind = ActivateSubscription::kind($company, $plan);
+        $factor = $billing === 'annual' ? (int) config('plans.annual_months') : 1;
+        // Les packs en cours suivent le forfait ; en changer se fait à part
+        $packs = $plan->acceptsPacks() ? $company->activeExtraPacks() : 0;
+        $supervisorPacks = $plan->acceptsSupervisorPacks() ? $company->activeSupervisorPacks() : 0;
+        $duration = $billing === 'annual' ? '1 an' : '1 mois';
+
+        $lines = [['label' => "{$plan->label()}, {$duration}", 'amount' => $plan->price() * $factor]];
+        if ($packs) {
+            $lines[] = ['label' => "{$packs} pack".($packs > 1 ? 's' : '')." hôtesses, {$duration}", 'amount' => $packs * Plan::packPrice() * $factor];
+        }
+        if ($supervisorPacks) {
+            $lines[] = ['label' => "{$supervisorPacks} pack".($supervisorPacks > 1 ? 's' : '')." superviseur, {$duration}", 'amount' => $supervisorPacks * Plan::supervisorPackPrice() * $factor];
+        }
+
+        $total = array_sum(array_column($lines, 'amount'));
+        $credit = $kind === 'upgrade' ? self::unusedValue($company) : 0;
+        $period = ActivateSubscription::periodFor($company, new SubscriptionOrder(['plan' => $plan, 'billing' => $billing]));
+
+        $refusal = match (true) {
+            $plan === Plan::Starter => 'Motriks Starter est gratuit : il n’y a rien à payer.',
+            $kind === 'unlimited' => 'Votre forfait n’a pas de date de fin : écrivez-nous pour le modifier.',
+            $kind === 'downgrade' => 'Vous pourrez prendre ce forfait à la fin du vôtre, le '.$company->plan_ends_on->format('d/m/Y').'.',
+            $credit >= $total => 'Le temps restant sur votre forfait dépasse ce prix : écrivez-nous ou choisissez le paiement à l’année.',
+            default => null,
+        };
+
+        return [
+            'plan' => $plan->value,
+            'label' => $plan->label(),
+            'billing' => $billing,
+            'kind' => $kind,
+            'extra_packs' => $packs,
+            'supervisor_packs' => $supervisorPacks,
+            'lines' => $lines,
+            'credit' => $credit,
+            'amount' => max(0, $total - $credit),
+            'period_end' => $period ? $period['end']->format('d/m/Y') : null,
+            'refusal' => $refusal,
+        ];
+    }
+
+    /** Part non utilisée du dernier paiement de la période en cours (0 si le forfait a été accordé sans paiement). */
+    private static function unusedValue(Company $company): int
+    {
+        $payment = $company->subscriptionPayments()
+            ->whereDate('period_end', $company->plan_ends_on->toDateString())
+            ->latest('id')->first();
+        if (! $payment?->period_start) {
+            return 0;
+        }
+
+        $days = (int) $payment->period_start->diffInDays($payment->period_end);
+        // Période payée d'avance mais pas encore commencée : au plus sa valeur entière
+        $left = min($days, (int) today()->diffInDays($payment->period_end, false));
+
+        return $days > 0 && $left > 0 ? intdiv($payment->amount * $left, $days) : 0;
+    }
+}

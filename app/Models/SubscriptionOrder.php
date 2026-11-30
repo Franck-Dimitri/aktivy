@@ -36,6 +36,9 @@ class SubscriptionOrder extends Model
 
     public const PAID = 'paid';
 
+    /** Session de paiement jamais ouverte. */
+    public const FAILED = 'failed';
+
     public const EXPIRED = 'expired';
 
     /** Payée, mais quelque chose ne correspond pas : décision humaine. */

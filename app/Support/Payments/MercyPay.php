@@ -2,6 +2,7 @@
 
 namespace App\Support\Payments;
 
+use App\Models\Company;
 use App\Models\SubscriptionOrder;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
@@ -16,10 +17,29 @@ class MercyPay
         return (bool) preg_match('/^mp_(sandbox|live)_.+/', (string) config('mercypay.api_key'));
     }
 
-    /** Un nouveau paiement peut-il être créé ? */
-    public static function available(): bool
+    /** Cette entreprise peut-elle payer en ligne ? */
+    public static function available(Company $company): bool
     {
-        return config('mercypay.enabled') && self::configured();
+        return config('mercypay.enabled') && self::configured() && self::allows($company);
+    }
+
+    /** Un paiement sandbox (sans argent réel) ne vaut, en production, que pour les entreprises de test. */
+    public static function allows(Company $company): bool
+    {
+        return self::livemode()
+            || ! app()->environment('production')
+            || in_array($company->slug, config('mercypay.sandbox_companies'), true);
+    }
+
+    /** Le client n'est jamais envoyé ailleurs que chez Mercy Pay. */
+    public static function assertCheckoutUrl(mixed $url): void
+    {
+        $base = parse_url((string) config('mercypay.base_url'), PHP_URL_HOST);
+        $host = is_string($url) ? (string) parse_url($url, PHP_URL_HOST) : '';
+
+        if (! is_string($url) || ! str_starts_with($url, 'https://') || ($host !== $base && ! str_ends_with($host, '.'.$base))) {
+            throw new MercyPayException('invalid_checkout_url');
+        }
     }
 
     public static function livemode(): bool

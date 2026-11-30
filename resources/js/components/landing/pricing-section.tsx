@@ -1,9 +1,20 @@
 import { Link } from '@inertiajs/react';
 import { PLANS } from '@/components/landing/content';
+import type { PricingPlan } from '@/components/pricing/types';
+import { formatNumber } from '@/lib/format';
 import { Check, SectionTitle } from '@/components/landing/primitives';
 
 /* Tarifs : les forfaits Motriks */
-export function PricingSection() {
+export function PricingSection({ plans }: { plans: PricingPlan[] }) {
+    // Prix et contenu : config/plans.php ; ici, seulement la présentation
+    const cards = plans.map((plan) => ({
+        ...PLANS[plan.key],
+        name: plan.label,
+        price: plan.price === 0 ? 'Gratuit' : formatNumber(plan.price),
+        unit: plan.price === 0 ? '' : 'FCFA / mois',
+        features: plan.summary,
+    }));
+
     return (
         <section id="tarifs" className="scroll-mt-24 bg-slate-50 py-20">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -14,7 +25,7 @@ export function PricingSection() {
                 />
 
                 <div className="mt-12 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-                    {PLANS.map((p) => (
+                    {cards.map((p) => (
                         <div
                             key={p.name}
                             data-reveal

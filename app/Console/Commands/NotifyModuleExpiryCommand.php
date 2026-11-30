@@ -11,7 +11,7 @@ use App\Support\Notifications\Notify;
 use Illuminate\Console\Command;
 
 /**
- * Prévient le gérant 30 jours, 7 jours et 1 jour avant la fin de son forfait (ou de son essai),
+ * Prévient le gérant 7, 3 et 1 jours avant la fin de son forfait ou de son essai (et 30 jours avant, hors essai),
  * puis le lendemain, quand l'entreprise est passée en Motriks Starter.
  */
 class NotifyModuleExpiryCommand extends Command
@@ -20,7 +20,7 @@ class NotifyModuleExpiryCommand extends Command
 
     protected $description = 'Prévient les gérants dont le forfait arrive à échéance';
 
-    private const DAYS_BEFORE = [30, 7, 1];
+    private const DAYS_BEFORE = [30, 7, 3, 1];
 
     public function handle(): int
     {
@@ -30,6 +30,8 @@ class NotifyModuleExpiryCommand extends Command
             $companies = Company::query()
                 ->where('plan', '!=', Plan::Starter->value)
                 ->whereDate('plan_ends_on', today()->addDays($days)->toDateString())
+                // Un essai dure 30 jours : le rappel à 30 jours partirait le jour même de son début
+                ->when($days === 30, fn ($q) => $q->where('plan_trial', false))
                 ->with('users')
                 ->get();
 

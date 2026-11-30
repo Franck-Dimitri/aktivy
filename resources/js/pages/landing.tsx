@@ -18,6 +18,7 @@ import {
     StartSection,
     LocalSection,
 } from '@/components/landing/onboarding-sections';
+import type { PricingPlan } from '@/components/pricing/types';
 import { PricingSection } from '@/components/landing/pricing-section';
 import { FaqSection } from '@/components/landing/faq-section';
 import { FinalCta } from '@/components/landing/final-cta';
@@ -41,8 +42,10 @@ const FAQ_JSON_LD = [
 
 export default function Landing({
     paymentLogos,
+    plans = [],
 }: {
     paymentLogos?: { name: string; url: string }[];
+    plans?: PricingPlan[];
 }) {
     useScrollReveal();
 
@@ -131,7 +134,7 @@ export default function Landing({
                 <LocalSection />
 
                 {/* --------------------------------- Tarifs ---------------------------- */}
-                <PricingSection />
+                <PricingSection plans={plans} />
 
                 {/* ---------------------------------- FAQ ------------------------------ */}
                 <FaqSection />

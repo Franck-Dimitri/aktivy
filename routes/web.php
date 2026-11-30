@@ -29,6 +29,7 @@ use App\Http\Controllers\ReportPhotoController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TelegramWebhookController;
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Support\Plans\PlanPresenter;
 use App\Support\Seo\PublicPages;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -80,11 +81,18 @@ Route::get('/', function (Request $request) use ($paymentLogos) {
 
     return PublicPages::render('landing', [
         'paymentLogos' => $paymentLogos(),
+        'plans' => PlanPresenter::catalog(),
     ]);
 })->name('home');
 
 // GET uniquement : Route::redirect accepte toutes les méthodes (dont QUERY), que Wayfinder ne sait pas typer
 Route::get('/accueil', fn () => redirect('/', 301))->name('landing');
+
+// Page Tarifs
+Route::get('/tarifs', fn () => PublicPages::render('pricing', [
+    'paymentLogos' => $paymentLogos(),
+    'pricing' => PlanPresenter::pricing(),
+]))->name('pricing');
 
 // Plan du site pour les moteurs de recherche (pages publiques, généré à la volée)
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');

@@ -45,6 +45,15 @@ final class PublicPages
             'files' => ['auth/register.tsx'],
             'breadcrumb' => 'Créer un espace entreprise',
         ],
+        'pricing' => [
+            'component' => 'pricing',
+            'path' => '/tarifs',
+            'title' => 'Tarifs · Motriks',
+            'description' => 'Des tarifs simples et transparents pour gérer vos hôtesses, points de vente et stocks. Starter gratuit, et 1 mois d’essai offert sans carte bancaire.',
+            'changefreq' => 'monthly',
+            'priority' => '0.8',
+            'files' => ['pricing.tsx'],
+        ],
         'contact' => [
             'component' => 'contact',
             'path' => '/contact',

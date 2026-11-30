@@ -24,7 +24,7 @@ const appName = 'Motriks';
 
 // Pages publiques affichées sans le layout de l'application
 // « error » : page d'erreur de Motriks, affichée seule (la session peut manquer)
-const PUBLIC_PAGES = ['welcome', 'landing', 'contact', 'error'];
+const PUBLIC_PAGES = ['welcome', 'landing', 'pricing', 'contact', 'error'];
 
 // Dossiers de pages publiques (ex. legal/conditions, legal/confidentialite)
 const PUBLIC_PREFIXES = ['legal/'];

@@ -50,7 +50,7 @@ const NAV_COLS = [
         links: [
             { label: 'Fonctionnalités', href: '/#fonctionnalites' },
             { label: 'Intelligence artificielle', href: '/#ia' },
-            { label: 'Tarifs', href: '/#tarifs' },
+            { label: 'Tarifs', href: '/tarifs' },
             { label: 'FAQ', href: '/#faq' },
         ],
     },

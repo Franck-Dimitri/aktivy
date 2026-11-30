@@ -50,7 +50,7 @@ class AdminOperationsTest extends TestCase
     private function pay(array $overrides = []): TestResponse
     {
         return $this->actingAs($this->admin)->post(route('admin.subscriptions.payments.store', $this->manager->company), [
-            'amount' => 48000 + Plan::PACK_PRICE,
+            'amount' => 48000 + Plan::packPrice(),
             'method' => 'orange_money',
             'reference' => 'OM-123456',
             'paid_at' => today()->toDateString(),
@@ -98,7 +98,7 @@ class AdminOperationsTest extends TestCase
     {
         Notification::fake();
 
-        $this->pay(['amount' => 14500 + 2 * Plan::SUPERVISOR_PACK_PRICE, 'plan' => Plan::Pro->value, 'extra_packs' => 0, 'supervisor_packs' => 2])
+        $this->pay(['amount' => 14500 + 2 * Plan::supervisorPackPrice(), 'plan' => Plan::Pro->value, 'extra_packs' => 0, 'supervisor_packs' => 2])
             ->assertSessionHasNoErrors();
 
         $payment = SubscriptionPayment::firstOrFail();

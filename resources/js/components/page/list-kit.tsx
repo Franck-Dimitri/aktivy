@@ -99,7 +99,7 @@ export function MetricRow({ items }: { items: Metric[] }) {
                             <Icon className="size-[18px]" />
                         </span>
                         <div className="min-w-0">
-                            <dt className="flex items-center gap-2 truncate text-xs font-medium text-slate-500">
+                            <dt className="flex items-center gap-2 text-xs font-medium text-slate-500 sm:truncate">
                                 {label}
                                 {pulse &&
                                     typeof value === 'number' &&
@@ -114,7 +114,7 @@ export function MetricRow({ items }: { items: Metric[] }) {
                                 {value}
                             </dd>
                             {hint && (
-                                <p className="truncate text-[11px] text-slate-500">
+                                <p className="text-[11px] text-slate-500 sm:truncate">
                                     {hint}
                                 </p>
                             )}

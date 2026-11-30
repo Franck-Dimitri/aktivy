@@ -66,7 +66,7 @@ export function StatStrip({
                         {item.value}
                     </dd>
                     {item.sub && (
-                        <p className="mt-0.5 truncate text-xs text-slate-500">
+                        <p className="mt-0.5 text-xs text-slate-500 sm:truncate">
                             {item.sub}
                         </p>
                     )}

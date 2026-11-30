@@ -7,6 +7,7 @@ use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\Site;
 use App\Models\SiteProduct;
+use App\Support\Plans\PlanPresenter;
 use App\Support\Targets\WeeklyTargets;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -117,6 +118,12 @@ class DashboardController extends Controller
                 'affectations' => $company->affectations()->exists(),
                 'inventory' => SiteProduct::where('company_id', $company->id)->exists(),
                 'report' => $company->dailyReports()->where('status', 'submitted')->exists(),
+            ] : null,
+            // Bloc « Mon abonnement » : pour le gérant uniquement
+            'subscription' => $user->hasRole(Role::CompanyAdmin) ? [
+                'plan' => PlanPresenter::state($company),
+                'pricing' => PlanPresenter::pricing(),
+                'payments' => $company->subscriptionPayments()->latest('paid_at')->latest('id')->limit(4)->get()->map(InvoiceController::present(...)),
             ] : null,
             // Proposition de fixer les objectifs de la semaine (gérant et superviseur)
             'weekly_targets' => $company->hasModule(Module::Reporting) ? WeeklyTargets::summary($user) : null,

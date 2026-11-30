@@ -197,19 +197,22 @@ class Company extends Model
     }
 
     /** Durée de l'essai gratuit de Motriks Business offert à une nouvelle entreprise (jours). */
-    public const TRIAL_DAYS = 30;
+    public static function trialDays(): int
+    {
+        return config('plans.trial_days');
+    }
 
     /**
      * Essai de Motriks Business à la validation (ou à la création) d'une entreprise.
      * Une entreprise qui a déjà un forfait payant ou un essai en cours le garde.
      */
-    public function startTrial(int $days = self::TRIAL_DAYS): void
+    public function startTrial(?int $days = null): void
     {
         if ($this->currentPlan() !== Plan::Starter) {
             return;
         }
 
-        $this->setPlan(Plan::Business, today()->addDays($days), trial: true);
+        $this->setPlan(Plan::Business, today()->addDays($days ?? self::trialDays()), trial: true);
     }
 
     /**
@@ -243,8 +246,8 @@ class Company extends Model
     public function monthlyPrice(): int
     {
         return $this->currentPlan()->price()
-            + $this->activeExtraPacks() * Plan::PACK_PRICE
-            + $this->activeSupervisorPacks() * Plan::SUPERVISOR_PACK_PRICE;
+            + $this->activeExtraPacks() * Plan::packPrice()
+            + $this->activeSupervisorPacks() * Plan::supervisorPackPrice();
     }
 
     /**
@@ -257,9 +260,9 @@ class Company extends Model
         $limits = $this->currentPlan()->limits();
 
         $steps = [
-            'hostesses' => $this->activeExtraPacks() * Plan::PACK_HOSTESSES,
-            'sites' => $this->activeExtraPacks() * Plan::PACK_SITES,
-            'supervisors' => $this->activeSupervisorPacks() * Plan::SUPERVISOR_PACK_SUPERVISORS,
+            'hostesses' => $this->activeExtraPacks() * Plan::packHostesses(),
+            'sites' => $this->activeExtraPacks() * Plan::packSites(),
+            'supervisors' => $this->activeSupervisorPacks() * Plan::supervisorPackSupervisors(),
         ];
 
         foreach ($steps as $key => $extra) {

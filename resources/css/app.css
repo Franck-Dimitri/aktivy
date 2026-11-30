@@ -81,12 +81,18 @@
     --color-motriks: #039855;
     --color-motriks-deep: #027a48;
     --color-motriks-soft: #ecfdf3;
+    --color-brand: #027a48;
+    --color-brand-hover: #05603a;
+    --color-brand-soft: var(--brand-soft);
+    --color-brand-text: var(--brand-text);
     --color-ink: var(--ink);
 }
 
 :root,
 .theme-light {
     --ink: #0f172a;
+    --brand-soft: #ecfdf3;
+    --brand-text: #027a48;
     --background: #ffffff;
     --foreground: #0f172a;
     --card: #ffffff;
@@ -124,6 +130,8 @@
 
 .dark {
     --ink: #f8fafc;
+    --brand-soft: #022c1c;
+    --brand-text: #32d583;
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);
     --card: oklch(0.145 0 0);
@@ -280,5 +288,47 @@
 @media (prefers-reduced-motion: reduce) {
     .auth-in {
         animation: none;
+    }
+}
+
+/*
+ * ───────── Téléphone : lisibilité et zones tactiles, pour toute l'application ─────────
+ * Champs à 16 px (sinon l'iPhone zoome à la saisie), texte à 14 px au moins, commandes de 44 px.
+ * Les interrupteurs et cases gardent leur taille : c'est leur libellé qui se touche.
+ */
+@media (max-width: 639px) {
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']),
+    select,
+    textarea {
+        font-size: 1rem !important;
+    }
+
+    :is(button, [role='tab'], select, input):not(
+            [role='switch'],
+            [role='checkbox'],
+            [role='radio'],
+            [type='checkbox'],
+            [type='radio'],
+            [type='range'],
+            [type='hidden'],
+            .sr-only
+        ),
+    a:is(.flex, .inline-flex, [class*='grid']) {
+        min-height: 2.75rem;
+    }
+
+    button[aria-label]:is(.rounded-full, .rounded-lg, .rounded-xl) {
+        min-width: 2.75rem;
+    }
+
+    :is(
+            .text-xs,
+            .text-\[9px\],
+            .text-\[10px\],
+            .text-\[11px\],
+            .text-\[12px\],
+            .text-\[13px\]
+        ) {
+        font-size: 0.875rem;
     }
 }

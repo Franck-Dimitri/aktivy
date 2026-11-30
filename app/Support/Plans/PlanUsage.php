@@ -5,6 +5,7 @@ namespace App\Support\Plans;
 use App\Enums\Plan;
 use App\Enums\Role;
 use App\Models\Company;
+use App\Models\EventPack;
 
 /**
  * Ce que l'entreprise utilise de son forfait, et le message à afficher quand une limite est atteinte.
@@ -23,7 +24,7 @@ class PlanUsage
     /**
      * Utilisation actuelle des limites qui se comptent.
      *
-     * @return array{hostesses: int, sites: int, supervisors: int, events_per_month: int}
+     * @return array{hostesses: int, sites: int, supervisors: int, events_per_month: int, packs_per_month: int}
      */
     public static function of(Company $company): array
     {
@@ -32,6 +33,7 @@ class PlanUsage
             'sites' => $company->sites()->count(),
             'supervisors' => $company->users()->where('role', Role::Supervisor)->count(),
             'events_per_month' => $company->events()->where('created_at', '>=', now()->startOfMonth())->count(),
+            'packs_per_month' => EventPack::whereHas('event', fn ($q) => $q->where('company_id', $company->id))->where('created_at', '>=', now()->startOfMonth())->count(),
         ];
     }
 
@@ -76,7 +78,7 @@ class PlanUsage
             : "Votre forfait {$plan->label()} permet {$limit} {$noun}, vous ".($limit > 1 ? 'les avez atteints.' : 'l’avez atteint.');
 
         if (in_array($key, ['hostesses', 'sites'], true) && $plan->acceptsPacks()) {
-            return $text.' Ajoutez un pack de '.Plan::PACK_HOSTESSES.' hôtesses et '.Plan::PACK_SITES." points de vente, ou passez à {$nextLabel} : contactez-nous.";
+            return $text.' Ajoutez un pack de '.Plan::packHostesses().' hôtesses et '.Plan::packSites()." points de vente, ou passez à {$nextLabel} : contactez-nous.";
         }
 
         if ($key === 'supervisors' && $plan->acceptsSupervisorPacks()) {

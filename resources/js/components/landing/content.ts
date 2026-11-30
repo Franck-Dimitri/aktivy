@@ -162,67 +162,28 @@ export const LOCAL = [
 ];
 
 /* Forfaits Motriks : mêmes prix et mêmes limites que l'application (App\Enums\Plan) */
-export const PLANS = [
-    {
-        name: 'Motriks Starter',
-        price: 'Gratuit',
-        unit: '',
+export const PLANS = {
+    starter: {
         description: 'Pour découvrir Motriks avec une hôtesse.',
-        features: [
-            '1 hôtesse et 1 point de vente',
-            'Suivi terrain, même sans réseau',
-            'Rapports journaliers et chiffres du jour',
-            'Historique de 30 jours',
-        ],
         cta: 'Commencer gratuitement',
         highlight: false,
     },
-    {
-        name: 'Motriks Pro',
-        price: '14 500',
-        unit: 'FCFA / mois',
+    pro: {
         description: 'Pour la PME qui pilote son réseau de vente.',
-        features: [
-            '7 hôtesses, 7 points de vente et 2 superviseurs',
-            'Stocks, rappels et notifications push',
-            'Ventes et objectifs par hôtesse',
-            'PDF à vos couleurs et exports Excel',
-            '1 événement et 3 packs par mois',
-        ],
         cta: 'Essayer 1 mois gratuit',
         highlight: false,
     },
-    {
-        name: 'Motriks Business',
-        price: '48 000',
-        unit: 'FCFA / mois',
+    business: {
         description: 'Pour les agences et les marques en campagne.',
-        features: [
-            '35 hôtesses, 35 points de vente et 6 superviseurs',
-            '3 événements et 10 packs par mois',
-            '6 photos par rapport',
-            'Historique illimité',
-            'Mise en service offerte',
-        ],
         cta: 'Essayer 1 mois gratuit',
         highlight: true,
     },
-    {
-        name: 'Motriks Entreprise',
-        price: '88 000',
-        unit: 'FCFA / mois',
+    entreprise: {
         description: 'Pour les grands réseaux et les groupes.',
-        features: [
-            '120 hôtesses et 120 points de vente',
-            'Superviseurs illimités',
-            'Événements et packs illimités',
-            'PDF et exports illimités',
-            'Interlocuteur dédié',
-        ],
         cta: 'Nous contacter',
         highlight: false,
     },
-];
+};
 
 export const FAQS = [
     {

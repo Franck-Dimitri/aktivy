@@ -41,6 +41,7 @@ class SeoTest extends TestCase
         $this->assertSame([
             'https://motriks.com/',
             'https://motriks.com/register',
+            'https://motriks.com/tarifs',
             'https://motriks.com/contact',
             'https://motriks.com/conditions',
             'https://motriks.com/confidentialite',

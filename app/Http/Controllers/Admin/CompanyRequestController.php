@@ -91,7 +91,7 @@ class CompanyRequestController extends Controller
             'rejection_reason' => null,
         ]);
 
-        // Essai de Motriks Business (Company::TRIAL_DAYS jours) pour découvrir toutes les fonctions
+        // Essai de Motriks Business (Company::trialDays() jours) pour découvrir toutes les fonctions
         $company->startTrial();
 
         $this->notifyCompany($company, new CompanyApproved($company));

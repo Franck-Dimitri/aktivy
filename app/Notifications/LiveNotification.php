@@ -190,7 +190,7 @@ class LiveNotification extends TextNotification
     public static function planChanged(string $plan, ?string $endsOn, bool $trial, int $packs = 0, int $supervisorPacks = 0): self
     {
         $extras = array_filter([
-            $packs ? "{$packs} pack".($packs > 1 ? 's' : '').' hôtesses (+'.Plan::PACK_HOSTESSES.' hôtesses / +'.Plan::PACK_SITES.' points de vente)' : null,
+            $packs ? "{$packs} pack".($packs > 1 ? 's' : '').' hôtesses (+'.Plan::packHostesses().' hôtesses / +'.Plan::packSites().' points de vente)' : null,
             $supervisorPacks ? "{$supervisorPacks} pack".($supervisorPacks > 1 ? 's' : '').' superviseur' : null,
         ]);
 

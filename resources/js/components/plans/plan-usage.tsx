@@ -23,6 +23,7 @@ export type PlanState = {
         sites: number;
         supervisors: number;
         events_per_month: number;
+        packs_per_month: number;
     };
 };
 

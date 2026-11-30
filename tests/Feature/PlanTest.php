@@ -80,8 +80,8 @@ class PlanTest extends TestCase
 
         $company = $manager->company->fresh();
         $this->assertSame(Plan::Business, $company->currentPlan());
-        $this->assertSame(35 + 2 * Plan::PACK_HOSTESSES, $company->planLimits()['hostesses']);
-        $this->assertSame(48000 + 2 * Plan::PACK_PRICE, $company->monthlyPrice());
+        $this->assertSame(35 + 2 * Plan::packHostesses(), $company->planLimits()['hostesses']);
+        $this->assertSame(48000 + 2 * Plan::packPrice(), $company->monthlyPrice());
         $this->assertDatabaseHas('audit_logs', ['action' => 'plan.changed', 'company_id' => $company->id]);
 
         // Un essai a toujours une date de fin, et Starter n'a ni date ni pack
@@ -105,7 +105,7 @@ class PlanTest extends TestCase
         $company->refresh();
         $this->assertSame(Plan::Business, $company->currentPlan());
         $this->assertTrue($company->plan_trial);
-        $this->assertSame(today()->addDays(Company::TRIAL_DAYS)->toDateString(), $company->plan_ends_on->toDateString());
+        $this->assertSame(today()->addDays(Company::trialDays())->toDateString(), $company->plan_ends_on->toDateString());
     }
 
     public function test_the_manager_is_reminded_before_the_plan_ends()
@@ -139,8 +139,8 @@ class PlanTest extends TestCase
             ['hostesses' => 120, 'sites' => 120, 'supervisors' => null],
         ], $grid);
 
-        $this->assertSame(11500, Plan::PACK_PRICE);
-        $this->assertSame(1500, Plan::SUPERVISOR_PACK_PRICE);
+        $this->assertSame(11500, Plan::packPrice());
+        $this->assertSame(1500, Plan::supervisorPackPrice());
     }
 
     public function test_starter_limits_hostesses_sites_and_supervisors_but_not_accountants()
@@ -177,7 +177,7 @@ class PlanTest extends TestCase
 
         $company->setPlan(Plan::Pro, today()->addMonth(), supervisorPacks: 1);
         $this->assertSame(3, $company->fresh()->planLimits()['supervisors']);
-        $this->assertSame(14500 + Plan::SUPERVISOR_PACK_PRICE, $company->fresh()->monthlyPrice());
+        $this->assertSame(14500 + Plan::supervisorPackPrice(), $company->fresh()->monthlyPrice());
         $this->actingAs($manager->fresh())->post(route('personnel.store'), $this->member(Role::Supervisor->value, '690002003'))->assertSessionHasNoErrors();
     }
 

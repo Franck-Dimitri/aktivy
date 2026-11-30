@@ -1,0 +1,114 @@
+<?php
+
+/*
+ * Forfaits Motriks : la seule source des prix, quotas et textes. Le site, la page Tarifs, le tableau de bord,
+ * les factures et les contrôles de limites lisent tous ce fichier (App\Enums\Plan, PlanPresenter).
+ * Prix mensuels en FCFA. Une limite à null = illimitée.
+ */
+return [
+
+    // Essai gratuit de Motriks Business offert à une nouvelle entreprise (jours)
+    'trial_days' => 30,
+
+    // Paiement à l'année : nombre de mois facturés pour 12
+    'annual_months' => 10,
+
+    // Forfait mis en avant sur la page Tarifs
+    'recommended' => 'business',
+
+    'packs' => [
+        'hostesses' => ['price' => 11500, 'hostesses' => 5, 'sites' => 5],
+        'supervisors' => ['price' => 1500, 'supervisors' => 1],
+    ],
+
+    'plans' => [
+        'starter' => [
+            'label' => 'Starter',
+            'price' => 0,
+            'audience' => 'Pour découvrir Motriks avec une hôtesse et un point de vente. Gratuit pour toujours, dans ses limites.',
+            'limits' => ['hostesses' => 1, 'sites' => 1, 'supervisors' => 0, 'events_per_month' => 0, 'packs_per_month' => 1, 'photos_per_report' => 0, 'history_days' => 30, 'pdf_per_month' => 5, 'excel_per_month' => 0, 'exports_per_month' => 0],
+            // Points forts (espace client)
+            'highlights' => [
+                'Suivi terrain sur téléphone, même sans réseau',
+                'Rapports journaliers et chiffres du jour',
+                'Import Excel de vos fichiers',
+                'Historique des 30 derniers jours',
+            ],
+            // Résumé (site public)
+            'summary' => [
+                '1 hôtesse et 1 point de vente',
+                'Suivi terrain, même sans réseau',
+                'Rapports journaliers et chiffres du jour',
+                'Historique de 30 jours',
+            ],
+        ],
+        'pro' => [
+            'label' => 'Pro',
+            'price' => 14500,
+            'audience' => 'Pour la PME qui pilote son réseau de vente : stocks, rappels et documents à son nom.',
+            'limits' => ['hostesses' => 7, 'sites' => 7, 'supervisors' => 2, 'events_per_month' => 1, 'packs_per_month' => 3, 'photos_per_report' => 2, 'history_days' => 730, 'pdf_per_month' => 30, 'excel_per_month' => 10, 'exports_per_month' => 1],
+            // Points forts (espace client)
+            'highlights' => [
+                'Gestion des stocks et alertes de stock bas',
+                'Correction et validation des rapports',
+                'Rappels automatiques et notifications push',
+                'Ventes et objectifs par hôtesse',
+                'Documents PDF à vos couleurs et exports Excel',
+                '1 événement et 3 packs par mois',
+            ],
+            // Résumé (site public)
+            'summary' => [
+                '7 hôtesses, 7 points de vente et 2 superviseurs',
+                'Stocks, rappels et notifications push',
+                'Ventes et objectifs par hôtesse',
+                'PDF à vos couleurs et exports Excel',
+                '1 événement et 3 packs par mois',
+            ],
+        ],
+        'business' => [
+            'label' => 'Business',
+            'price' => 48000,
+            'audience' => 'Pour les agences et les marques qui mènent des campagnes en point de vente.',
+            'limits' => ['hostesses' => 35, 'sites' => 35, 'supervisors' => 6, 'events_per_month' => 3, 'packs_per_month' => 10, 'photos_per_report' => 6, 'history_days' => null, 'pdf_per_month' => 150, 'excel_per_month' => 50, 'exports_per_month' => 2],
+            // Points forts (espace client)
+            'highlights' => [
+                'Tout Pro, plus 3 événements et 10 packs par mois',
+                '6 photos par rapport',
+                'Documents du personnel',
+                'Historique illimité',
+                'Mise en service offerte, support WhatsApp',
+            ],
+            // Résumé (site public)
+            'summary' => [
+                '35 hôtesses, 35 points de vente et 6 superviseurs',
+                '3 événements et 10 packs par mois',
+                '6 photos par rapport',
+                'Historique illimité',
+                'Mise en service offerte',
+            ],
+        ],
+        'entreprise' => [
+            'label' => 'Entreprise',
+            'price' => 88000,
+            'audience' => 'Pour les grands réseaux et les groupes, avec un interlocuteur dédié.',
+            'limits' => ['hostesses' => 120, 'sites' => 120, 'supervisors' => null, 'events_per_month' => null, 'packs_per_month' => null, 'photos_per_report' => 6, 'history_days' => null, 'pdf_per_month' => null, 'excel_per_month' => null, 'exports_per_month' => null],
+            // Points forts (espace client)
+            'highlights' => [
+                'Tout Business, sans limite d’événements ni de packs',
+                'Superviseurs illimités',
+                'PDF et exports illimités',
+                'Mise en service sur place',
+                'Interlocuteur dédié',
+            ],
+            // Résumé (site public)
+            'summary' => [
+                '120 hôtesses et 120 points de vente',
+                'Superviseurs illimités',
+                'Événements et packs illimités',
+                'PDF et exports illimités',
+                'Interlocuteur dédié',
+            ],
+        ],
+    ],
+
+];

@@ -108,6 +108,12 @@ class MercyPay
             throw new MercyPayException((string) $response->json('error.code', 'unknown'), $response->status(), $response->header('Request-Id') ?: null);
         }
 
-        return (array) $response->json();
+        // Les objets sont rendus dans « data »
+        $data = $response->json('data');
+        if (! is_array($data)) {
+            throw new MercyPayException('unexpected_response', $response->status(), $response->header('Request-Id') ?: null);
+        }
+
+        return $data;
     }
 }

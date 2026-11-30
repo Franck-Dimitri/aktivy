@@ -39,7 +39,7 @@ class CheckoutTest extends TestCase
     private function fakeSession(string $url = 'https://mercy-pay.com/c/cs_1', int $status = 201): void
     {
         Http::fake(['mercy-pay.com/api/v1/checkout_sessions' => Http::response(
-            $status < 300 ? ['id' => 'cs_1', 'checkout_url' => $url, 'expires_at' => now()->addMinutes(30)->toIso8601String()] : ['error' => ['code' => 'server_error']], $status,
+            $status < 300 ? ['data' => ['id' => 'cs_1', 'checkout_url' => $url, 'expires_at' => now()->addMinutes(30)->toIso8601String()]] : ['error' => ['code' => 'server_error']], $status,
         )]);
     }
 
@@ -170,8 +170,8 @@ class CheckoutTest extends TestCase
         $this->assertSame(Plan::Starter, $this->company->fresh()->currentPlan());
 
         Http::fake([
-            'mercy-pay.com/api/v1/checkout_sessions/cs_1' => Http::response(['id' => 'cs_1', 'status' => 'completed', 'amount' => 14500, 'currency' => 'XAF', 'livemode' => false, 'payment' => ['id' => 'pay_1']]),
-            'mercy-pay.com/api/v1/payments/pay_1' => Http::response(['id' => 'pay_1', 'status' => 'succeeded', 'checkout_session' => 'cs_1', 'amount' => 14500, 'currency' => 'XAF', 'livemode' => false, 'mobile_money_provider' => 'ORANGE_CMR']),
+            'mercy-pay.com/api/v1/checkout_sessions/cs_1' => Http::response(['data' => ['id' => 'cs_1', 'status' => 'completed', 'amount' => 14500, 'currency' => 'XAF', 'livemode' => false, 'payment' => ['id' => 'pay_1']]]),
+            'mercy-pay.com/api/v1/payments/pay_1' => Http::response(['data' => ['id' => 'pay_1', 'status' => 'succeeded', 'checkout_session' => 'cs_1', 'amount' => 14500, 'currency' => 'XAF', 'livemode' => false, 'mobile_money_provider' => 'ORANGE_CMR']]),
         ]);
         $this->post("/abonnement/paiement/{$order->uuid}/verifier")->assertRedirect();
         $this->get("/abonnement/paiement/{$order->uuid}")->assertInertia(fn ($p) => $p->where('order.status', 'paid')->whereNot('order.invoice', null));

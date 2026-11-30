@@ -49,13 +49,13 @@ class MercyPayTest extends TestCase
 
     private function remote(array $with = [], array $session = []): void
     {
-        Http::fake(['mercy-pay.com/api/v1/checkout_sessions/cs_1' => Http::response([
+        Http::fake(['mercy-pay.com/api/v1/checkout_sessions/cs_1' => Http::response(['data' => [
             'id' => 'cs_1', 'status' => 'completed', 'amount' => 14500, 'currency' => 'XAF', 'livemode' => false,
             'payment' => ['id' => 'pay_1'], ...$session,
-        ]), 'mercy-pay.com/api/v1/payments/pay_1' => Http::response([
+        ]]), 'mercy-pay.com/api/v1/payments/pay_1' => Http::response(['data' => [
             'id' => 'pay_1', 'status' => 'succeeded', 'checkout_session' => 'cs_1', 'amount' => 14500, 'currency' => 'XAF',
             'livemode' => false, 'mobile_money_provider' => 'MTN_MOMO_CMR', ...$with,
-        ])]);
+        ]])]);
     }
 
     private function event(string $type = 'payment.succeeded', array $data = [], string $id = 'evt_1', bool $live = false): array
@@ -211,7 +211,7 @@ class MercyPayTest extends TestCase
         SubscriptionOrder::query()->update(['created_at' => now()->subMinutes(45)]);
         $this->remote();
         Http::fake([
-            'mercy-pay.com/api/v1/checkout_sessions/cs_2' => Http::response(['status' => 'expired', 'payment' => null]),
+            'mercy-pay.com/api/v1/checkout_sessions/cs_2' => Http::response(['data' => ['status' => 'expired', 'payment' => null]]),
         ]);
 
         $this->artisan('subscriptions:reconcile')->assertSuccessful();
@@ -223,7 +223,7 @@ class MercyPayTest extends TestCase
     {
         $order = $this->order();
         Http::fake(['mercy-pay.com/api/v1/checkout_sessions' => Http::sequence()
-            ->push(['id' => 'cs_9', 'checkout_url' => 'https://mercy-pay.com/c/cs_9'], 201)
+            ->push(['data' => ['id' => 'cs_9', 'checkout_url' => 'https://mercy-pay.com/c/cs_9']], 201)
             ->push(['error' => ['code' => 'validation_failed']], 422)]);
 
         $this->assertSame('cs_9', (new MercyPay)->createSession($order, 'https://motriks.com/ok', 'https://motriks.com/non')['id']);

@@ -20,7 +20,7 @@ export const LEGAL_INFO = {
     privacyEmail: 'contact@motriks.com',
     website: 'motriks.com',
     hosting: "[Nom de l'hébergeur et pays des serveurs]",
-    paymentProvider: '[Prestataire de paiement, ex. agrégateur Mobile Money]',
+    paymentProvider: 'Mercy Pay',
     aiProvider: "[Fournisseur du modèle d'IA utilisé]",
     city: '[Ville du tribunal compétent, ex. Yaoundé]',
     updatedAt: '14 octobre 2026',

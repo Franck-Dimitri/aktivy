@@ -8,11 +8,10 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\SubscriptionPayment;
-use App\Notifications\LiveNotification;
 use App\Notifications\PlanExpiring;
 use App\Support\Billing\InvoiceDocument;
+use App\Support\Payments\ActivateSubscription;
 use App\Support\Plans\PlanPresenter;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -74,7 +73,7 @@ class SubscriptionController extends Controller
      * Enregistre un paiement reçu : facture numérotée, forfait mis en place jusqu'à la fin de la
      * période (il sort de l'essai), gérant prévenu.
      */
-    public function store(Request $request, Company $company): RedirectResponse
+    public function store(Request $request, Company $company, ActivateSubscription $activate): RedirectResponse
     {
         $data = $request->validate([
             'amount' => ['required', 'integer', 'min:1', 'max:100000000'],
@@ -103,10 +102,8 @@ class SubscriptionController extends Controller
         $supervisorPacks = $plan->acceptsSupervisorPacks() ? (int) ($data['supervisor_packs'] ?? 0) : 0;
 
         // Double envoi du formulaire (double clic, réseau lent) : le même paiement n'est pas facturé deux fois.
-        // La ligne de l'entreprise est verrouillée le temps de vérifier et d'enregistrer.
-        $record = fn () => DB::transaction(function () use ($company, $data, $plan, $packs, $supervisorPacks, $request) {
-            DB::table('companies')->where('id', $company->id)->lockForUpdate()->value('id');
-
+        // Vérifié sous verrou, dans ActivateSubscription.
+        $payment = $activate->record($company, function () use ($company, $data, $plan, $packs, $supervisorPacks, $request) {
             $duplicate = SubscriptionPayment::where('company_id', $company->id)
                 ->where('amount', $data['amount'])
                 ->where('method', $data['method'])
@@ -115,15 +112,8 @@ class SubscriptionController extends Controller
                 ->where('created_at', '>=', now()->subMinutes(10))
                 ->exists();
 
-            if ($duplicate) {
-                return null;
-            }
-
-            $payment = SubscriptionPayment::create([
-                'company_id' => $company->id,
-                'invoice_number' => SubscriptionPayment::nextInvoiceNumber(),
+            return $duplicate ? null : [
                 'amount' => $data['amount'],
-                'currency' => $company->currency ?: 'XAF',
                 'method' => $data['method'],
                 'plan' => $plan,
                 'extra_packs' => $packs,
@@ -134,46 +124,12 @@ class SubscriptionController extends Controller
                 'period_end' => $data['period_end'],
                 'notes' => $data['notes'] ?? null,
                 'recorded_by' => $request->user()->id,
-            ]);
-
-            $company->setPlan($plan, Carbon::parse($data['period_end']), trial: false, extraPacks: $packs, supervisorPacks: $supervisorPacks);
-
-            AuditLog::record('subscription.payment_recorded', $company, new: [
-                'invoice' => $payment->invoice_number,
-                'amount' => $payment->amount,
-                'method' => $payment->method,
-                'plan' => $plan->value,
-                'extra_packs' => $packs,
-                'supervisor_packs' => $supervisorPacks,
-                'period_end' => $data['period_end'],
-            ]);
-
-            return $payment;
+            ];
         });
-
-        // Deux factures numérotées au même instant (deux entreprises) : le numéro est unique en base,
-        // le second enregistrement reprend simplement avec le numéro suivant
-        for ($attempt = 1; ; $attempt++) {
-            try {
-                $payment = $record();
-                break;
-            } catch (UniqueConstraintViolationException $e) {
-                if ($attempt >= 3) {
-                    throw $e;
-                }
-            }
-        }
 
         if ($payment === null) {
             return back()->with('error', 'Ce paiement vient déjà d’être enregistré : pas de seconde facture.');
         }
-
-        CompanyPlanController::notifyManagers($company, LiveNotification::paymentReceived(
-            $payment->invoice_number,
-            $payment->amount,
-            $payment->currency,
-            $payment->period_end?->format('d/m/Y'),
-        ));
 
         return back()->with('success', "Paiement enregistré : facture {$payment->invoice_number}, {$plan->label()} jusqu’au {$payment->period_end->format('d/m/Y')}.");
     }

@@ -25,7 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // csp-rapport : envoyé par le navigateur lui-même, sans jeton
-        $middleware->validateCsrfTokens(except: ['telegram/webhook', 'csp-rapport']);
+        $middleware->validateCsrfTokens(except: ['telegram/webhook', 'csp-rapport', 'webhooks/mercy-pay']);
 
         // motriks_appareil : posé par l'application (lib/pwa.ts), lu à la déconnexion (ForgetPushDevice)
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state', 'motriks_appareil']);

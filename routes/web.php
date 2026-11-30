@@ -28,7 +28,9 @@ use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ReportPhotoController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TelegramWebhookController;
+use App\Http\Controllers\Webhooks\MercyPayWebhookController;
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\VerifyMercyPaySignature;
 use App\Support\Plans\PlanPresenter;
 use App\Support\Seo\PublicPages;
 use Illuminate\Http\Request;
@@ -89,8 +91,9 @@ Route::get('/', function (Request $request) use ($paymentLogos) {
 Route::get('/accueil', fn () => redirect('/', 301))->name('landing');
 
 // Page Tarifs
+// Abonnements payables par Mobile Money seulement : pas de logos de cartes ici
 Route::get('/tarifs', fn () => PublicPages::render('pricing', [
-    'paymentLogos' => $paymentLogos(),
+    'paymentLogos' => array_values(array_filter($paymentLogos(), fn (array $l) => ! preg_match('/visa|master/i', $l['name']))),
     'pricing' => PlanPresenter::pricing(),
 ]))->name('pricing');
 
@@ -229,6 +232,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 require __DIR__.'/terrain.php';
 require __DIR__.'/company.php';
 require __DIR__.'/settings.php';
+
+// Paiements Mercy Pay (signature vérifiée, hors CSRF : bootstrap/app.php)
+Route::post('webhooks/mercy-pay', MercyPayWebhookController::class)
+    ->middleware(VerifyMercyPaySignature::class)
+    ->name('webhooks.mercy-pay');
 
 // Telegram bot webhook (CSRF exempt — voir bootstrap/app.php)
 Route::post('telegram/webhook', [TelegramWebhookController::class, 'handle'])

@@ -42,6 +42,7 @@ Schedule::call(function () {
 Schedule::command('reminders:run')->everyMinute()->withoutOverlapping()->runInBackground();
 
 // Modules payants qui arrivent à échéance : rappels au gérant (J-30, J-7, J-1, puis le lendemain)
+Schedule::command('subscriptions:reconcile')->everyTenMinutes()->withoutOverlapping();
 Schedule::command('subscriptions:reminders')->dailyAt('09:00');
 
 // Purge des modèles « Prunable » : exports de données effacés 24 h après leur préparation (et exports

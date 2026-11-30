@@ -208,6 +208,11 @@ class LiveNotification extends TextNotification
             'company.subscription');
     }
 
+    public static function paymentAlert(string $message): self
+    {
+        return new self('payment_alert', 'module', 'Paiement à vérifier', $message, 'admin.subscriptions.index');
+    }
+
     public static function moduleDeactivated(string $module): self
     {
         return new self('module_deactivated', 'module',

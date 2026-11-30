@@ -1,24 +1,15 @@
-import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 import LandingFooter from '@/components/landing/footer';
-import { Logo } from '@/components/landing/primitives';
+import { LandingNavbar } from '@/components/landing/navbar';
 import { BillingToggle } from '@/components/pricing/billing-toggle';
 import { FeatureTable } from '@/components/pricing/feature-table';
 import { PlanCard } from '@/components/pricing/plan-card';
 import { PlanComparator } from '@/components/pricing/plan-comparator';
 import { TrustBar } from '@/components/pricing/trust-bar';
-import {
-    checkoutUrl,
-    outlineButton,
-    solidButton,
-    whatsappLink,
-    type Billing,
-    type Pricing,
-    type PricingPlan,
-} from '@/components/pricing/types';
+import { PlanAction } from '@/components/pricing/plan-action';
+import type { Billing, Pricing } from '@/components/pricing/types';
 import { Seo } from '@/components/seo';
 import { formatNumber } from '@/lib/format';
-import { contact, home, login, register } from '@/routes';
 
 const FAQ = [
     {
@@ -39,51 +30,6 @@ const FAQ = [
     },
 ];
 
-function PlanAction({
-    plan,
-    solid,
-    payable,
-    billing,
-}: {
-    plan: PricingPlan;
-    solid: boolean;
-    payable: boolean;
-    billing: Billing;
-}) {
-    const className = solid ? solidButton : outlineButton;
-
-    if (payable && plan.price > 0) {
-        return (
-            <Link href={checkoutUrl(plan.key, billing)} className={className}>
-                Choisir {plan.short}
-            </Link>
-        );
-    }
-
-    if (plan.key === 'entreprise') {
-        return (
-            <a
-                href={whatsappLink(
-                    'Bonjour Motriks, je souhaite parler du forfait Entreprise.',
-                )}
-                target="_blank"
-                rel="noreferrer"
-                className={className}
-            >
-                Parler à l’équipe
-            </a>
-        );
-    }
-
-    return (
-        <Link href={register()} className={className}>
-            {plan.key === 'starter'
-                ? 'Créer mon compte'
-                : 'Essayer 1 mois gratuit'}
-        </Link>
-    );
-}
-
 export default function PricingPage({
     pricing,
     paymentLogos,
@@ -99,36 +45,9 @@ export default function PricingPage({
         <>
             <Seo />
             <div className="min-h-dvh bg-background font-sans text-foreground antialiased">
-                <header className="border-b border-border">
-                    <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-                        <Logo />
-                        <nav
-                            aria-label="Navigation"
-                            className="flex items-center gap-1 text-sm font-bold"
-                        >
-                            <Link
-                                href={home()}
-                                className="hidden min-h-11 items-center px-3 text-muted-foreground transition-colors duration-150 hover:text-foreground sm:flex"
-                            >
-                                Accueil
-                            </Link>
-                            <Link
-                                href={contact()}
-                                className="hidden min-h-11 items-center px-3 text-muted-foreground transition-colors duration-150 hover:text-foreground sm:flex"
-                            >
-                                Contact
-                            </Link>
-                            <Link
-                                href={login()}
-                                className="flex min-h-11 items-center px-3 text-foreground"
-                            >
-                                Connexion
-                            </Link>
-                        </nav>
-                    </div>
-                </header>
+                <LandingNavbar page="/tarifs" />
 
-                <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+                <main className="mx-auto max-w-6xl px-4 pt-32 pb-14 sm:px-6 sm:pt-36 sm:pb-20">
                     <div className="mx-auto max-w-2xl text-center">
                         <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-5xl">
                             Des tarifs simples et transparents
@@ -172,7 +91,10 @@ export default function PricingPage({
                     </div>
 
                     <div className="mt-12">
-                        <TrustBar logos={paymentLogos} />
+                        <TrustBar
+                            operators={pricing.operators}
+                            countries={pricing.countries}
+                        />
                         <p className="mt-6 text-center text-sm text-muted-foreground">
                             Packs d’extension : +
                             {pricing.packs.hostesses.hostesses} hôtesses et +
@@ -185,7 +107,7 @@ export default function PricingPage({
                         </p>
                     </div>
 
-                    <section className="mt-20">
+                    <section id="comparer" className="mt-20 scroll-mt-28">
                         <h2 className="text-2xl font-bold tracking-tight">
                             Comparer deux forfaits
                         </h2>

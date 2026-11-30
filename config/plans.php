@@ -19,6 +19,10 @@ return [
     // Forfait mis en avant sur la page Tarifs
     'recommended' => 'business',
 
+    // Opérateurs Mobile Money ouverts chez Mercy Pay (docs.mercy-pay.com/payments/overview), et nombre de pays
+    'operators' => ['MTN MoMo', 'Orange Money', 'Airtel Money', 'Moov Money', 'M-Pesa', 'Free Money', 'Zamtel'],
+    'countries' => 13,
+
     'packs' => [
         'hostesses' => ['price' => 11500, 'hostesses' => 5, 'sites' => 5],
         'supervisors' => ['price' => 1500, 'supervisors' => 1],

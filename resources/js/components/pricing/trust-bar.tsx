@@ -8,12 +8,14 @@ const ITEMS = [
 
 /** Réassurance sous les forfaits : des faits, aucun chiffre inventé. */
 export function TrustBar({
-    logos = [],
+    operators,
+    countries,
 }: {
-    logos?: { name: string; url: string }[];
+    operators: string[];
+    countries: number;
 }) {
     return (
-        <div className="flex flex-col items-center gap-5">
+        <div className="flex flex-col items-center gap-6">
             <ul className="flex flex-wrap justify-center gap-x-8 gap-y-3">
                 {ITEMS.map(({ icon: Icon, text }) => (
                     <li
@@ -25,26 +27,24 @@ export function TrustBar({
                     </li>
                 ))}
             </ul>
-            {logos.length > 0 && (
+            <div className="text-center">
+                <p className="text-sm text-muted-foreground">
+                    Payez par Mobile Money depuis {countries} pays
+                </p>
                 <ul
-                    aria-label="Moyens de paiement"
-                    className="flex flex-wrap justify-center gap-3"
+                    aria-label="Opérateurs Mobile Money"
+                    className="mt-3 flex flex-wrap justify-center gap-2"
                 >
-                    {logos.map((l) => (
+                    {operators.map((name) => (
                         <li
-                            key={l.url}
-                            className="flex h-10 w-16 items-center justify-center rounded-xl border border-border bg-white p-2"
+                            key={name}
+                            className="rounded-full border border-border bg-card px-4 py-2 text-sm font-bold text-foreground"
                         >
-                            <img
-                                src={l.url}
-                                alt={l.name}
-                                loading="lazy"
-                                className="max-h-full max-w-full object-contain"
-                            />
+                            {name}
                         </li>
                     ))}
                 </ul>
-            )}
+            </div>
         </div>
     );
 }

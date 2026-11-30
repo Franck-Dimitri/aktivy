@@ -37,6 +37,9 @@ export type Pricing = {
     annual_months: number;
     trial_days: number;
     recommended: PlanKey;
+    /** Opérateurs Mobile Money acceptés. */
+    operators: string[];
+    countries: number;
 };
 
 export type SubscriptionStatus = 'trial' | 'active' | 'expiring' | 'expired';

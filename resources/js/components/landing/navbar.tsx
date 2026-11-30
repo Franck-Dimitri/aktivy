@@ -8,7 +8,14 @@ import { NAV_LINKS } from '@/components/landing/content';
 import { Logo } from '@/components/landing/primitives';
 
 /* Barre de navigation flottante : se densifie au défilement et suit la section visible */
-export function LandingNavbar() {
+export function LandingNavbar({ page = '/' }: { page?: string }) {
+    // Hors de l'accueil, les ancres y ramènent ; « Tarifs » ouvre sa page quand on y est
+    const target = (href: string) =>
+        page === '/'
+            ? href
+            : href === '#tarifs' && page === '/tarifs'
+              ? '/tarifs'
+              : `/${href}`;
     const [menuOpen, setMenuOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const [active, setActive] = useState('');
@@ -55,11 +62,13 @@ export function LandingNavbar() {
 
                 <nav className="hidden items-center gap-0.5 xl:flex">
                     {NAV_LINKS.map((l) => {
-                        const isActive = active === l.href.slice(1);
+                        const isActive =
+                            active === l.href.slice(1) ||
+                            page === `/${l.href.slice(1)}`;
                         return (
                             <a
                                 key={l.href}
-                                href={l.href}
+                                href={target(l.href)}
                                 className={`rounded-full px-3 py-2 text-sm font-medium whitespace-nowrap transition ${
                                     isActive
                                         ? 'bg-green-50 text-green-700'
@@ -108,7 +117,7 @@ export function LandingNavbar() {
                             {NAV_LINKS.map((l) => (
                                 <a
                                     key={l.href}
-                                    href={l.href}
+                                    href={target(l.href)}
                                     onClick={() => setMenuOpen(false)}
                                     className="rounded-2xl px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-green-50 hover:text-green-700"
                                 >

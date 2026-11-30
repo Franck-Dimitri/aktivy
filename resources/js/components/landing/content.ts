@@ -162,29 +162,6 @@ export const LOCAL = [
 ];
 
 /* Forfaits Motriks : mêmes prix et mêmes limites que l'application (App\Enums\Plan) */
-export const PLANS = {
-    starter: {
-        description: 'Pour découvrir Motriks avec une hôtesse.',
-        cta: 'Commencer gratuitement',
-        highlight: false,
-    },
-    pro: {
-        description: 'Pour la PME qui pilote son réseau de vente.',
-        cta: 'Essayer 1 mois gratuit',
-        highlight: false,
-    },
-    business: {
-        description: 'Pour les agences et les marques en campagne.',
-        cta: 'Essayer 1 mois gratuit',
-        highlight: true,
-    },
-    entreprise: {
-        description: 'Pour les grands réseaux et les groupes.',
-        cta: 'Nous contacter',
-        highlight: false,
-    },
-};
-
 export const FAQS = [
     {
         q: 'Mes données sont-elles protégées ?',

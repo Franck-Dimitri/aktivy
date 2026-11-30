@@ -32,6 +32,7 @@ use App\Http\Controllers\TelegramWebhookController;
 use App\Http\Controllers\Webhooks\MercyPayWebhookController;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\VerifyMercyPaySignature;
+use App\Models\User;
 use App\Support\Payments\MercyPay;
 use App\Support\Plans\PlanPresenter;
 use App\Support\Seo\PublicPages;
@@ -77,7 +78,10 @@ Route::post('csp-rapport', CspReportController::class)->middleware('throttle:30,
 Route::get('/app', AppLaunchController::class)->name('app');
 
 // Landing page (pages publiques : balises de référencement dans PublicPages)
-Route::get('/', function (Request $request) use ($paymentLogos) {
+// Gérant connecté qui peut payer en ligne : les boutons des forfaits mènent au paiement
+$payable = fn (?User $user): bool => (bool) ($user?->hasRole(Role::CompanyAdmin) && $user->company && MercyPay::available($user->company));
+
+Route::get('/', function (Request $request) use ($paymentLogos, $payable) {
     // Sur téléphone, un utilisateur connecté va directement dans son espace ; les visiteurs voient la landing
     if ($request->user() && preg_match('/Android|iPhone|iPad|iPod|Mobile/i', (string) $request->userAgent())) {
         return redirect($request->user()->homeUrl());
@@ -85,7 +89,8 @@ Route::get('/', function (Request $request) use ($paymentLogos) {
 
     return PublicPages::render('landing', [
         'paymentLogos' => $paymentLogos(),
-        'plans' => PlanPresenter::catalog(),
+        'pricing' => PlanPresenter::pricing(),
+        'payable' => $payable($request->user()),
     ]);
 })->name('home');
 
@@ -98,7 +103,7 @@ Route::get('/tarifs', fn () => PublicPages::render('pricing', [
     'paymentLogos' => array_values(array_filter($paymentLogos(), fn (array $l) => ! preg_match('/visa|master/i', $l['name']))),
     'pricing' => PlanPresenter::pricing(),
     // Gérant connecté qui peut payer en ligne : les boutons mènent au paiement
-    'payable' => ($user = request()->user())?->hasRole(Role::CompanyAdmin) && $user->company && MercyPay::available($user->company),
+    'payable' => $payable(request()->user()),
 ]))->name('pricing');
 
 // Plan du site pour les moteurs de recherche (pages publiques, généré à la volée)

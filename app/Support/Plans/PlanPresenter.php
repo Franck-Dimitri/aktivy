@@ -147,6 +147,8 @@ class PlanPresenter
             'annual_months' => config('plans.annual_months'),
             'trial_days' => Company::trialDays(),
             'recommended' => config('plans.recommended'),
+            'operators' => config('plans.operators'),
+            'countries' => config('plans.countries'),
         ];
     }
 

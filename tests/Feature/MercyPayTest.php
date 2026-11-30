@@ -234,6 +234,18 @@ class MercyPayTest extends TestCase
         $this->assertSame(SubscriptionOrder::EXPIRED, $expired->fresh()->status);
     }
 
+    public function test_an_abandoned_session_left_open_is_closed_after_its_expiry()
+    {
+        $order = $this->order();
+        Http::fake(['mercy-pay.com/*' => Http::response(['data' => ['status' => 'created', 'payment' => null]])]);
+
+        foreach ([20 => SubscriptionOrder::PENDING, 50 => SubscriptionOrder::EXPIRED] as $minutes => $status) {
+            SubscriptionOrder::query()->update(['created_at' => now()->subMinutes($minutes)]);
+            $this->artisan('subscriptions:reconcile');
+            $this->assertSame($status, $order->fresh()->status);
+        }
+    }
+
     public function test_the_client_offers_mobile_money_in_every_open_country_and_reports_errors_without_the_key()
     {
         $order = $this->order();

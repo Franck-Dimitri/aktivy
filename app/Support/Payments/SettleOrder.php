@@ -118,7 +118,9 @@ class SettleOrder
 
         if (($session['status'] ?? null) === 'completed' && $payment) {
             $this->settle($order, $payment);
-        } elseif (in_array($session['status'] ?? null, ['expired', 'cancelled'], true)) {
+        } elseif (in_array($session['status'] ?? null, ['expired', 'cancelled'], true)
+            // Session abandonnée : Mercy Pay la laisse « created » même après son expiration
+            || (($session['status'] ?? null) === 'created' && ! $payment && $order->created_at->lt(now()->subMinutes(45)))) {
             $order->update(['status' => SubscriptionOrder::EXPIRED]);
         }
     }

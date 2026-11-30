@@ -71,6 +71,7 @@ export function SubscriptionCard({
     const { status } = plan;
     const urgent = status !== 'active';
     const soon = plan.days_left !== null && plan.days_left <= 7;
+    const settled = Boolean(plan.next);
     const current = plan.key as PlanKey;
     const recommended = pricing.recommended;
     const next = (key: PlanKey): PlanKey => {
@@ -155,47 +156,65 @@ export function SubscriptionCard({
                                 {formatNumber(plan.monthly_price)} FCFA / mois
                             </p>
                             <p className="mt-4 text-lg font-bold text-foreground">
-                                {ends
-                                    ? `${status === 'expiring' ? 'Échéance' : 'Prochain renouvellement'} le ${ends}`
-                                    : 'Sans date d’échéance'}
+                                {plan.grace_until
+                                    ? `Échéance dépassée le ${ends}`
+                                    : plan.next
+                                      ? `Jusqu’au ${ends}`
+                                      : ends
+                                        ? `${status === 'expiring' ? 'Échéance' : 'Prochain renouvellement'} le ${ends}`
+                                        : 'Sans date d’échéance'}
                             </p>
+                            {plan.grace_until && (
+                                <p className="mt-1 text-sm text-foreground">
+                                    Votre forfait reste ouvert jusqu’au{' '}
+                                    {plan.grace_until}, puis votre espace passe
+                                    en Starter.
+                                </p>
+                            )}
+                            {plan.next && (
+                                <p className="mt-1 text-sm text-foreground">
+                                    Ensuite : {plan.next.label}, déjà payé.
+                                </p>
+                            )}
                         </>
                     )}
 
-                    {plan.period && status !== 'expired' && (
-                        <div className="mt-4">
-                            <div
-                                role="progressbar"
-                                aria-label="Avancement de la période"
-                                aria-valuenow={plan.period.day}
-                                aria-valuemin={0}
-                                aria-valuemax={plan.period.total}
-                                className="h-2 overflow-hidden rounded-full bg-muted"
-                            >
+                    {plan.period &&
+                        status !== 'expired' &&
+                        !plan.grace_until && (
+                            <div className="mt-4">
                                 <div
-                                    className={cn(
-                                        'h-full rounded-full transition-[width] duration-200',
-                                        soon ? 'bg-amber-500' : 'bg-brand',
-                                    )}
-                                    style={{
-                                        width: `${(plan.period.day / plan.period.total) * 100}%`,
-                                    }}
-                                />
+                                    role="progressbar"
+                                    aria-label="Avancement de la période"
+                                    aria-valuenow={plan.period.day}
+                                    aria-valuemin={0}
+                                    aria-valuemax={plan.period.total}
+                                    className="h-2 overflow-hidden rounded-full bg-muted"
+                                >
+                                    <div
+                                        className={cn(
+                                            'h-full rounded-full transition-[width] duration-200',
+                                            soon ? 'bg-amber-500' : 'bg-brand',
+                                        )}
+                                        style={{
+                                            width: `${(plan.period.day / plan.period.total) * 100}%`,
+                                        }}
+                                    />
+                                </div>
+                                <p className="mt-2 flex justify-between gap-3 text-sm text-muted-foreground tabular-nums">
+                                    <span>
+                                        Jour {plan.period.day} sur{' '}
+                                        {plan.period.total}
+                                    </span>
+                                    <span>
+                                        {plural(plan.days_left ?? 0, 'jour')}{' '}
+                                        {(plan.days_left ?? 0) > 1
+                                            ? 'restants'
+                                            : 'restant'}
+                                    </span>
+                                </p>
                             </div>
-                            <p className="mt-2 flex justify-between gap-3 text-sm text-muted-foreground tabular-nums">
-                                <span>
-                                    Jour {plan.period.day} sur{' '}
-                                    {plan.period.total}
-                                </span>
-                                <span>
-                                    {plural(plan.days_left ?? 0, 'jour')}{' '}
-                                    {(plan.days_left ?? 0) > 1
-                                        ? 'restants'
-                                        : 'restant'}
-                                </span>
-                            </p>
-                        </div>
-                    )}
+                        )}
 
                     {plan.over && (
                         <p className="mt-4 rounded-xl border border-border bg-muted p-4 text-sm text-foreground">
@@ -218,7 +237,7 @@ export function SubscriptionCard({
                                   ? 'Reprendre un forfait'
                                   : 'Changer de forfait'}
                         </button>
-                        {payable && paid ? (
+                        {settled ? null : payable && paid ? (
                             <Link
                                 href={checkoutUrl(current)}
                                 className={outlineButton}

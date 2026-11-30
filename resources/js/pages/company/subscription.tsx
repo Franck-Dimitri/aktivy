@@ -21,6 +21,7 @@ import {
     type PackCatalog,
     type PlanState,
 } from '@/components/plans/plan-usage';
+import { checkoutUrl, type PlanKey } from '@/components/pricing/types';
 import { cn } from '@/lib/utils';
 import { contact } from '@/routes';
 import { subscription as companySubscription } from '@/routes/company';
@@ -55,6 +56,8 @@ type Props = {
     plan: PlanState;
     plans: CatalogPlan[];
     packs: PackCatalog;
+    /** Paiement en ligne ouvert pour cette entreprise. */
+    payable?: boolean;
     payments?: (Payment & InvoiceItem)[];
     /** Entreprise facturée (en-tête de l’aperçu). */
     client?: string;
@@ -72,6 +75,7 @@ export default function CompanySubscription({
     plan,
     plans,
     packs,
+    payable = false,
     payments = [],
     paymentsCount = 0,
     client,
@@ -164,8 +168,11 @@ export default function CompanySubscription({
                         </div>
                         <div className="flex flex-col gap-3 border-t border-slate-100 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
                             <p className="text-sm text-slate-500">
-                                {summary ??
-                                    'Pour renouveler, changer de forfait ou ajouter un pack, écrivez-nous.'}
+                                {(summary ?? plan.grace_until)
+                                    ? `Échéance dépassée : votre forfait reste ouvert jusqu’au ${plan.grace_until}.`
+                                    : plan.next
+                                      ? `Ensuite : ${plan.next.label}, déjà payé.`
+                                      : 'Pour ajouter un pack, écrivez-nous.'}
                             </p>
                             <div className="flex shrink-0 items-center gap-4">
                                 <a
@@ -175,10 +182,16 @@ export default function CompanySubscription({
                                     Comparer les forfaits
                                 </a>
                                 <Link
-                                    href={contact().url}
+                                    href={
+                                        payable && paid && !plan.next
+                                            ? checkoutUrl(plan.key as PlanKey)
+                                            : contact().url
+                                    }
                                     className={buttonClass('primary', 'sm')}
                                 >
-                                    Nous contacter
+                                    {payable && paid && !plan.next
+                                        ? 'Renouveler'
+                                        : 'Nous contacter'}
                                 </Link>
                             </div>
                         </div>
@@ -360,7 +373,13 @@ export default function CompanySubscription({
                                                 </span>
                                             ) : (
                                                 <Link
-                                                    href={contact().url}
+                                                    href={
+                                                        payable && p.price > 0
+                                                            ? checkoutUrl(
+                                                                  p.key as PlanKey,
+                                                              )
+                                                            : contact().url
+                                                    }
                                                     className={cn(
                                                         buttonClass(
                                                             'secondary',

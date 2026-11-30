@@ -20,6 +20,7 @@ type Quote = {
     lines: { label: string; amount: number }[];
     credit: number;
     amount: number;
+    starts_on: string | null;
     period_end: string | null;
     refusal: string | null;
 };
@@ -28,6 +29,7 @@ const NOTES: Record<string, string> = {
     trial: 'Vos jours d’essai restants s’ajoutent à la période payée.',
     renewal: 'La période s’ajoute à votre date de fin actuelle.',
     upgrade: 'Le nouveau forfait démarre dès le paiement confirmé.',
+    downgrade: 'Votre forfait actuel continue jusqu’à cette date.',
     new: 'Le forfait démarre dès le paiement confirmé.',
 };
 
@@ -134,6 +136,8 @@ export default function Checkout({
                                     </div>
                                 </dl>
                                 <p className="mt-3 text-sm text-muted-foreground">
+                                    {quote.kind === 'downgrade' &&
+                                        `Démarre le ${quote.starts_on}. `}
                                     {quote.period_end &&
                                         `Actif jusqu’au ${quote.period_end}. `}
                                     {NOTES[quote.kind]}

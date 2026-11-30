@@ -16,10 +16,12 @@ export function PlanBanner({
     const [visible, setVisible] = useState(false);
     const days = plan.days_left;
     const milestone =
-        (plan.status === 'trial' || plan.status === 'expiring') && days !== null
+        (plan.status === 'trial' || plan.status === 'expiring') &&
+        !plan.next &&
+        days !== null
             ? MILESTONES.find((m) => days <= m)
             : undefined;
-    const key = `motriks.echeance.${plan.ends_on_iso}.${milestone}`;
+    const key = `motriks.echeance.${plan.ends_on_iso}.${plan.grace_until ? 'tolerance' : milestone}`;
 
     useEffect(() => {
         let closed = false;
@@ -42,10 +44,11 @@ export function PlanBanner({
         }
     };
     const what = plan.status === 'trial' ? 'Votre essai' : 'Votre forfait';
-    const when =
-        days === 0
-            ? 'se termine aujourd’hui'
-            : `se termine dans ${days} jour${days === 1 ? '' : 's'}`;
+    const when = plan.grace_until
+        ? 'a dépassé son échéance'
+        : days === 0
+          ? 'se termine aujourd’hui'
+          : `se termine dans ${days} jour${days === 1 ? '' : 's'}`;
 
     return (
         <div
@@ -56,13 +59,17 @@ export function PlanBanner({
                 <b>
                     {what} {when}
                 </b>
-                , le {plan.ends_on}.{' '}
+                {plan.grace_until
+                    ? ` : accès ouvert jusqu’au ${plan.grace_until}.`
+                    : `, le ${plan.ends_on}.`}{' '}
                 <button
                     type="button"
                     onClick={onChoose}
                     className="inline-flex min-h-11 items-center font-bold underline underline-offset-4"
                 >
-                    Choisir mon forfait
+                    {plan.status === 'trial'
+                        ? 'Choisir mon forfait'
+                        : 'Renouveler'}
                 </button>
             </p>
             <button

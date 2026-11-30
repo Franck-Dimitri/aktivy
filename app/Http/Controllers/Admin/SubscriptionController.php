@@ -142,7 +142,7 @@ class SubscriptionController extends Controller
         abort_if($company->plan === Plan::Starter || $company->plan_ends_on === null, 422, 'Cette entreprise n’a aucune échéance à rappeler.');
 
         $days = (int) today()->diffInDays($company->plan_ends_on, false);
-        CompanyPlanController::notifyManagers($company, new PlanExpiring($company->plan->label(), $days < 0 ? -1 : $days, $company->plan_ends_on->format('d/m/Y'), (bool) $company->plan_trial));
+        CompanyPlanController::notifyManagers($company, new PlanExpiring($company->plan->label(), $days < 0 ? -1 : $days, $company->plan_ends_on->format('d/m/Y'), (bool) $company->plan_trial, $company->inGrace() ? $company->graceEndsOn()->format('d/m/Y') : null));
         AuditLog::record('subscription.reminder_sent', $company, new: ['plan' => $company->plan->value, 'ends_on' => $company->plan_ends_on->toDateString()]);
 
         return back()->with('success', "Relance envoyée au gérant de « {$company->name} ».");

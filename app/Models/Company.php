@@ -6,6 +6,7 @@ use App\Enums\AccountStatus;
 use App\Enums\Module;
 use App\Enums\Plan;
 use App\Models\Concerns\HasPublicUuid;
+use Carbon\CarbonInterface;
 use Database\Factories\CompanyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -39,6 +40,8 @@ use Illuminate\Support\Str;
  * @property Plan $plan
  * @property Carbon|null $plan_ends_on
  * @property bool $plan_trial
+ * @property Plan|null $next_plan Forfait inférieur déjà payé, à la fin du forfait en cours
+ * @property int|null $next_plan_months
  * @property array<string, mixed>|null $reminder_settings Rappels automatiques (cf. App\Support\Reminders\ReminderSettings)
  * @property int $plan_extra_packs Packs hôtesses (+5 hôtesses / +5 points de vente)
  * @property int $plan_supervisor_packs Packs superviseur (+1 superviseur)
@@ -93,6 +96,10 @@ class Company extends Model
             'plan_trial' => 'boolean',
             'plan_extra_packs' => 'integer',
             'plan_supervisor_packs' => 'integer',
+            'next_plan' => Plan::class,
+            'next_plan_months' => 'integer',
+            'next_extra_packs' => 'integer',
+            'next_supervisor_packs' => 'integer',
             'onboarding_completed_at' => 'datetime',
             // Rappels automatiques (cf. App\Support\Reminders\ReminderSettings)
             'reminder_settings' => 'array',
@@ -227,7 +234,19 @@ class Company extends Model
 
     public function planExpired(): bool
     {
-        return $this->plan_ends_on !== null && $this->plan_ends_on->lt(today());
+        return $this->plan_ends_on !== null && $this->graceEndsOn()->lt(today());
+    }
+
+    /** Dernier jour d'accès : l'échéance, plus la tolérance pour un forfait payé (aucune pour un essai). */
+    public function graceEndsOn(): ?CarbonInterface
+    {
+        return $this->plan_ends_on?->copy()->addDays($this->plan_trial ? 0 : (int) config('plans.grace_days'));
+    }
+
+    /** Échéance dépassée, forfait encore ouvert le temps de la tolérance. */
+    public function inGrace(): bool
+    {
+        return $this->plan_ends_on !== null && $this->plan_ends_on->lt(today()) && ! $this->planExpired();
     }
 
     /** Packs hôtesses (+5 hôtesses / +5 points de vente) en vigueur : aucun en Starter ou après expiration. */

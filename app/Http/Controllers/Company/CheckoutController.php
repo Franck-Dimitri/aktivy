@@ -87,6 +87,8 @@ class CheckoutController extends Controller
                 'failure_code' => $order->failure_code,
                 // Page Mercy Pay encore ouverte : le client peut reprendre
                 'resume_url' => $order->status === SubscriptionOrder::PENDING && $order->expires_at?->isFuture() ? $order->checkout_url : null,
+                'period_start' => $order->payment?->period_start?->format('d/m/Y'),
+                'scheduled' => ($order->details['kind'] ?? null) === 'downgrade',
                 'period_end' => $order->payment?->period_end?->format('d/m/Y'),
                 'invoice' => $order->payment?->uuid,
             ],

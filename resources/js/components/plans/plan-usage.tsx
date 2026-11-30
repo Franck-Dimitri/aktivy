@@ -12,6 +12,10 @@ export type PlanState = {
     ends_on: string | null;
     ends_on_iso: string | null;
     days_left: number | null;
+    /** Tolérance après l'échéance : dernier jour d'accès. */
+    grace_until?: string | null;
+    /** Forfait inférieur déjà payé, à la fin du forfait en cours. */
+    next?: { label: string; starts_on: string | null } | null;
     /** Packs hôtesses (+5 hôtesses / +5 points de vente) en vigueur. */
     extra_packs: number;
     /** Packs superviseur (+1 superviseur) en vigueur. */

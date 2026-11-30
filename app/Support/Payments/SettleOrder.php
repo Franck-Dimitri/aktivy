@@ -83,6 +83,7 @@ class SettleOrder
                     'paid_at' => today(),
                     'period_start' => $period['start'],
                     'period_end' => $period['end'],
+                    'scheduled' => $period['scheduled'],
                 ];
             },
             function ($payment) use ($order, $paymentId, $remote, &$outcome) {
@@ -95,6 +96,10 @@ class SettleOrder
                 $outcome = 'paid';
             },
         );
+
+        if ($outcome === 'paid') {
+            self::notifyAdmins(LiveNotification::onlinePayment($order->company, $order->plan->label(), $order->amount));
+        }
 
         return $outcome === 'review'
             ? $this->review($order, $paymentId, 'le forfait ne peut pas être activé automatiquement')
@@ -143,9 +148,14 @@ class SettleOrder
     {
         logger()->warning('[paiement] '.$message);
 
+        self::notifyAdmins(LiveNotification::paymentAlert($message));
+    }
+
+    private static function notifyAdmins(LiveNotification $notification): void
+    {
         $admins = User::where('role', Role::SuperAdmin)->where('status', AccountStatus::Active)->get();
         if ($admins->isNotEmpty()) {
-            Notify::send($admins, LiveNotification::paymentAlert($message));
+            Notify::send($admins, $notification);
         }
     }
 }

@@ -202,10 +202,19 @@ class LiveNotification extends TextNotification
 
     public static function paymentReceived(string $invoice, int $amount, string $currency, ?string $endsOn): self
     {
-        return new self('payment_received', 'module',
+        $notification = new self('payment_received', 'module',
             "Paiement reçu · {$invoice}",
             'Merci ! '.PdfDocument::money($amount, $currency).' enregistrés'.($endsOn ? ", abonnement prolongé jusqu’au {$endsOn}" : '').'. La facture est dans votre page Abonnement.',
             'company.subscription');
+        // Un paiement mérite une trace écrite
+        $notification->mail = true;
+
+        return $notification;
+    }
+
+    public static function onlinePayment(Company $company, string $plan, int $amount): self
+    {
+        return new self('online_payment', 'module', "Paiement en ligne · {$company->name}", "{$plan} : ".PdfDocument::money($amount, 'XAF').' reçus par Mobile Money.', 'admin.subscriptions.index');
     }
 
     public static function paymentAlert(string $message): self

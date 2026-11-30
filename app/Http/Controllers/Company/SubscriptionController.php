@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Company;
 
 use App\Enums\Plan;
 use App\Http\Controllers\Controller;
+use App\Support\Payments\MercyPay;
 use App\Support\Plans\PlanPresenter;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -23,6 +24,7 @@ class SubscriptionController extends Controller
         return Inertia::render('company/subscription', [
             'plan' => PlanPresenter::state($company),
             'plans' => PlanPresenter::catalog(),
+            'payable' => MercyPay::available($company),
             'packs' => Plan::packCatalog(),
             'payments' => (clone $payments)->latest('paid_at')->latest('id')->limit(1)->get()->map(InvoiceController::present(...)),
             'paymentsCount' => $payments->count(),

@@ -26,10 +26,16 @@ class NotifyModuleExpiryCommand extends Command
     {
         $sent = 0;
 
-        foreach ([...self::DAYS_BEFORE, -1] as $days) {
+        $grace = (int) config('plans.grace_days');
+
+        // Le lendemain de l'échéance, puis à la fin de la tolérance (forfaits payés)
+        foreach (array_unique([...self::DAYS_BEFORE, -1, -1 - $grace]) as $days) {
             $companies = Company::query()
                 ->where('plan', '!=', Plan::Starter->value)
                 ->whereDate('plan_ends_on', today()->addDays($days)->toDateString())
+                // Suite déjà payée : rien à rappeler
+                ->whereNull('next_plan')
+                ->when($days < -1, fn ($q) => $q->where('plan_trial', false))
                 // Un essai dure 30 jours : le rappel à 30 jours partirait le jour même de son début
                 ->when($days === 30, fn ($q) => $q->where('plan_trial', false))
                 ->with('users')
@@ -39,7 +45,7 @@ class NotifyModuleExpiryCommand extends Command
                 $admins = $company->users->where('role', Role::CompanyAdmin)->where('status', AccountStatus::Active);
 
                 if ($admins->isNotEmpty()) {
-                    Notify::send($admins, new PlanExpiring($company->plan->label(), $days, $company->plan_ends_on->format('d/m/Y'), (bool) $company->plan_trial));
+                    Notify::send($admins, new PlanExpiring($company->plan->label(), $days, $company->plan_ends_on->format('d/m/Y'), (bool) $company->plan_trial, $company->inGrace() ? $company->graceEndsOn()->format('d/m/Y') : null));
                     $sent++;
                 }
             }

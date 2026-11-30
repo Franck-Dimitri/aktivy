@@ -189,9 +189,9 @@ class MercyPayTest extends TestCase
         }
     }
 
-    public function test_a_lower_plan_or_an_unlimited_plan_is_left_for_a_human()
+    public function test_an_unlimited_plan_is_left_for_a_human()
     {
-        foreach ([today()->addDays(10), null] as $i => $endsOn) {
+        foreach ([null] as $i => $endsOn) {
             SubscriptionOrder::query()->delete();
             $company = Company::factory()->create();
             $company->setPlan(Plan::Business, $endsOn);

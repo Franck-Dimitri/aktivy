@@ -22,6 +22,8 @@ type Order = {
     amount: number;
     failure_code: string | null;
     resume_url: string | null;
+    period_start: string | null;
+    scheduled: boolean;
     period_end: string | null;
     invoice: string | null;
 };
@@ -61,8 +63,10 @@ export default function PaymentStatus({
             ? ([
                   CheckCircle2,
                   'text-brand-text',
-                  `${order.label} est actif`,
-                  `Jusqu’au ${order.period_end}. Votre facture est prête.`,
+                  order.scheduled
+                      ? `${order.label} est payé`
+                      : `${order.label} est actif`,
+                  `${order.scheduled ? `Il démarre le ${order.period_start}. ` : ''}Jusqu’au ${order.period_end}. Votre facture est prête.`,
               ] as const)
             : order.status === 'review'
               ? ([

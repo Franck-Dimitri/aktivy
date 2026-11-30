@@ -10,7 +10,7 @@ use App\Models\SubscriptionOrder;
 class SubscriptionQuote
 {
     /**
-     * @return array{plan: string, label: string, billing: string, kind: string, extra_packs: int, supervisor_packs: int, lines: list<array{label: string, amount: int}>, credit: int, amount: int, period_end: string|null, refusal: string|null}
+     * @return array{plan: string, label: string, billing: string, kind: string, extra_packs: int, supervisor_packs: int, lines: list<array{label: string, amount: int}>, credit: int, amount: int, starts_on: string|null, period_end: string|null, refusal: string|null}
      */
     public static function for(Company $company, Plan $plan, string $billing): array
     {
@@ -36,7 +36,7 @@ class SubscriptionQuote
         $refusal = match (true) {
             $plan === Plan::Starter => 'Motriks Starter est gratuit : il n’y a rien à payer.',
             $kind === 'unlimited' => 'Votre forfait n’a pas de date de fin : écrivez-nous pour le modifier.',
-            $kind === 'downgrade' => 'Vous pourrez prendre ce forfait à la fin du vôtre, le '.$company->plan_ends_on->format('d/m/Y').'.',
+            $company->next_plan !== null => "{$company->next_plan->label()} est déjà payé : il démarre le ".$company->plan_ends_on?->format('d/m/Y').'. Écrivez-nous pour changer.',
             $credit >= $total => 'Le temps restant sur votre forfait dépasse ce prix : écrivez-nous ou choisissez le paiement à l’année.',
             default => null,
         };
@@ -51,6 +51,7 @@ class SubscriptionQuote
             'lines' => $lines,
             'credit' => $credit,
             'amount' => max(0, $total - $credit),
+            'starts_on' => $period ? $period['start']->format('d/m/Y') : null,
             'period_end' => $period ? $period['end']->format('d/m/Y') : null,
             'refusal' => $refusal,
         ];

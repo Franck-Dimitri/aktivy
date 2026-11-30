@@ -10,6 +10,9 @@ return [
     // Essai gratuit de Motriks Business offert à une nouvelle entreprise (jours)
     'trial_days' => 30,
 
+    // Jours de tolérance après l'échéance d'un forfait payé (jamais après un essai)
+    'grace_days' => 3,
+
     // Paiement à l'année : nombre de mois facturés pour 12
     'annual_months' => 10,
 

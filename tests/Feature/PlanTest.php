@@ -59,7 +59,10 @@ class PlanTest extends TestCase
 
         $this->actingAs($manager)->get(route('reports.index'))->assertInertia(fn ($page) => $page->component('reports/index'));
 
-        $this->travel(11)->days();
+        // Trois jours de tolérance, puis Starter
+        $this->travel(13)->days();
+        $this->assertSame(Plan::Pro, $manager->company->fresh()->currentPlan());
+        $this->travel(1)->days();
         $company = $manager->company->fresh();
         $this->assertSame(Plan::Starter, $company->currentPlan());
         $this->assertSame(Plan::Pro, $company->plan, 'le forfait souscrit reste connu');

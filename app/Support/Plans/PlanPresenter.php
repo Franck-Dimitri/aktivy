@@ -56,7 +56,11 @@ class PlanPresenter
             'trial' => $current !== Plan::Starter && (bool) $company->plan_trial,
             'ends_on' => $endsOn?->format('d/m/Y'),
             'ends_on_iso' => $endsOn?->toDateString(),
-            'days_left' => $endsOn && ! $company->planExpired() ? (int) today()->diffInDays($endsOn, false) : null,
+            'days_left' => $endsOn && ! $company->planExpired() ? max(0, (int) today()->diffInDays($endsOn, false)) : null,
+            // Tolérance après l'échéance : dernier jour d'accès
+            'grace_until' => $company->inGrace() ? $company->graceEndsOn()->format('d/m/Y') : null,
+            // Forfait inférieur déjà payé
+            'next' => $company->next_plan ? ['label' => $company->next_plan->label(), 'starts_on' => $endsOn?->format('d/m/Y')] : null,
             'extra_packs' => $company->activeExtraPacks(),
             'supervisor_packs' => $company->activeSupervisorPacks(),
             'monthly_price' => $company->monthlyPrice(),
@@ -100,7 +104,7 @@ class PlanPresenter
         $total = $start ? (int) $start->diffInDays($end) : 0;
 
         return $total > 0 && $start->lte(today())
-            ? ['day' => max(1, $total - (int) today()->diffInDays($end)), 'total' => $total]
+            ? ['day' => max(1, min($total, $total - (int) today()->diffInDays($end, false))), 'total' => $total]
             : null;
     }
 

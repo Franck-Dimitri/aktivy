@@ -34,7 +34,10 @@ class SubscriptionBlockTest extends TestCase
             ['trial', Plan::Business, 20, true],
             ['trial', Plan::Business, 1, true],
             ['expired', Plan::Business, -1, true],
-            ['expired', Plan::Pro, -1, false],
+            // Tolérance de 3 jours pour un forfait payé, aucune pour un essai
+            ['expiring', Plan::Pro, -1, false],
+            ['expiring', Plan::Pro, -3, false],
+            ['expired', Plan::Pro, -4, false],
         ];
 
         foreach ($cases as [$status, $plan, $days, $trial]) {

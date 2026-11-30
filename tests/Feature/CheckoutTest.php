@@ -91,9 +91,6 @@ class CheckoutTest extends TestCase
         Http::fake();
         $this->pay('starter')->assertSessionHas('error');
 
-        $this->paidUntil(Plan::Business, 5, 30, 48000);
-        $this->pay('pro')->assertSessionHas('error');
-
         $this->paidUntilAnnualPro();
         $this->pay('business')->assertSessionHas('error');
 

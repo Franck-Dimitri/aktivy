@@ -165,7 +165,7 @@ export default function LandingFooter({
                                     Paiements sécurisés
                                 </p>
                                 <p className="text-xs text-slate-500">
-                                    Mobile Money et carte bancaire
+                                    Mobile Money, 13 pays
                                 </p>
                             </div>
                         </div>

@@ -118,9 +118,9 @@ const SECTIONS: LegalSection[] = [
                 />
                 <P>
                     Les prix sont indiqués en francs CFA (FCFA) sur la page
-                    Tarifs. Le paiement s'effectue par Mobile Money ou par carte
-                    bancaire, via {L.paymentProvider}. {L.product} ne conserve
-                    aucune donnée de carte bancaire ni code Mobile Money.
+                    Tarifs. Le paiement s'effectue par Mobile Money, via{' '}
+                    {L.paymentProvider}. {L.product} ne conserve aucun code
+                    Mobile Money.
                 </P>
                 <P>
                     Les abonnements sont payables d'avance. Sauf disposition

@@ -42,22 +42,8 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\PasswordResetLinkController;
 use Laravel\Fortify\Http\Controllers\RegisteredUserController;
 
-// Logos de paiement partagés entre la landing, le contact et les pages légales
-$paymentLogos = function (): array {
-    $directory = public_path('images/payments');
-
-    return File::isDirectory($directory)
-        ? collect(File::files($directory))
-            ->filter(fn ($file) => in_array(strtolower($file->getExtension()), ['png', 'jpg', 'jpeg', 'svg', 'webp'], true))
-            ->sortBy(fn ($file) => $file->getFilename())
-            ->map(fn ($file) => [
-                'name' => $file->getFilenameWithoutExtension(),
-                'url' => '/images/payments/'.rawurlencode($file->getFilename()),
-            ])
-            ->values()
-            ->all()
-        : [];
-};
+// Opérateurs Mobile Money acceptés : pied de page de toutes les pages publiques
+$paymentLogos = fn (): array => config('plans.operators');
 
 // Formulaires publics de Fortify qui envoient un e-mail ou créent un compte : mêmes adresses et mêmes noms
 // que Fortify (ces déclarations le remplacent), avec une limite d'envois par adresse IP en plus
@@ -98,7 +84,6 @@ Route::get('/', function (Request $request) use ($paymentLogos, $payable) {
 Route::get('/accueil', fn () => redirect('/', 301))->name('landing');
 
 // Page Tarifs
-// Pied de page : les opérateurs acceptés, sans cartes (abonnements payables par Mobile Money)
 Route::get('/tarifs', fn () => PublicPages::render('pricing', [
     'paymentLogos' => config('plans.operators'),
     'pricing' => PlanPresenter::pricing(),

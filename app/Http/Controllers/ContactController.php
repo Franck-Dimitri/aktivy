@@ -21,23 +21,9 @@ class ContactController
 
     public function show(): Response
     {
-        $directory = public_path('images/payments');
-
-        $paymentLogos = File::isDirectory($directory)
-            ? collect(File::files($directory))
-                ->filter(fn ($file) => in_array(strtolower($file->getExtension()), ['png', 'jpg', 'jpeg', 'svg', 'webp'], true))
-                ->sortBy(fn ($file) => $file->getFilename())
-                ->map(fn ($file) => [
-                    'name' => $file->getFilenameWithoutExtension(),
-                    'url' => '/images/payments/'.rawurlencode($file->getFilename()),
-                ])
-                ->values()
-                ->all()
-            : [];
-
         return PublicPages::render('contact', [
             'formToken' => encrypt(now()->timestamp),
-            'paymentLogos' => $paymentLogos,
+            'paymentLogos' => config('plans.operators'),
         ]);
     }
 

@@ -152,7 +152,7 @@ export const LOCAL = [
     {
         icon: 'wallet',
         title: 'Mobile Money',
-        text: 'Payez votre abonnement par Mobile Money ou carte bancaire.',
+        text: 'Payez votre abonnement par Mobile Money.',
     },
     {
         icon: 'install',

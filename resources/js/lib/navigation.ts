@@ -44,6 +44,7 @@ import {
     stats as terrainStats,
     stock as terrainStock,
 } from '@/routes/terrain';
+import { index as terrainOrders } from '@/routes/terrain/orders';
 import { index as terrainReports } from '@/routes/terrain/reports';
 import { index as terrainTickets } from '@/routes/terrain/tickets';
 import { index as sitesIndex } from '@/routes/sites';
@@ -56,6 +57,7 @@ import { dataExport } from '@/routes/company';
 import { index as eventsIndex } from '@/routes/events';
 import { index as ticketsIndex } from '@/routes/tickets';
 import { index as activityIndex } from '@/routes/activity';
+import { index as purchaseOrdersIndex } from '@/routes/purchase-orders';
 import { index as stockAlertsIndex } from '@/routes/stock-alerts';
 import type { MenuGroup, MenuItem, Role } from '@/types';
 
@@ -143,6 +145,12 @@ function baseMenu(role: Role): MenuGroup[] {
                         title: 'Mon stock',
                         icon: Package,
                         href: terrainStock().url,
+                    },
+                    {
+                        title: 'Bons de commande',
+                        icon: ClipboardCheck,
+                        href: terrainOrders().url,
+                        module: 'stocks',
                     },
                 ],
             },
@@ -283,6 +291,12 @@ function baseMenu(role: Role): MenuGroup[] {
                     title: 'Alertes de stock',
                     icon: PackageX,
                     href: stockAlertsIndex().url,
+                    module: 'stocks',
+                },
+                {
+                    title: 'Bons de commande',
+                    icon: ClipboardCheck,
+                    href: purchaseOrdersIndex().url,
                     module: 'stocks',
                 },
                 {

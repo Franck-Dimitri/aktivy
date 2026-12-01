@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import {
     BellRing,
+    ClipboardCheck,
     CalendarClock,
     Clock,
     FileWarning,
@@ -32,6 +33,8 @@ export type Reminders = {
     missing_reports_time: string;
     low_stock: boolean;
     low_stock_time: string;
+    purchase_orders: boolean;
+    purchase_orders_hours: number;
     tickets: boolean;
     tickets_hours: number;
     event_tomorrow: boolean;
@@ -49,6 +52,7 @@ type ToggleKey =
     | 'report'
     | 'missing_reports'
     | 'low_stock'
+    | 'purchase_orders'
     | 'tickets'
     | 'event_tomorrow';
 type Setting = {
@@ -117,7 +121,8 @@ export function RemindersPanel({
             | 'shift_upcoming_minutes'
             | 'shift_late_minutes'
             | 'closing_minutes'
-            | 'tickets_hours',
+            | 'tickets_hours'
+            | 'purchase_orders_hours',
         suffix: string,
         max: number,
         disabled: boolean,
@@ -230,6 +235,18 @@ export function RemindersPanel({
                     title: 'Stocks bas',
                     text: 'Récapitulatif des produits sous leur seuil.',
                     control: time('low_stock_time', 'à', !data.low_stock),
+                },
+                {
+                    key: 'purchase_orders',
+                    icon: ClipboardCheck,
+                    title: 'Bons de commande',
+                    text: 'Stock bas : l’hôtesse fait son bon. Sans réponse, il part automatiquement.',
+                    control: num(
+                        'purchase_orders_hours',
+                        'h pour répondre',
+                        72,
+                        !data.purchase_orders,
+                    ),
                 },
                 {
                     key: 'tickets',

@@ -4,6 +4,7 @@ import {
     Building2,
     CalendarCheck,
     Camera,
+    ClipboardCheck,
     ClipboardList,
     CreditCard,
     DatabaseBackup,
@@ -21,6 +22,7 @@ import {
 export type NotificationKind =
     | 'incident'
     | 'stock'
+    | 'order'
     | 'ticket'
     | 'attendance'
     | 'reminder'
@@ -66,6 +68,13 @@ export const NOTIFICATION_KINDS: Record<NotificationKind, KindStyle> = {
         label: 'Stock',
         tile: 'bg-amber-50 text-amber-600 ring-amber-600/10',
         explain: 'Un produit passe sous son seuil, ou un réassort arrive.',
+    },
+    order: {
+        icon: ClipboardCheck,
+        label: 'Bons de commande',
+        tile: 'bg-lime-50 text-lime-700 ring-lime-600/15',
+        explain:
+            'Un bon de commande est à faire, envoyé, ou sa livraison est en retard.',
     },
     ticket: {
         icon: MessageSquarePlus,

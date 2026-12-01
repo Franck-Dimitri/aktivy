@@ -3,6 +3,8 @@
 namespace App\Notifications;
 
 use App\Models\Event;
+use App\Models\PurchaseOrder;
+use App\Models\Site;
 use App\Models\Ticket;
 
 /**
@@ -62,6 +64,24 @@ class ReminderNotification extends TextNotification
             'terrain.report.show', ['visit' => $visitId]);
     }
 
+    public static function purchaseOrderRequested(Site $site, PurchaseOrder $order): self
+    {
+        $names = $order->lines()->pluck('product_name')->all();
+
+        return new self('purchase_order_requested', 'order',
+            "Stock bas à {$site->name} : faites votre bon de commande",
+            self::names($names).'. Indiquez les quantités souhaitées ; sans réponse, le bon partira automatiquement.',
+            'terrain.orders.index');
+    }
+
+    public static function purchaseOrderReminder(Site $site, PurchaseOrder $order): self
+    {
+        return new self('purchase_order_reminder', 'order',
+            'Votre bon de commande attend',
+            "{$site->name} · sans réponse, il partira automatiquement le {$order->auto_send_at?->format('d/m à H:i')}.",
+            'terrain.orders.index');
+    }
+
     // ── Responsable ──────────────────────────────────────────────────────
 
     /** @param  array<int, string>  $hostesses */
@@ -84,6 +104,14 @@ class ReminderNotification extends TextNotification
             $total > 1 ? "{$total} produits sous leur seuil" : 'Un produit sous son seuil',
             ($critical ? "Dont {$critical} critique".($critical > 1 ? 's' : '').' · ' : '').self::names($sites, 2).'.',
             'stock-alerts.index');
+    }
+
+    public static function purchaseOrderLate(PurchaseOrder $order): self
+    {
+        return new self('purchase_order_late', 'order',
+            "Livraison en retard · {$order->site?->name}",
+            "{$order->number} devait être livré le {$order->due_on?->format('d/m/Y')}.",
+            'purchase-orders.index');
     }
 
     public static function ticketUnanswered(Ticket $ticket, int $hours): self

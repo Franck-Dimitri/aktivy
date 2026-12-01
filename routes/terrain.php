@@ -7,6 +7,7 @@ use App\Http\Controllers\Terrain\DailyReportController;
 use App\Http\Controllers\Terrain\ExternalShopController;
 use App\Http\Controllers\Terrain\HomeController;
 use App\Http\Controllers\Terrain\PlanningController;
+use App\Http\Controllers\Terrain\PurchaseOrderController;
 use App\Http\Controllers\Terrain\ReportHistoryController;
 use App\Http\Controllers\Terrain\ReportPdfController;
 use App\Http\Controllers\Terrain\SalesController;
@@ -50,6 +51,16 @@ Route::middleware(['auth', 'verified', EnsureUserHasRole::using(Role::FieldAgent
 
         // Stock de ses points de vente, en lecture seule
         Route::get('stock', StockController::class)->name('stock');
+
+        // Bons de commande de ses points de vente
+        Route::middleware(EnsureModuleIsActive::using(Module::Stocks))->group(function () {
+            Route::get('commandes', [PurchaseOrderController::class, 'index'])->name('orders.index');
+            Route::post('commandes', [PurchaseOrderController::class, 'store'])->middleware('throttle:10,1')->name('orders.store');
+            // Photo du bon papier : un nouveau bon, ou la copie d'un bon déjà envoyé
+            Route::post('commandes/photo', [PurchaseOrderController::class, 'storePaper'])->middleware('throttle:10,1')->name('orders.paper');
+            Route::post('commandes/{order}/photo', [PurchaseOrderController::class, 'addPhotos'])->middleware('throttle:10,1')->name('orders.photos');
+            Route::get('commandes/{order}/pdf', [PurchaseOrderController::class, 'pdf'])->name('orders.pdf');
+        });
 
         // Ventes en boutique extérieure (saisies dans le rapport du jour)
         Route::get('boutiques-exterieures', ExternalShopController::class)->name('external-shops');

@@ -181,6 +181,7 @@ class LiveNotificationsTest extends TestCase
             'shift_upcoming' => true, 'shift_upcoming_minutes' => 45, 'shift_late' => true, 'shift_late_minutes' => 20,
             'closing' => false, 'closing_minutes' => 0, 'report' => true, 'report_time' => '18:00',
             'missing_reports' => true, 'missing_reports_time' => '18:30', 'low_stock' => true, 'low_stock_time' => '08:30',
+            'purchase_orders' => true, 'purchase_orders_hours' => 12,
             'tickets' => true, 'tickets_hours' => 2, 'event_tomorrow' => true, 'event_tomorrow_time' => '16:00',
             'default_start' => '07:30', 'default_end' => '16:30', 'quiet_start' => '20:30', 'quiet_end' => '06:00',
         ];

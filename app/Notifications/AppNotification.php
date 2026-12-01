@@ -77,7 +77,7 @@ abstract class AppNotification extends Notification implements ShouldQueue
             // Même type, même cible : la nouvelle remplace l'ancienne au lieu de s'empiler
             ->tag($this->kind())
             ->data(['url' => route($name, $parameters, absolute: false)])
-            ->options(['TTL' => 86400, 'urgency' => in_array($this->kind(), ['incident', 'attendance', 'stock'], true) ? 'high' : 'normal']);
+            ->options(['TTL' => 86400, 'urgency' => in_array($this->kind(), ['incident', 'attendance', 'stock', 'order'], true) ? 'high' : 'normal']);
     }
 
     /**
@@ -99,6 +99,7 @@ abstract class AppNotification extends Notification implements ShouldQueue
     private const MAIL_STYLE = [
         'incident' => ['Incident signalé', 'red'],
         'stock' => ['Stock critique', 'amber'],
+        'order' => ['Bon de commande', 'green'],
         'ticket' => ['Demande', 'blue'],
         'attendance' => ['Prise de service', 'violet'],
         'reminder' => ['Rappel', 'green'],

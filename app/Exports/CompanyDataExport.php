@@ -239,6 +239,17 @@ class CompanyDataExport
             fn ($t) => [$t->id, $t->author, $t->subject, $t->body, $this->status($t->priority), $this->status($t->status), $t->response, $t->responded_at, $t->created_at],
         ));
 
+        $book->sheet('Bons de commande', [
+            'Numéro' => [$T, 14], 'Point de vente' => [$T, 24], 'Hôtesse' => [$T, 22], 'Statut' => [$T, 12], 'Envoyé le' => [$DT, 16], 'À livrer avant' => [$T, 14],
+            'Produit' => [$T, 24], 'Stock' => [$I, 8], 'Quantité' => [$I, 10], 'Livré' => [$I, 10],
+        ], $this->rows(
+            DB::table('purchase_order_lines as l')->join('purchase_orders as o', 'o.id', '=', 'l.purchase_order_id')
+                ->leftJoin('sites as s', 's.id', '=', 'o.site_id')->leftJoin('users as u', 'u.id', '=', 'o.user_id')
+                ->where('o.company_id', $id)->orderBy('l.id')
+                ->select('l.*', 'o.number', 'o.status', 'o.is_automatic', 'o.sent_at', 'o.due_on', 's.name as site', 'u.name as agent'),
+            fn ($l) => [$l->number, $l->site, $l->is_automatic ? 'Automatique' : $l->agent, ['pending' => 'En attente', 'sent' => 'À livrer', 'delivered' => 'Livré', 'cancelled' => 'Annulé'][$l->status] ?? $l->status, $l->sent_at, $l->due_on, $l->product_name, $l->stock, $l->quantity, $l->delivered],
+        ));
+
         $book->sheet('Journal d’activité', [
             'Date' => [$DT, 16], 'Utilisateur' => [$T, 22], 'Action' => [$T, 26], 'Élément' => [$T, 16], 'ID élément' => [$I, 10],
             'Avant' => [$T, 40], 'Après' => [$T, 40],

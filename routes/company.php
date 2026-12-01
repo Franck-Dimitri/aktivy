@@ -20,6 +20,7 @@ use App\Http\Controllers\Company\InvoiceController;
 use App\Http\Controllers\Company\PersonnelController;
 use App\Http\Controllers\Company\PersonnelDocumentController;
 use App\Http\Controllers\Company\ProductController;
+use App\Http\Controllers\Company\PurchaseOrderController;
 use App\Http\Controllers\Company\ReportController;
 use App\Http\Controllers\Company\SiteController;
 use App\Http\Controllers\Company\SiteInventoryController;
@@ -133,6 +134,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
             // Suivi en direct : activité du jour et produits sous leur seuil
             Route::get('activite', ActivityController::class)->middleware(EnsureModuleIsActive::using(Module::Terrain))->name('activity.index');
             Route::get('stock/alertes', StockAlertController::class)->middleware(EnsureModuleIsActive::using(Module::Stocks))->name('stock-alerts.index');
+
+            // Bons de commande des points de vente
+            Route::middleware(EnsureModuleIsActive::using(Module::Stocks))->group(function () {
+                Route::get('bons-de-commande', [PurchaseOrderController::class, 'index'])->name('purchase-orders.index');
+                Route::get('bons-de-commande/{order}/pdf', [PurchaseOrderController::class, 'pdf'])->name('purchase-orders.pdf');
+                Route::post('bons-de-commande/{order}/livrer', [PurchaseOrderController::class, 'deliver'])->name('purchase-orders.deliver');
+                Route::post('bons-de-commande/{order}/annuler', [PurchaseOrderController::class, 'cancel'])->name('purchase-orders.cancel');
+            });
 
             // Demandes des hôtesses (tickets)
             Route::get('tickets', [TicketController::class, 'index'])->middleware(EnsureModuleIsActive::using(Module::Requests))->name('tickets.index');

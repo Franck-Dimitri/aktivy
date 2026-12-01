@@ -9,6 +9,7 @@ use App\Models\DailyReport;
 use App\Models\Event;
 use App\Models\EventHostess;
 use App\Models\EventPack;
+use App\Models\PurchaseOrder;
 use App\Models\SiteProduct;
 use App\Models\User;
 use App\Models\Visit;
@@ -46,6 +47,14 @@ class LiveNotification extends TextNotification
             "Réassort reçu · {$stock->site?->name}",
             "+{$quantity} {$stock->product?->unit} de {$stock->product?->name}. Stock disponible : {$stock->current_stock}.",
             'terrain.home');
+    }
+
+    public static function purchaseOrderPhoto(PurchaseOrder $order, User $hostess): self
+    {
+        return new self('purchase_order_photo', 'order',
+            "Photo du bon reçue · {$order->site?->name}",
+            "{$hostess->name} a photographié le bon papier de {$order->number}.",
+            'purchase-orders.index');
     }
 
     // ── Journée de l'hôtesse ─────────────────────────────────────────────

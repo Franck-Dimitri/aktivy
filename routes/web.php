@@ -25,6 +25,7 @@ use App\Http\Controllers\HealthController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OnboardingController;
+use App\Http\Controllers\PurchaseOrderPhotoController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ReportPhotoController;
 use App\Http\Controllers\SitemapController;
@@ -154,6 +155,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('connexion-en-tant-que/quitter', [ImpersonationController::class, 'stop'])->name('impersonation.stop');
 
     // Photos des rapports journaliers (fichiers privés, accès contrôlé)
+    Route::get('bons-de-commande/photos/{photo}', PurchaseOrderPhotoController::class)->name('purchase-order-photos.show');
     Route::get('rapports/photos/{photo}', [ReportPhotoController::class, 'show'])->name('report-photos.show');
 
     Route::middleware(EnsureUserHasRole::using(Role::SuperAdmin))

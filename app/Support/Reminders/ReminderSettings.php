@@ -29,6 +29,9 @@ class ReminderSettings
         'low_stock_time' => '09:00',
         'tickets' => true,
         'tickets_hours' => 4,             // demande sans réponse depuis
+        // Bons de commande : demandés à l'hôtesse, puis envoyés automatiquement sans réponse
+        'purchase_orders' => true,
+        'purchase_orders_hours' => 24,
         'event_tomorrow' => true,
         'event_tomorrow_time' => '17:00',
         // Sans créneau fixé dans l'affectation
@@ -45,6 +48,7 @@ class ReminderSettings
         'shift_late_minutes' => [5, 240],
         'closing_minutes' => [0, 180],
         'tickets_hours' => [1, 72],
+        'purchase_orders_hours' => [1, 72],
     ];
 
     /** @param  array<string, mixed>  $values */

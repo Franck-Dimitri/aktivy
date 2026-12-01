@@ -6,11 +6,14 @@ use App\Enums\AccountStatus;
 use App\Enums\Module;
 use App\Enums\Plan;
 use App\Enums\Role;
+use App\Enums\SiteStatus;
 use App\Models\Affectation;
 use App\Models\Company;
 use App\Models\DailyReport;
 use App\Models\Event;
+use App\Models\PurchaseOrder;
 use App\Models\ReminderLog;
+use App\Models\Site;
 use App\Models\SiteProduct;
 use App\Models\Ticket;
 use App\Models\User;
@@ -19,6 +22,7 @@ use App\Notifications\AppNotification;
 use App\Notifications\HostessesNotCheckedIn;
 use App\Notifications\ReminderNotification;
 use App\Support\Notifications\Notify;
+use App\Support\Orders\PurchaseOrders;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -57,6 +61,9 @@ class ReminderEngine
             }
             if ($company->hasModule(Module::Stocks) && $settings->enabled('low_stock') && $now->gte($settings->at($now, $settings->time('low_stock_time')))) {
                 $this->lowStock($company, $now);
+            }
+            if ($company->hasModule(Module::Stocks) && $settings->enabled('purchase_orders')) {
+                $this->purchaseOrders($company, $settings, $now);
             }
             if ($company->hasModule(Module::Requests) && $settings->enabled('tickets')) {
                 $this->unansweredTickets($company, $settings, $now);
@@ -229,6 +236,50 @@ class ReminderEngine
                 $items->pluck('site.name')->filter()->unique()->values()->all(),
             ));
         }
+    }
+
+    /**
+     * Bons de commande : demande à l'hôtesse dès qu'un produit passe sous son seuil, rappel à mi-délai,
+     * envoi automatique sans réponse, puis livraison en retard signalée aux responsables.
+     */
+    private function purchaseOrders(Company $company, ReminderSettings $s, CarbonImmutable $now): void
+    {
+        $hours = $s->int('purchase_orders_hours');
+        $siteIds = SiteProduct::where('company_id', $company->id)->whereColumn('current_stock', '<=', 'alert_threshold')->distinct()->pluck('site_id');
+
+        foreach (Site::whereIn('id', $siteIds)->where('status', SiteStatus::Active)->get() as $site) {
+            $hostesses = PurchaseOrders::hostesses($site->id);
+            // Personne à qui demander : le bon part dès ce passage
+            $order = PurchaseOrders::request($company, $site, $hostesses->isEmpty() ? $now : $now->addHours($hours));
+
+            if ($order && $hostesses->isNotEmpty()) {
+                Notify::send($hostesses, ReminderNotification::purchaseOrderRequested($site, $order));
+                $this->sent['purchase_order_requested'] = ($this->sent['purchase_order_requested'] ?? 0) + 1;
+            }
+        }
+
+        PurchaseOrder::where('company_id', $company->id)->where('status', PurchaseOrder::PENDING)->whereHas('site')->with('site')->get()
+            ->each(function (PurchaseOrder $order) use ($company, $now, $hours) {
+                if ($order->auto_send_at === null) {
+                    return;
+                }
+                if ($order->auto_send_at->lte($now)) {
+                    if (PurchaseOrders::sendAutomatically($order)) {
+                        $this->sent['purchase_order_auto'] = ($this->sent['purchase_order_auto'] ?? 0) + 1;
+                    }
+
+                    return;
+                }
+                $hostesses = PurchaseOrders::hostesses($order->site_id);
+                if ($hours >= 2 && $now->gte($order->auto_send_at->copy()->subMinutes($hours * 30)) && $hostesses->isNotEmpty()) {
+                    $this->once('purchase_order_reminder', "purchase-order-reminder:{$order->id}", $company->id, $hostesses, ReminderNotification::purchaseOrderReminder($order->site, $order));
+                }
+            });
+
+        PurchaseOrder::where('company_id', $company->id)->where('status', PurchaseOrder::SENT)->whereDate('due_on', '<', $now->toDateString())->whereHas('site')->with('site')->get()
+            ->each(function (PurchaseOrder $order) use ($company) {
+                $this->once('purchase_order_late', "purchase-order-late:{$order->id}", $company->id, $this->managersOfSite($company->id, $order->site_id), ReminderNotification::purchaseOrderLate($order));
+            });
     }
 
     /** Demandes d'hôtesses restées sans réponse depuis X heures (une fois par demande). */

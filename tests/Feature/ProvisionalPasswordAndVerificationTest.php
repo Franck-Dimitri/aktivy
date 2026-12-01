@@ -43,7 +43,7 @@ class ProvisionalPasswordAndVerificationTest extends TestCase
         $this->withoutMiddleware([PreventRequestForgery::class, ValidateCsrfToken::class]);
         Http::fake();
 
-        $member = User::factory()->fieldAgent()->create(['password' => '12345', 'must_change_password' => true]);
+        $member = User::factory()->role(Role::Supervisor)->create(['password' => '12345', 'must_change_password' => true]);
         $this->actingAs($member);
 
         $this->get(route('dashboard'))->assertRedirect(route('password.change'));

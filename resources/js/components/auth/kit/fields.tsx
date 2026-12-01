@@ -151,16 +151,19 @@ export function PasswordStrength({
 
 type AuthPasswordProps = Omit<AuthInputProps, 'icon' | 'trailing' | 'type'> & {
     showStrength?: boolean;
+    /** Saisie affichée en clair au départ (champ sans confirmation). */
+    defaultVisible?: boolean;
 };
 
 /** Champ mot de passe avec l'œil pour afficher / masquer. */
 export function AuthPasswordInput({
     showStrength = false,
+    defaultVisible = false,
     onChange,
     hint,
     ...props
 }: AuthPasswordProps) {
-    const [visible, setVisible] = useState(false);
+    const [visible, setVisible] = useState(defaultVisible);
     const [value, setValue] = useState('');
 
     return (

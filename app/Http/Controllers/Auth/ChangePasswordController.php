@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Concerns\PasswordValidationRules;
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -27,7 +27,9 @@ class ChangePasswordController extends Controller
         }
 
         return Inertia::render('auth/change-password', [
-            'passwordRules' => Password::defaults()->toPasswordRulesString(),
+            'passwordRules' => $request->user()->passwordRule()->toPasswordRulesString(),
+            // Hôtesse : une seule saisie, affichée en clair, sans confirmation
+            'simple' => $request->user()->hasRole(Role::FieldAgent),
         ]);
     }
 
@@ -36,11 +38,11 @@ class ChangePasswordController extends Controller
      */
     public function update(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'password' => $this->passwordRules(),
-        ]);
-
         $user = $request->user();
+
+        $validated = $request->validate([
+            'password' => $this->passwordRules($user, confirmed: ! $user->hasRole(Role::FieldAgent)),
+        ]);
 
         if (Hash::check($validated['password'], $user->password)) {
             throw ValidationException::withMessages([

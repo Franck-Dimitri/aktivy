@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -62,11 +63,20 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     /**
      * Mot de passe provisoire donné par un gérant (membre du personnel, hôtesse d'événement, import) :
      * 8 caractères au moins, sans autre contrainte (facile à dicter). Le compte est créé avec
-     * must_change_password, et la personne choisit un vrai mot de passe (règles Password::defaults())
+     * must_change_password, et la personne choisit un vrai mot de passe (règles passwordRule())
      * à sa première connexion. Plus court, « 1234 » se devinait en quelques essais : le compte
      * de l'hôtesse pouvait être pris avant qu'elle ne s'y connecte.
      */
     public const PROVISIONAL_PASSWORD_RULES = ['string', 'min:8', 'max:255'];
+
+    /**
+     * Règle du mot de passe que la personne choisit : 8 caractères avec lettres et chiffres pour une hôtesse
+     * (saisie simple sur téléphone), Password::defaults() pour les autres rôles.
+     */
+    public function passwordRule(): Password
+    {
+        return $this->hasRole(Role::FieldAgent) ? Password::min(8)->letters()->numbers() : Password::defaults();
+    }
 
     /**
      * The model's default values for attributes.

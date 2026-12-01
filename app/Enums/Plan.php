@@ -85,7 +85,7 @@ enum Plan: string
      * Limites du forfait ; null = illimité. Le gérant est toujours inclus et les comptables ne sont pas
      * comptés : seuls les superviseurs ont une limite au back-office.
      *
-     * @return array{hostesses: int|null, sites: int|null, supervisors: int|null, events_per_month: int|null, packs_per_month: int|null, photos_per_report: int, history_days: int|null, pdf_per_month: int|null, excel_per_month: int|null, exports_per_month: int|null}
+     * @return array{hostesses: int|null, sites: int|null, supervisors: int|null, commercials: int|null, events_per_month: int|null, packs_per_month: int|null, photos_per_report: int, history_days: int|null, pdf_per_month: int|null, excel_per_month: int|null, exports_per_month: int|null}
      */
     public function limits(): array
     {

@@ -49,7 +49,10 @@ function summary(pending: OutboxOperation[]): string {
 export function OfflineSync() {
     const { auth } = usePage().props;
     const userId = auth.user?.id;
-    const isAgent = auth.user?.role === 'field_agent' && outboxAvailable();
+    const isAgent =
+        (auth.user?.role === 'field_agent' ||
+            auth.user?.role === 'commercial') &&
+        outboxAvailable();
     const sync = useSyncState();
     const debounce = useRef<number | null>(null);
 
@@ -71,11 +74,16 @@ export function OfflineSync() {
 
         if (result.sent.length > 0 && result.remaining === 0) {
             const n = result.sent.length;
-            toast.success('Tout est envoyé', {
-                description: `${n} action${n > 1 ? 's' : ''} faite${n > 1 ? 's' : ''} hors ligne ${n > 1 ? 'sont' : 'est'} bien arrivée${n > 1 ? 's' : ''}.`,
-            });
+            if (result.sent.every((op) => op.kind.startsWith('control_'))) {
+                toast.success('Enregistré');
+            } else
+                toast.success('Tout est envoyé', {
+                    description: `${n} action${n > 1 ? 's' : ''} faite${n > 1 ? 's' : ''} hors ligne ${n > 1 ? 'sont' : 'est'} bien arrivée${n > 1 ? 's' : ''}.`,
+                });
             // L'écran passe sur les données du serveur (la saisie en cours reste à l'écran)
-            if (window.location.pathname.startsWith('/terrain')) {
+            if (
+                /^\/(terrain|commercial)(\/|$)/.test(window.location.pathname)
+            ) {
                 router.reload({ preserveScroll: true } as never);
             }
         }

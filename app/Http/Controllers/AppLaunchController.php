@@ -39,6 +39,7 @@ class AppLaunchController extends Controller
             'company_admin' => 'notifications.index',
             'supervisor' => 'notifications.index',
             'field_agent' => 'notifications.index',
+            'commercial' => 'notifications.index',
             'accountant' => 'notifications.index',
         ],
     ];

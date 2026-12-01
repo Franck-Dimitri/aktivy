@@ -271,7 +271,7 @@ export function topicsFor(role: Role, modules: string[]): Topic[] {
     const topics = role === 'field_agent' ? hostessTopics() : managerTopics();
     // Sans rôle précisé : les rôles d'une entreprise (pas le super-admin)
     const defaults: Role[] =
-        role === 'field_agent'
+        role === 'field_agent' || role === 'commercial'
             ? ['field_agent']
             : ['company_admin', 'supervisor', 'accountant'];
 

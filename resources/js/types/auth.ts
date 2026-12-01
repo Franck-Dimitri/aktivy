@@ -3,6 +3,7 @@ export type Role =
     | 'company_admin'
     | 'supervisor'
     | 'field_agent'
+    | 'commercial'
     | 'accountant';
 
 export type User = {

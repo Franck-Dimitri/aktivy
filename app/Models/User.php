@@ -184,13 +184,13 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 
     /**
      * Sites que l'utilisateur pilote, ou null s'il voit toute l'entreprise (gérant, comptable).
-     * Un superviseur ne pilote que les sites où il a une affectation en cours.
+     * Un superviseur ou un commercial n'a que les sites où il a une affectation en cours.
      *
      * @return array<int, int>|null
      */
     public function managedSiteIds(): ?array
     {
-        if (! $this->hasRole(Role::Supervisor)) {
+        if (! $this->hasRole(Role::Supervisor, Role::Commercial)) {
             return null;
         }
 
@@ -242,7 +242,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return $viewer->hasRole(Role::Supervisor)
             ? [Role::FieldAgent]
-            : [Role::Supervisor, Role::FieldAgent, Role::Accountant];
+            : [Role::Supervisor, Role::Commercial, Role::FieldAgent, Role::Accountant];
     }
 
     /**

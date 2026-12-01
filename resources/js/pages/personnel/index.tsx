@@ -58,24 +58,32 @@ type Props = {
     roles?: RoleOption[];
 };
 
-type RoleFilter = 'all' | 'field_agent' | 'supervisor' | 'accountant';
+type RoleFilter =
+    | 'all'
+    | 'field_agent'
+    | 'supervisor'
+    | 'commercial'
+    | 'accountant';
 type StatusFilter = 'all' | 'active' | 'suspended';
 type SortKey = 'name' | 'visits';
 
 const roleShort: Record<string, string> = {
     supervisor: 'Superviseur',
     field_agent: 'Hôtesse',
+    commercial: 'Commercial',
     accountant: 'Comptable',
 };
 
 const avatarTone: Record<string, string> = {
     field_agent: 'bg-green-50 text-motriks-deep ring-green-600/15',
+    commercial: 'bg-amber-50 text-amber-800 ring-amber-600/15',
     supervisor: 'bg-blue-50 text-blue-700 ring-blue-600/15',
     accountant: 'bg-slate-100 text-slate-600 ring-slate-500/15',
 };
 
 const roleText: Record<string, string> = {
     field_agent: 'text-motriks-deep',
+    commercial: 'text-amber-800',
     supervisor: 'text-blue-700',
     accountant: 'text-slate-600',
 };
@@ -84,6 +92,7 @@ const roleFilters: { value: RoleFilter; label: string }[] = [
     { value: 'all', label: 'Tous' },
     { value: 'field_agent', label: 'Hôtesses' },
     { value: 'supervisor', label: 'Superviseurs' },
+    { value: 'commercial', label: 'Commerciaux' },
     { value: 'accountant', label: 'Comptables' },
 ];
 
@@ -193,6 +202,7 @@ export default function PersonnelIndex({
         all: total,
         field_agent: hostesses,
         supervisor: supervisors,
+        commercial: counts.commercial ?? 0,
         accountant: counts.accountant,
     };
     const statusCounts: Record<StatusFilter, number> = {

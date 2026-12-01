@@ -26,7 +26,7 @@ class AffectationController extends Controller
     /** Cartes par page : divisible par 2, 3 et 4, la grille tombe juste quel que soit l'écran. */
     private const PER_PAGE = 36;
 
-    private const ASSIGNABLE_ROLES = [Role::Supervisor, Role::FieldAgent];
+    private const ASSIGNABLE_ROLES = [Role::Supervisor, Role::Commercial, Role::FieldAgent];
 
     public function index(Request $request): Response|RedirectResponse
     {
@@ -139,7 +139,7 @@ class AffectationController extends Controller
                 ->map(fn ($u) => [
                     'value' => $u->id,
                     'label' => $u->name,
-                    // Un superviseur peut être affecté à plusieurs points de vente d'un coup
+                    // Un superviseur ou un commercial peut être affecté à plusieurs points de vente d'un coup
                     'role' => $u->role->value,
                     'role_label' => $u->role->label(),
                     'phone' => $u->phone,
@@ -177,7 +177,7 @@ class AffectationController extends Controller
         $siteIds = array_values(array_unique(array_map('intval', $validated['site_ids'] ?? [$validated['site_id']])));
         $member = $company->users()->findOrFail($validated['user_id']);
 
-        if (count($siteIds) > 1 && ! $member->hasRole(Role::Supervisor)) {
+        if (count($siteIds) > 1 && ! $member->hasRole(Role::Supervisor, Role::Commercial)) {
             return back()->withErrors(['site_ids' => 'Une hôtesse est affectée à un seul point de vente à la fois. Choisissez-en un.'])->withInput();
         }
 

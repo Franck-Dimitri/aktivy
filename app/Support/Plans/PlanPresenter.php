@@ -160,7 +160,7 @@ class PlanPresenter
     private static function features(): array
     {
         $limits = [
-            'hostesses' => 'Hôtesses', 'sites' => 'Points de vente', 'supervisors' => 'Superviseurs',
+            'hostesses' => 'Hôtesses', 'sites' => 'Points de vente', 'supervisors' => 'Superviseurs', 'commercials' => 'Commerciaux terrain',
             'events_per_month' => 'Événements par mois', 'packs_per_month' => 'Packs par mois',
             'photos_per_report' => 'Photos par rapport', 'history_days' => 'Historique',
             'pdf_per_month' => 'Documents PDF par mois', 'excel_per_month' => 'Exports Excel par mois',

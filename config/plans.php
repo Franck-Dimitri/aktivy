@@ -41,7 +41,7 @@ return [
             'label' => 'Starter',
             'price' => 0,
             'audience' => 'Pour découvrir Motriks avec une hôtesse et un point de vente. Gratuit pour toujours, dans ses limites.',
-            'limits' => ['hostesses' => 1, 'sites' => 1, 'supervisors' => 0, 'events_per_month' => 0, 'packs_per_month' => 1, 'photos_per_report' => 0, 'history_days' => 30, 'pdf_per_month' => 5, 'excel_per_month' => 0, 'exports_per_month' => 0],
+            'limits' => ['hostesses' => 1, 'sites' => 1, 'supervisors' => 0, 'commercials' => 0, 'events_per_month' => 0, 'packs_per_month' => 1, 'photos_per_report' => 0, 'history_days' => 30, 'pdf_per_month' => 5, 'excel_per_month' => 0, 'exports_per_month' => 0],
             // Points forts (espace client)
             'highlights' => [
                 'Suivi terrain sur téléphone, même sans réseau',
@@ -61,7 +61,7 @@ return [
             'label' => 'Pro',
             'price' => 14500,
             'audience' => 'Pour la PME qui pilote son réseau de vente : stocks, rappels et documents à son nom.',
-            'limits' => ['hostesses' => 7, 'sites' => 7, 'supervisors' => 2, 'events_per_month' => 1, 'packs_per_month' => 3, 'photos_per_report' => 2, 'history_days' => 730, 'pdf_per_month' => 30, 'excel_per_month' => 10, 'exports_per_month' => 1],
+            'limits' => ['hostesses' => 7, 'sites' => 7, 'supervisors' => 2, 'commercials' => 1, 'events_per_month' => 1, 'packs_per_month' => 3, 'photos_per_report' => 2, 'history_days' => 730, 'pdf_per_month' => 30, 'excel_per_month' => 10, 'exports_per_month' => 1],
             // Points forts (espace client)
             'highlights' => [
                 'Gestion des stocks et alertes de stock bas',
@@ -84,7 +84,7 @@ return [
             'label' => 'Business',
             'price' => 48000,
             'audience' => 'Pour les agences et les marques qui mènent des campagnes en point de vente.',
-            'limits' => ['hostesses' => 35, 'sites' => 35, 'supervisors' => 6, 'events_per_month' => 3, 'packs_per_month' => 10, 'photos_per_report' => 6, 'history_days' => null, 'pdf_per_month' => 150, 'excel_per_month' => 50, 'exports_per_month' => 2],
+            'limits' => ['hostesses' => 35, 'sites' => 35, 'supervisors' => 6, 'commercials' => 3, 'events_per_month' => 3, 'packs_per_month' => 10, 'photos_per_report' => 6, 'history_days' => null, 'pdf_per_month' => 150, 'excel_per_month' => 50, 'exports_per_month' => 2],
             // Points forts (espace client)
             'highlights' => [
                 'Tout Pro, plus 3 événements et 10 packs par mois',
@@ -106,7 +106,7 @@ return [
             'label' => 'Entreprise',
             'price' => 88000,
             'audience' => 'Pour les grands réseaux et les groupes, avec un interlocuteur dédié.',
-            'limits' => ['hostesses' => 120, 'sites' => 120, 'supervisors' => null, 'events_per_month' => null, 'packs_per_month' => null, 'photos_per_report' => 6, 'history_days' => null, 'pdf_per_month' => null, 'excel_per_month' => null, 'exports_per_month' => null],
+            'limits' => ['hostesses' => 120, 'sites' => 120, 'supervisors' => null, 'commercials' => null, 'events_per_month' => null, 'packs_per_month' => null, 'photos_per_report' => 6, 'history_days' => null, 'pdf_per_month' => null, 'excel_per_month' => null, 'exports_per_month' => null],
             // Points forts (espace client)
             'highlights' => [
                 'Tout Business, sans limite d’événements ni de packs',

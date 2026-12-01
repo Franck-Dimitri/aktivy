@@ -18,13 +18,14 @@ class PlanUsage
         'hostesses' => ['hôtesses', 'hôtesse', 'd’'],
         'sites' => ['points de vente', 'point de vente', 'de '],
         'supervisors' => ['superviseurs', 'superviseur', 'de '],
+        'commercials' => ['commerciaux', 'commercial', 'de '],
         'events_per_month' => ['événements par mois', 'événement par mois', 'd’'],
     ];
 
     /**
      * Utilisation actuelle des limites qui se comptent.
      *
-     * @return array{hostesses: int, sites: int, supervisors: int, events_per_month: int, packs_per_month: int}
+     * @return array{hostesses: int, sites: int, supervisors: int, commercials: int, events_per_month: int, packs_per_month: int}
      */
     public static function of(Company $company): array
     {
@@ -32,6 +33,7 @@ class PlanUsage
             'hostesses' => $company->users()->where('role', Role::FieldAgent)->count(),
             'sites' => $company->sites()->count(),
             'supervisors' => $company->users()->where('role', Role::Supervisor)->count(),
+            'commercials' => $company->users()->where('role', Role::Commercial)->count(),
             'events_per_month' => $company->events()->where('created_at', '>=', now()->startOfMonth())->count(),
             'packs_per_month' => EventPack::whereHas('event', fn ($q) => $q->where('company_id', $company->id))->where('created_at', '>=', now()->startOfMonth())->count(),
         ];
@@ -43,6 +45,7 @@ class PlanUsage
         return match ($role) {
             Role::FieldAgent => 'hostesses',
             Role::Supervisor => 'supervisors',
+            Role::Commercial => 'commercials',
             default => null,
         };
     }

@@ -60,7 +60,9 @@ export default function Profile({
         year: 'numeric',
     });
     const role = roleLabels[user.role] ?? user.role;
-    const managed = user.role === 'field_agent' || user.role === 'supervisor';
+    const managed = ['field_agent', 'supervisor', 'commercial'].includes(
+        user.role,
+    );
     // Changer d'adresse e-mail permet de réinitialiser le mot de passe : le mot de passe actuel est redemandé
     const emailChanged =
         data.email.trim().toLowerCase() !== (user.email ?? '').toLowerCase();

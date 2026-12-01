@@ -40,6 +40,7 @@ const QUOTAS: { key: keyof SubscriptionState['usage']; label: string }[] = [
     { key: 'hostesses', label: 'Hôtesses' },
     { key: 'sites', label: 'Points de vente' },
     { key: 'supervisors', label: 'Superviseurs' },
+    { key: 'commercials', label: 'Commerciaux' },
     { key: 'events_per_month', label: 'Événements ce mois-ci' },
     { key: 'packs_per_month', label: 'Packs ce mois-ci' },
 ];

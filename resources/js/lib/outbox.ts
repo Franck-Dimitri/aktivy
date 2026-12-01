@@ -9,7 +9,16 @@
  * et rouvrir le rapport sans réseau. Elle disparaît une fois toutes ses actions reçues par le serveur.
  */
 
-export type OutboxKind = 'checkin' | 'save' | 'photo' | 'submit' | 'checkout';
+export type OutboxKind =
+    | 'checkin'
+    | 'save'
+    | 'photo'
+    | 'submit'
+    | 'checkout'
+    // Visites de contrôle du commercial (lib/control-offline.ts)
+    | 'control_checkin'
+    | 'control_sheet'
+    | 'control_checkout';
 
 export type OutboxOperation = {
     id?: number;

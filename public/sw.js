@@ -2,7 +2,7 @@
  * Service Worker Motriks : l'espace hôtesse s'ouvre et reste utilisable sans réseau.
  *
  * - Fichiers de l'application (/build) : servis depuis le cache, ils portent une empreinte.
- * - Pages /terrain : réseau d'abord, dernière version connue si le réseau manque.
+ * - Pages /terrain (hôtesse) et /commercial : réseau d'abord, dernière version connue si le réseau manque.
  * - Rien d'autre n'est conservé : les pages responsable et les envois restent en direct.
  *
  * Les pages contiennent des données personnelles : l'application demande leur effacement
@@ -199,8 +199,7 @@ self.addEventListener('fetch', (event) => {
     }
 
     const isInertia = request.headers.has('X-Inertia');
-    const isTerrain =
-        url.pathname === '/terrain' || url.pathname.startsWith('/terrain/');
+    const isTerrain = /^\/(terrain|commercial)(\/|$)/.test(url.pathname);
 
     // Rechargement partiel : réponse incomplète, à ne pas garder comme page
     if (
@@ -235,7 +234,10 @@ self.addEventListener('fetch', (event) => {
  * (ou réseau trop lent), l'espace hôtesse gardé en mémoire s'ouvre, comme une application mobile.
  */
 async function launch(request) {
-    const kept = await (await caches.open(PAGES)).match('/terrain');
+    const pages = await caches.open(PAGES);
+    // Les pages gardées sont effacées au changement de compte : une seule des deux existe
+    const kept =
+        (await pages.match('/terrain')) ?? (await pages.match('/commercial'));
     const network = fetch(request).then(forgetIfSignedOut);
 
     if (!kept) {
@@ -354,7 +356,9 @@ async function networkFirst(request, url, isInertia) {
             // Page jamais ouverte avec du réseau (ex. rapport d'une prise de service faite hors ligne) :
             // l'accueil de l'hôtesse, qui reprend la journée gardée sur le téléphone
             return (
-                (await cache.match('/terrain')) ?? caches.match(OFFLINE_PAGE)
+                (await cache.match('/terrain')) ??
+                (await cache.match('/commercial')) ??
+                caches.match(OFFLINE_PAGE)
             );
         }
 
@@ -390,7 +394,10 @@ async function syncAssets() {
 
     Object.keys(manifest)
         .filter(
-            (key) => manifest[key].isEntry || key.includes('/pages/terrain/'),
+            (key) =>
+                manifest[key].isEntry ||
+                key.includes('/pages/terrain/') ||
+                key.includes('/pages/commercial/'),
         )
         .forEach(collect);
 

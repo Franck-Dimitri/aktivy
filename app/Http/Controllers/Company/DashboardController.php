@@ -34,7 +34,7 @@ class DashboardController extends Controller
         $sitesTotal = $inScope($company->sites(), 'id')->count();
         $sitesActive = $inScope($company->sites(), 'id')->where('status', 'active')->count();
 
-        $staffRoles = [Role::Supervisor->value, Role::FieldAgent->value, Role::Accountant->value];
+        $staffRoles = [Role::Supervisor->value, Role::Commercial->value, Role::FieldAgent->value, Role::Accountant->value];
         $staffTotal = $company->users()->whereIn('role', $staffRoles)->visibleTo($user)->count();
         $staffOnSite = $company->users()
             ->whereIn('role', $staffRoles)

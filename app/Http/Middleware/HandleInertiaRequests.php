@@ -76,7 +76,7 @@ class HandleInertiaRequests extends Middleware
     {
         return match ($user?->role) {
             Role::FieldAgent => ! Affectation::where('user_id', $user->id)->ongoing()->exists(),
-            Role::Supervisor => $user->managedSiteIds() === [],
+            Role::Supervisor, Role::Commercial => $user->managedSiteIds() === [],
             default => false,
         };
     }

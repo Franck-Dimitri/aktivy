@@ -45,12 +45,14 @@ export default function AffectationCreate({
     });
 
     // Un superviseur peut superviser plusieurs points de vente : cases à cocher
-    const isSupervisor =
-        staff.find((s) => s.value === data.user_id)?.role === 'supervisor';
+    const isSupervisor = ['supervisor', 'commercial'].includes(
+        staff.find((s) => s.value === data.user_id)?.role ?? '',
+    );
 
     const chooseMember = (userId: number | '') => {
-        const supervisor =
-            staff.find((s) => s.value === userId)?.role === 'supervisor';
+        const supervisor = ['supervisor', 'commercial'].includes(
+            staff.find((s) => s.value === userId)?.role ?? '',
+        );
         // Une hôtesse n'a qu'un point de vente : on garde le premier coché
         setData((d) => ({
             ...d,

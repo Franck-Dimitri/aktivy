@@ -60,7 +60,10 @@ export function ConnectionStatus() {
     const { status, updatedAt, restoredAt } = useConnection();
     const [checking, setChecking] = useState(false);
     const [showRestored, setShowRestored] = useState(false);
-    const isAgent = auth.user?.role === 'field_agent' && outboxAvailable();
+    const isAgent =
+        (auth.user?.role === 'field_agent' ||
+            auth.user?.role === 'commercial') &&
+        outboxAvailable();
 
     useEffect(() => {
         if (!restoredAt || Date.now() - restoredAt > RESTORED_MS) return;

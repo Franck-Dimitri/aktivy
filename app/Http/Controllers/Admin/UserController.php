@@ -32,7 +32,7 @@ class UserController extends Controller
     private const PER_PAGE = 30;
 
     /** Rôles qu'un compte d'entreprise peut recevoir ici (le gérant reste gérant). */
-    private const STAFF_ROLES = [Role::Supervisor, Role::FieldAgent, Role::Accountant];
+    private const STAFF_ROLES = [Role::Supervisor, Role::Commercial, Role::FieldAgent, Role::Accountant];
 
     public function index(Request $request): Response
     {

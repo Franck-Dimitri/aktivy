@@ -11,6 +11,10 @@ import {
     stock as terrainStock,
 } from '@/routes/terrain';
 import { index as terrainReports } from '@/routes/terrain/reports';
+import {
+    history as commercialHistory,
+    home as commercialHome,
+} from '@/routes/commercial';
 import type { Role } from '@/types';
 
 /**
@@ -29,6 +33,26 @@ export type MobileTab = {
 const path = (url: string) => url.split(/[?#]/)[0].replace(/\/$/, '') || '/';
 
 export function mobileTabsFor(role: Role | undefined): MobileTab[] {
+    if (role === 'commercial') {
+        const tour = path(commercialHome().url);
+        const visits = path(commercialHistory().url);
+
+        return [
+            {
+                title: 'Tournée',
+                icon: House,
+                href: tour,
+                matches: (p) => p === tour,
+            },
+            {
+                title: 'Visites',
+                icon: ClipboardList,
+                href: visits,
+                matches: (p) => p === visits,
+            },
+        ];
+    }
+
     if (role !== 'field_agent') {
         return [];
     }

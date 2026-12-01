@@ -8,6 +8,7 @@ enum Role: string
     case CompanyAdmin = 'company_admin';
     case Supervisor = 'supervisor';
     case FieldAgent = 'field_agent';
+    case Commercial = 'commercial';
     case Accountant = 'accountant';
 
     /**
@@ -20,6 +21,7 @@ enum Role: string
             self::CompanyAdmin => "Administrateur d'entreprise",
             self::Supervisor => 'Responsable / Superviseur',
             self::FieldAgent => 'Hôtesse / Agent terrain',
+            self::Commercial => 'Commercial terrain',
             self::Accountant => 'Lecteur / Comptable',
         };
     }
@@ -40,6 +42,7 @@ enum Role: string
         return match ($this) {
             self::SuperAdmin => 'admin.dashboard',
             self::FieldAgent => 'terrain.home',
+            self::Commercial => 'commercial.home',
             default => 'dashboard',
         };
     }

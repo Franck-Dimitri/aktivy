@@ -26,6 +26,7 @@ export type PlanState = {
         hostesses: number;
         sites: number;
         supervisors: number;
+        commercials: number;
         events_per_month: number;
         packs_per_month: number;
     };
@@ -59,6 +60,7 @@ export const USAGE_ROWS: { key: keyof PlanState['usage']; label: string }[] = [
     { key: 'hostesses', label: 'Hôtesses' },
     { key: 'sites', label: 'Points de vente' },
     { key: 'supervisors', label: 'Superviseurs' },
+    { key: 'commercials', label: 'Commerciaux' },
     { key: 'events_per_month', label: 'Événements ce mois-ci' },
 ];
 

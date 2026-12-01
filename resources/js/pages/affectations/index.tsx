@@ -91,18 +91,21 @@ const statusTone: Record<string, StatusTone> = {
 
 const roleShort: Record<string, string> = {
     field_agent: 'Hôtesse',
+    commercial: 'Commercial',
     supervisor: 'Superviseur',
     accountant: 'Comptable',
 };
 
 const avatarTone: Record<string, string> = {
     field_agent: 'bg-green-50 text-motriks-deep ring-green-600/15',
+    commercial: 'bg-amber-50 text-amber-800 ring-amber-600/15',
     supervisor: 'bg-blue-50 text-blue-700 ring-blue-600/15',
     accountant: 'bg-slate-100 text-slate-600 ring-slate-500/15',
 };
 
 const roleText: Record<string, string> = {
     field_agent: 'text-motriks-deep',
+    commercial: 'text-amber-800',
     supervisor: 'text-blue-700',
     accountant: 'text-slate-600',
 };
@@ -339,12 +342,14 @@ function CreateAffectationDialog({ sites, staff, onClose }: CreateDialogProps) {
     });
 
     // Un superviseur peut superviser plusieurs points de vente : cases à cocher
-    const isSupervisor =
-        staff.find((s) => s.value === data.user_id)?.role === 'supervisor';
+    const isSupervisor = ['supervisor', 'commercial'].includes(
+        staff.find((s) => s.value === data.user_id)?.role ?? '',
+    );
 
     const chooseMember = (userId: number | '') => {
-        const supervisor =
-            staff.find((s) => s.value === userId)?.role === 'supervisor';
+        const supervisor = ['supervisor', 'commercial'].includes(
+            staff.find((s) => s.value === userId)?.role ?? '',
+        );
         // Une hôtesse n'a qu'un point de vente : on garde le premier coché
         setData((d) => ({
             ...d,

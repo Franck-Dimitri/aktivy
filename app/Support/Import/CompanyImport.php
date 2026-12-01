@@ -59,6 +59,7 @@ class CompanyImport
     private const ROLES = [
         'hotesse' => Role::FieldAgent, 'agent' => Role::FieldAgent, 'agent terrain' => Role::FieldAgent, 'promotrice' => Role::FieldAgent,
         'superviseur' => Role::Supervisor, 'responsable' => Role::Supervisor,
+        'commercial' => Role::Commercial, 'commerciale' => Role::Commercial, 'commercial terrain' => Role::Commercial,
         'comptable' => Role::Accountant, 'lecteur' => Role::Accountant,
     ];
 

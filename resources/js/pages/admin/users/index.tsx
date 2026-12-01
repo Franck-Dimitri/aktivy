@@ -91,6 +91,7 @@ const ROLE_SHORT: Record<string, string> = {
     company_admin: 'Gérant',
     supervisor: 'Superviseur',
     field_agent: 'Hôtesse',
+    commercial: 'Commercial',
     accountant: 'Comptable',
 };
 

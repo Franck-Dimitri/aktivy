@@ -95,6 +95,7 @@ class PersonnelController extends Controller
                 'all' => (int) $byRole->sum(),
                 Role::FieldAgent->value => (int) ($byRole[Role::FieldAgent->value] ?? 0),
                 Role::Supervisor->value => (int) ($byRole[Role::Supervisor->value] ?? 0),
+                Role::Commercial->value => (int) ($byRole[Role::Commercial->value] ?? 0),
                 Role::Accountant->value => (int) ($byRole[Role::Accountant->value] ?? 0),
                 AccountStatus::Active->value => (int) ($byStatus[AccountStatus::Active->value] ?? 0),
                 AccountStatus::Suspended->value => (int) ($byStatus[AccountStatus::Suspended->value] ?? 0),

@@ -283,7 +283,7 @@ async function drain(userId: number): Promise<FlushResult> {
                 await removeOperation(op.id);
                 let message = outcome.message;
 
-                if (op.kind === 'checkin') {
+                if (op.kind === 'checkin' || op.kind === 'control_checkin') {
                     // Sans prise de service, rien de cette journée ne peut être reçu
                     const dropped: string[] = [];
                     for (const other of await operations(userId)) {
@@ -375,4 +375,7 @@ export const KIND_LABEL: Record<OutboxKind, string> = {
     photo: 'Photo',
     submit: 'Rapport',
     checkout: 'Fin de service',
+    control_checkin: 'Visite de contrôle',
+    control_sheet: 'Fiche de contrôle',
+    control_checkout: 'Fin de visite',
 };

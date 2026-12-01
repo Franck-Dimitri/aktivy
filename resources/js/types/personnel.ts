@@ -1,4 +1,8 @@
-export type StaffRole = 'supervisor' | 'field_agent' | 'accountant';
+export type StaffRole =
+    | 'supervisor'
+    | 'field_agent'
+    | 'commercial'
+    | 'accountant';
 export type AccountStatus = 'active' | 'suspended';
 
 export type StaffListItem = {

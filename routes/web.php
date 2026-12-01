@@ -232,6 +232,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 require __DIR__.'/terrain.php';
+require __DIR__.'/commercial.php';
 require __DIR__.'/company.php';
 require __DIR__.'/settings.php';
 

@@ -81,7 +81,7 @@ export function setupOffline() {
 
         if (
             navigator.onLine &&
-            (pathname === '/terrain' || pathname.startsWith('/terrain/'))
+            /^\/(terrain|commercial)(\/|$)/.test(pathname)
         ) {
             post({ type: 'cache-page', url: `${pathname}${search}` });
         }

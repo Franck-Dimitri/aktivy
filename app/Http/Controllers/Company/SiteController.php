@@ -326,7 +326,7 @@ class SiteController extends Controller
 
         // ── Personnel affectable ──────────────────────────────────────────────
         $availableStaff = $request->user()->company->users()
-            ->whereIn('role', [Role::Supervisor->value, Role::FieldAgent->value])
+            ->whereIn('role', [Role::Supervisor->value, Role::Commercial->value, Role::FieldAgent->value])
             ->visibleTo($request->user())
             ->where('status', 'active')
             ->orderBy('name')

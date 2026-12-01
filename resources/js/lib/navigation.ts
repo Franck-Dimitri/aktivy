@@ -59,6 +59,10 @@ import { index as ticketsIndex } from '@/routes/tickets';
 import { index as activityIndex } from '@/routes/activity';
 import { index as purchaseOrdersIndex } from '@/routes/purchase-orders';
 import { index as stockAlertsIndex } from '@/routes/stock-alerts';
+import {
+    history as commercialHistory,
+    home as commercialHome,
+} from '@/routes/commercial';
 import type { MenuGroup, MenuItem, Role } from '@/types';
 
 export const roleLabels: Record<Role, string> = {
@@ -66,6 +70,7 @@ export const roleLabels: Record<Role, string> = {
     company_admin: 'Gérant',
     supervisor: 'Superviseur',
     field_agent: 'Hôtesse',
+    commercial: 'Commercial',
     accountant: 'Comptable',
 };
 
@@ -89,7 +94,7 @@ export function menuFor(
         .map((g) => ({
             ...g,
             items:
-                role === 'field_agent'
+                role === 'field_agent' || role === 'commercial'
                     ? g.items.filter(included)
                     : g.items.map((i) =>
                           included(i)
@@ -101,6 +106,26 @@ export function menuFor(
 }
 
 function baseMenu(role: Role): MenuGroup[] {
+    if (role === 'commercial') {
+        return [
+            {
+                label: 'Mon espace',
+                items: [
+                    {
+                        title: 'Ma tournée',
+                        icon: MapPin,
+                        href: commercialHome().url,
+                    },
+                    {
+                        title: 'Mes visites',
+                        icon: ClipboardCheck,
+                        href: commercialHistory().url,
+                    },
+                ],
+            },
+        ];
+    }
+
     if (role === 'field_agent') {
         return [
             {

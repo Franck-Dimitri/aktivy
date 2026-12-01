@@ -10,6 +10,8 @@ use App\Models\ControlVisit;
 use App\Models\HostessControl;
 use App\Models\Site;
 use App\Models\User;
+use App\Notifications\LiveNotification;
+use App\Support\Notifications\Notify;
 use App\Support\Terrain\OfflineTime;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -105,9 +107,11 @@ class ControlVisitController extends Controller
 
         $path = isset($data['photo']) ? $data['photo']->store("control-photos/{$visit->company_id}", 'local') : null;
         $old = null;
-        DB::transaction(function () use ($visit, $data, $absent, $path, $uuid, &$old) {
+        $before = null;
+        $control = DB::transaction(function () use ($visit, $data, $absent, $path, $uuid, &$old, &$before) {
             $control = $visit->controls()->firstOrNew(['hostess_id' => $data['hostess_id']]);
             $old = $control->photo_path;
+            $before = $control->exists ? $control->replicate() : null;
             $control->fill([
                 'company_id' => $visit->company_id,
                 'site_id' => $visit->site_id,
@@ -121,7 +125,11 @@ class ControlVisitController extends Controller
             ]);
             $control->uuid = $uuid;
             $control->save();
+
+            return $control;
         });
+
+        $this->announce($control, $before);
 
         if ($old) {
             Storage::disk('local')->delete($old);
@@ -141,6 +149,21 @@ class ControlVisitController extends Controller
         }
 
         return $this->done($request, $visit, 'Visite terminée.');
+    }
+
+    /** L'hôtesse apprend sa note ; ses responsables, une absence ou une note basse. Rien si la fiche refaite dit la même chose. */
+    private function announce(HostessControl $control, ?HostessControl $before): void
+    {
+        if ($before && $before->presence === $control->presence && $before->rating === $control->rating) {
+            return;
+        }
+
+        $control->load(['hostess', 'site:id,name', 'controller:id,name']);
+        Notify::send($control->hostess, LiveNotification::hostessControlled($control));
+
+        if ($control->isAlarming()) {
+            Notify::send(Notify::siteManagers($control->company_id, [$control->site_id]), LiveNotification::controlAlert($control));
+        }
     }
 
     /** Sa propre visite, récente : une fiche ne s'écrit pas des jours plus tard. */

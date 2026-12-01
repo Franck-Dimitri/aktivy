@@ -3,6 +3,7 @@
 use App\Enums\Module;
 use App\Enums\Role;
 use App\Http\Controllers\ReportPhotoController;
+use App\Http\Controllers\Terrain\ControlController;
 use App\Http\Controllers\Terrain\DailyReportController;
 use App\Http\Controllers\Terrain\ExternalShopController;
 use App\Http\Controllers\Terrain\HomeController;
@@ -64,6 +65,9 @@ Route::middleware(['auth', 'verified', EnsureUserHasRole::using(Role::FieldAgent
 
         // Ventes en boutique extérieure (saisies dans le rapport du jour)
         Route::get('boutiques-exterieures', ExternalShopController::class)->name('external-shops');
+
+        // Notes données par les commerciaux
+        Route::get('controles', ControlController::class)->name('controls');
 
         // Ventes (historique détaillé)
         Route::get('ventes', SalesController::class)->name('sales');

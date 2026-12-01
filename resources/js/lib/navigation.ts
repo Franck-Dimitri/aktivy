@@ -17,6 +17,7 @@ import {
     ScrollText,
     Palette,
     ShoppingCart,
+    Star,
     Store,
     TrendingUp,
     Users,
@@ -37,6 +38,7 @@ import { subscription as companySubscription } from '@/routes/company';
 import { index as companyInvoices } from '@/routes/company/invoices';
 import { index as companyImport } from '@/routes/company/import';
 import {
+    controls as terrainControls,
     externalShops as terrainExternalShops,
     home as terrainHome,
     planning as terrainPlanning,
@@ -63,6 +65,7 @@ import {
     history as commercialHistory,
     home as commercialHome,
 } from '@/routes/commercial';
+import { index as controlsIndex } from '@/routes/controls';
 import type { MenuGroup, MenuItem, Role } from '@/types';
 
 export const roleLabels: Record<Role, string> = {
@@ -150,6 +153,11 @@ function baseMenu(role: Role): MenuGroup[] {
                         title: 'Mes rapports',
                         icon: ClipboardList,
                         href: terrainReports().url,
+                    },
+                    {
+                        title: 'Mes contrôles',
+                        icon: Star,
+                        href: terrainControls().url,
                     },
                     {
                         title: 'Mon planning',
@@ -273,6 +281,12 @@ function baseMenu(role: Role): MenuGroup[] {
                     title: 'Rapports journaliers',
                     icon: ClipboardList,
                     href: dailyReportsIndex().url,
+                    module: 'terrain',
+                },
+                {
+                    title: 'Contrôles terrain',
+                    icon: Star,
+                    href: controlsIndex().url,
                     module: 'terrain',
                 },
                 {

@@ -10,6 +10,7 @@ use App\Models\HostessControl;
 use App\Models\Site;
 use App\Models\User;
 use App\Models\Visit;
+use App\Notifications\LiveNotification;
 use App\Support\Plans\PlanUsage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -195,6 +196,106 @@ class CommercialTourTest extends TestCase
         $this->actingAs($colleague)->patch("/commercial/visites/{$visit->uuid}/quitter")->assertNotFound();
         ControlVisit::query()->update(['checked_in_at' => now()->subDays(3)]);
         $this->fiche($visit)->assertStatus(422);
+    }
+
+    public function test_the_hostess_sees_her_rating_but_never_the_comment_or_the_photo()
+    {
+        $this->start();
+        $this->fiche(ControlVisit::sole());
+        $control = HostessControl::sole();
+
+        $this->actingAs($this->hostess->fresh())->get('/terrain/controles')->assertOk()
+            ->assertInertia(fn ($p) => $p->component('terrain/controles')->where('average', 4)->where('controls.data.0.rating', 4)->missing('controls.data.0.comment')->missing('controls.data.0.photo'))
+            ->assertDontSee('Rayon à revoir');
+        $this->get("/controles/{$control->uuid}/photo")->assertForbidden();
+        $this->get('/controles')->assertForbidden();
+
+        $colleague = $this->member('field_agent');
+        $this->actingAs($colleague)->get('/terrain/controles')->assertInertia(fn ($p) => $p->has('controls.data', 0)->where('average', null));
+    }
+
+    public function test_the_manager_sees_the_controls_and_filters_them()
+    {
+        $this->start();
+        $this->fiche(ControlVisit::sole());
+
+        $this->actingAs($this->manager->fresh())->get('/controles')->assertOk()->assertInertia(fn ($p) => $p->component('controls/index')
+            ->has('controls.data', 1)->where('controls.data.0.comment', 'Rayon à revoir')->where('summary.visits', 1)->where('summary.rating', 4)
+            ->where('by_hostess.0.name', $this->hostess->name));
+        foreach (['constat=absent' => 0, 'constat=low' => 0, "hotesse={$this->hostess->id}" => 1, "site={$this->other->id}" => 0, 'du='.today()->addDay()->toDateString().'&au='.today()->addDays(2)->toDateString() => 0] as $query => $n) {
+            $this->get("/controles?{$query}")->assertInertia(fn ($p) => $p->has('controls.data', $n));
+        }
+        $this->get('/controles/'.HostessControl::sole()->uuid.'/photo')->assertOk();
+    }
+
+    public function test_a_supervisor_only_sees_the_own_sites_and_other_companies_see_nothing()
+    {
+        $this->start();
+        $this->fiche(ControlVisit::sole());
+        $uuid = HostessControl::sole()->uuid;
+
+        $elsewhere = $this->member('supervisor');
+        $this->assign($elsewhere, $this->other);
+        $this->actingAs($elsewhere)->get('/controles')->assertInertia(fn ($p) => $p->has('controls.data', 0)->has('by_hostess', 0)->has('options.sites', 1)->where('summary.visits', 0));
+        $this->get("/controles/{$uuid}/photo")->assertForbidden();
+
+        $here = $this->member('supervisor');
+        $this->assign($here, $this->site);
+        $this->actingAs($here)->get('/controles')->assertInertia(fn ($p) => $p->has('controls.data', 1));
+        $this->get("/controles/{$uuid}/photo")->assertOk();
+
+        $stranger = User::factory()->create(['company_id' => Company::factory()->create()->id, 'role' => 'company_admin']);
+        $this->actingAs($stranger)->get('/controles')->assertInertia(fn ($p) => $p->has('controls.data', 0)->where('summary.visits', 0));
+        $this->get("/controles/{$uuid}/photo")->assertNotFound();
+
+        $colleague = $this->member('commercial');
+        $this->actingAs($colleague)->get("/controles/{$uuid}/photo")->assertForbidden();
+        $this->actingAs($this->commercial->fresh())->get("/controles/{$uuid}/photo")->assertOk();
+    }
+
+    public function test_notifications_go_to_the_hostess_and_alerts_to_the_site_managers_once()
+    {
+        $supervisor = $this->member('supervisor');
+        $this->assign($supervisor, $this->site);
+        $elsewhere = $this->member('supervisor');
+        $this->assign($elsewhere, $this->other);
+        $this->start();
+        $visit = ControlVisit::sole();
+        $alert = fn ($n) => $n->type === 'control_alert';
+
+        $this->fiche($visit);
+        Notification::assertSentTo($this->hostess, LiveNotification::class, fn ($n) => $n->type === 'hostess_controlled' && ! str_contains($n->body(), 'revoir'));
+        Notification::assertNotSentTo($this->manager, LiveNotification::class, $alert);
+
+        $this->fiche($visit, ['rating' => 2]);
+        $this->fiche($visit, ['rating' => 2, 'comment' => 'Même note']);
+        foreach ([$this->manager, $supervisor] as $user) {
+            $this->assertCount(1, Notification::sent($user, LiveNotification::class, $alert));
+        }
+        Notification::assertNotSentTo($elsewhere, LiveNotification::class, $alert);
+
+        $this->fiche($visit, ['presence' => 'absent', 'photo' => null]);
+        $this->assertCount(2, Notification::sent($this->manager, LiveNotification::class, $alert));
+        $this->assertCount(3, Notification::sent($this->hostess, LiveNotification::class));
+    }
+
+    public function test_every_screen_opens_with_several_controls()
+    {
+        $second = $this->member('field_agent');
+        $this->assign($second, $this->site);
+        $this->assign($this->commercial, $this->other);
+        $this->start();
+        $visit = ControlVisit::sole();
+        $this->fiche($visit);
+        $this->fiche($visit, ['hostess_id' => $second->id, 'rating' => 1]);
+        $this->patch("/commercial/visites/{$visit->uuid}/quitter");
+        $this->start(['site_id' => $this->other->id]);
+        HostessControl::create(['company_id' => $this->company->id, 'control_visit_id' => ControlVisit::latest('id')->first()->id, 'site_id' => $this->other->id, 'user_id' => $this->commercial->id, 'hostess_id' => $this->hostess->id, 'presence' => 'absent']);
+
+        $this->actingAs($this->manager->fresh())->get('/controles')->assertOk()->assertInertia(fn ($p) => $p->has('controls.data', 3)->where('summary.absent', 1)->where('by_hostess.0.name', $second->name));
+        $this->actingAs($this->hostess->fresh())->get('/terrain/controles')->assertOk()->assertInertia(fn ($p) => $p->has('controls.data', 2));
+        $this->actingAs($this->commercial->fresh())->get('/commercial/visites')->assertOk()->assertInertia(fn ($p) => $p->has('visits.data', 2));
+        $this->get('/commercial')->assertOk()->assertInertia(fn ($p) => $p->has('sites', 2)->has('current.controls', 1));
     }
 
     public function test_the_commercial_opens_nothing_outside_the_own_space()

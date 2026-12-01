@@ -20,6 +20,9 @@ class HostessControl extends Model
     use BelongsToCompany;
     use HasPublicUuid;
 
+    /** Note à partir de laquelle (et en dessous) les responsables sont prévenus. */
+    public const LOW_RATING = 2;
+
     public const PRESENCES = ['present', 'late', 'absent'];
 
     protected function casts(): array
@@ -31,6 +34,24 @@ class HostessControl extends Model
     public function visit(): BelongsTo
     {
         return $this->belongsTo(ControlVisit::class, 'control_visit_id');
+    }
+
+    /** @return BelongsTo<Site, $this> */
+    public function site(): BelongsTo
+    {
+        return $this->belongsTo(Site::class);
+    }
+
+    /** Le commercial. @return BelongsTo<User, $this> */
+    public function controller(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id')->withTrashed();
+    }
+
+    /** Absence ou note basse : à signaler. */
+    public function isAlarming(): bool
+    {
+        return $this->presence === 'absent' || ($this->rating !== null && $this->rating <= self::LOW_RATING);
     }
 
     /** @return BelongsTo<User, $this> */

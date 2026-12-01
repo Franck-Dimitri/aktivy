@@ -9,6 +9,7 @@ use App\Models\DailyReport;
 use App\Models\Event;
 use App\Models\EventHostess;
 use App\Models\EventPack;
+use App\Models\HostessControl;
 use App\Models\PurchaseOrder;
 use App\Models\SiteProduct;
 use App\Models\User;
@@ -47,6 +48,32 @@ class LiveNotification extends TextNotification
             "Réassort reçu · {$stock->site?->name}",
             "+{$quantity} {$stock->product?->unit} de {$stock->product?->name}. Stock disponible : {$stock->current_stock}.",
             'terrain.home');
+    }
+
+    // ── Contrôles du commercial ──────────────────────────────────────────
+
+    /** Pour l'hôtesse : sa note, jamais le commentaire. */
+    public static function hostessControlled(HostessControl $control): self
+    {
+        return new self('hostess_controlled', 'report',
+            "Contrôle · {$control->site?->name}",
+            $control->presence === 'absent'
+                ? 'Un commercial vous a notée absente à son passage.'
+                : "Votre note : {$control->rating} sur 5.",
+            'terrain.controls');
+    }
+
+    /** Pour les responsables du site : absence ou note basse. */
+    public static function controlAlert(HostessControl $control): self
+    {
+        $who = $control->hostess?->name;
+
+        return new self('control_alert', 'incident',
+            $control->presence === 'absent' ? "Hôtesse absente · {$control->site?->name}" : "Note basse · {$control->site?->name}",
+            $control->presence === 'absent'
+                ? "{$who} n’était pas là au passage de {$control->controller?->name}."
+                : "{$who} a reçu {$control->rating} sur 5 de {$control->controller?->name}.",
+            'controls.index');
     }
 
     public static function purchaseOrderPhoto(PurchaseOrder $order, User $hostess): self

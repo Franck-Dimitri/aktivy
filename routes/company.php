@@ -15,6 +15,7 @@ use App\Http\Controllers\Company\Events\EventController;
 use App\Http\Controllers\Company\Events\EventHostessController;
 use App\Http\Controllers\Company\Events\EventPackController;
 use App\Http\Controllers\Company\Events\EventSiteController;
+use App\Http\Controllers\Company\HostessControlController;
 use App\Http\Controllers\Company\ImportController;
 use App\Http\Controllers\Company\InvoiceController;
 use App\Http\Controllers\Company\PersonnelController;
@@ -34,9 +35,15 @@ use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    // Photo d'un contrôle : droits vérifiés dans le contrôleur (responsables du site, commercial)
+    Route::get('controles/{control}/photo', [HostessControlController::class, 'photo'])->name('controls.photo');
+
     Route::middleware(EnsureUserHasRole::using(Role::CompanyAdmin, Role::Supervisor, Role::Accountant))
         ->group(function () {
             Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+            // Contrôles des commerciaux : notes, absences, photos
+            Route::get('controles', [HostessControlController::class, 'index'])->middleware(EnsureModuleIsActive::using(Module::Terrain))->name('controls.index');
 
             // Rapports de ventes et export Excel pour la comptabilité
             Route::get('rapports', [ReportController::class, 'index'])->middleware(EnsureModuleIsActive::using(Module::Reporting))->name('reports.index');

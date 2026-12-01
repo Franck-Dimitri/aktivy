@@ -35,6 +35,17 @@ enum Plan: string
         return config('plans.packs.hostesses.sites');
     }
 
+    /** Pack commercial, pour les forfaits où leur nombre est limité. */
+    public static function commercialPackPrice(): int
+    {
+        return config('plans.packs.commercials.price');
+    }
+
+    public static function commercialPackCommercials(): int
+    {
+        return config('plans.packs.commercials.commercials');
+    }
+
     /** Pack superviseur, pour les forfaits où leur nombre est limité. */
     public static function supervisorPackPrice(): int
     {
@@ -98,6 +109,12 @@ enum Plan: string
         return $this !== self::Starter;
     }
 
+    /** Les packs commercial ne servent qu'aux forfaits payants où les commerciaux sont limités. */
+    public function acceptsCommercialPacks(): bool
+    {
+        return $this->acceptsPacks() && $this->limits()['commercials'] !== null;
+    }
+
     /** Les packs superviseur ne servent qu'aux forfaits payants où les superviseurs sont limités. */
     public function acceptsSupervisorPacks(): bool
     {
@@ -105,9 +122,9 @@ enum Plan: string
     }
 
     /**
-     * Les deux packs d'extension, pour les pages (prix et contenu).
+     * Les packs d'extension, pour les pages (prix et contenu).
      *
-     * @return array{hostesses: array{price: int, hostesses: int, sites: int}, supervisors: array{price: int, supervisors: int}}
+     * @return array{hostesses: array{price: int, hostesses: int, sites: int}, supervisors: array{price: int, supervisors: int}, commercials: array{price: int, commercials: int}}
      */
     public static function packCatalog(): array
     {

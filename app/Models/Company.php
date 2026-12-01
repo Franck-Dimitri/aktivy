@@ -44,6 +44,7 @@ use Illuminate\Support\Str;
  * @property int|null $next_plan_months
  * @property array<string, mixed>|null $reminder_settings Rappels automatiques (cf. App\Support\Reminders\ReminderSettings)
  * @property int $plan_extra_packs Packs hôtesses (+5 hôtesses / +5 points de vente)
+ * @property int $plan_commercial_packs Packs commercial (+1 commercial)
  * @property int $plan_supervisor_packs Packs superviseur (+1 superviseur)
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -57,7 +58,7 @@ use Illuminate\Support\Str;
     'sector', 'city', 'address',
     'id_card_front_path', 'id_card_back_path', 'registration_doc_path',
     'rejection_reason', 'onboarding_completed_at',
-    'plan', 'plan_ends_on', 'plan_trial', 'plan_extra_packs', 'plan_supervisor_packs',
+    'plan', 'plan_ends_on', 'plan_trial', 'plan_extra_packs', 'plan_supervisor_packs', 'plan_commercial_packs',
 ])]
 class Company extends Model
 {
@@ -96,6 +97,8 @@ class Company extends Model
             'plan_trial' => 'boolean',
             'plan_extra_packs' => 'integer',
             'plan_supervisor_packs' => 'integer',
+            'plan_commercial_packs' => 'integer',
+            'next_commercial_packs' => 'integer',
             'next_plan' => Plan::class,
             'next_plan_months' => 'integer',
             'next_extra_packs' => 'integer',
@@ -261,12 +264,19 @@ class Company extends Model
         return $this->currentPlan()->acceptsSupervisorPacks() ? (int) $this->plan_supervisor_packs : 0;
     }
 
+    /** Packs commercial (+1 commercial) en vigueur : seulement là où les commerciaux sont limités. */
+    public function activeCommercialPacks(): int
+    {
+        return $this->currentPlan()->acceptsCommercialPacks() ? (int) $this->plan_commercial_packs : 0;
+    }
+
     /** Prix mensuel du forfait en vigueur, packs compris (FCFA). */
     public function monthlyPrice(): int
     {
         return $this->currentPlan()->price()
             + $this->activeExtraPacks() * Plan::packPrice()
-            + $this->activeSupervisorPacks() * Plan::supervisorPackPrice();
+            + $this->activeSupervisorPacks() * Plan::supervisorPackPrice()
+            + $this->activeCommercialPacks() * Plan::commercialPackPrice();
     }
 
     /**
@@ -282,6 +292,7 @@ class Company extends Model
             'hostesses' => $this->activeExtraPacks() * Plan::packHostesses(),
             'sites' => $this->activeExtraPacks() * Plan::packSites(),
             'supervisors' => $this->activeSupervisorPacks() * Plan::supervisorPackSupervisors(),
+            'commercials' => $this->activeCommercialPacks() * Plan::commercialPackCommercials(),
         ];
 
         foreach ($steps as $key => $extra) {
@@ -297,7 +308,7 @@ class Company extends Model
      * Change le forfait. Sans date de fin, il est sans limite de durée. Les packs non précisés sont conservés,
      * et retirés quand le nouveau forfait ne les accepte pas.
      */
-    public function setPlan(Plan $plan, ?\DateTimeInterface $endsOn = null, bool $trial = false, ?int $extraPacks = null, ?int $supervisorPacks = null): void
+    public function setPlan(Plan $plan, ?\DateTimeInterface $endsOn = null, bool $trial = false, ?int $extraPacks = null, ?int $supervisorPacks = null, ?int $commercialPacks = null): void
     {
         $this->forceFill([
             'plan' => $plan,
@@ -305,6 +316,7 @@ class Company extends Model
             'plan_trial' => $plan !== Plan::Starter && $trial,
             'plan_extra_packs' => $plan->acceptsPacks() ? ($extraPacks ?? (int) $this->plan_extra_packs) : 0,
             'plan_supervisor_packs' => $plan->acceptsSupervisorPacks() ? ($supervisorPacks ?? (int) $this->plan_supervisor_packs) : 0,
+            'plan_commercial_packs' => $plan->acceptsCommercialPacks() ? ($commercialPacks ?? (int) $this->plan_commercial_packs) : 0,
         ])->save();
 
         $this->activeModulesCache = null;

@@ -78,6 +78,7 @@ class InvoiceController extends Controller
             'plan' => $p->plan?->label(),
             'extra_packs' => $p->extra_packs,
             'supervisor_packs' => $p->supervisor_packs,
+            'commercial_packs' => $p->commercial_packs,
             'paid_at' => $p->paid_at->format('d/m/Y'),
             'period_start' => $p->period_start?->format('d/m/Y'),
             'period_end' => $p->period_end?->format('d/m/Y'),

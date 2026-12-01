@@ -10,7 +10,7 @@ use App\Models\SubscriptionOrder;
 class SubscriptionQuote
 {
     /**
-     * @return array{plan: string, label: string, billing: string, kind: string, extra_packs: int, supervisor_packs: int, lines: list<array{label: string, amount: int}>, credit: int, amount: int, starts_on: string|null, period_end: string|null, refusal: string|null}
+     * @return array{plan: string, label: string, billing: string, kind: string, extra_packs: int, supervisor_packs: int, commercial_packs: int, lines: list<array{label: string, amount: int}>, credit: int, amount: int, starts_on: string|null, period_end: string|null, refusal: string|null}
      */
     public static function for(Company $company, Plan $plan, string $billing): array
     {
@@ -19,6 +19,7 @@ class SubscriptionQuote
         // Les packs en cours suivent le forfait ; en changer se fait à part
         $packs = $plan->acceptsPacks() ? $company->activeExtraPacks() : 0;
         $supervisorPacks = $plan->acceptsSupervisorPacks() ? $company->activeSupervisorPacks() : 0;
+        $commercialPacks = $plan->acceptsCommercialPacks() ? $company->activeCommercialPacks() : 0;
         $duration = $billing === 'annual' ? '1 an' : '1 mois';
 
         $lines = [['label' => "{$plan->label()}, {$duration}", 'amount' => $plan->price() * $factor]];
@@ -27,6 +28,10 @@ class SubscriptionQuote
         }
         if ($supervisorPacks) {
             $lines[] = ['label' => "{$supervisorPacks} pack".($supervisorPacks > 1 ? 's' : '')." superviseur, {$duration}", 'amount' => $supervisorPacks * Plan::supervisorPackPrice() * $factor];
+        }
+
+        if ($commercialPacks) {
+            $lines[] = ['label' => "{$commercialPacks} pack".($commercialPacks > 1 ? 's' : '')." commercial, {$duration}", 'amount' => $commercialPacks * Plan::commercialPackPrice() * $factor];
         }
 
         $credit = $kind === 'upgrade' ? self::unusedValue($company) : 0;
@@ -54,6 +59,7 @@ class SubscriptionQuote
             'kind' => $kind,
             'extra_packs' => $packs,
             'supervisor_packs' => $supervisorPacks,
+            'commercial_packs' => $commercialPacks,
             'lines' => $lines,
             'credit' => $credit,
             'amount' => max(0, $total - $credit),

@@ -29,6 +29,7 @@ class PlanPresenter
             'summary' => $plan->summary(),
             'accepts_packs' => $plan->acceptsPacks(),
             'accepts_supervisor_packs' => $plan->acceptsSupervisorPacks(),
+            'accepts_commercial_packs' => $plan->acceptsCommercialPacks(),
         ], Plan::cases());
     }
 
@@ -63,6 +64,7 @@ class PlanPresenter
             'next' => $company->next_plan ? ['label' => $company->next_plan->label(), 'starts_on' => $endsOn?->format('d/m/Y')] : null,
             'extra_packs' => $company->activeExtraPacks(),
             'supervisor_packs' => $company->activeSupervisorPacks(),
+            'commercial_packs' => $company->activeCommercialPacks(),
             'monthly_price' => $company->monthlyPrice(),
             'limits' => $company->planLimits(),
             'usage' => PlanUsage::of($company),

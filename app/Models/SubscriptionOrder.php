@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $expires_at
  */
 #[Fillable([
-    'company_id', 'user_id', 'plan', 'billing', 'extra_packs', 'supervisor_packs', 'amount', 'currency', 'details',
+    'company_id', 'user_id', 'plan', 'billing', 'extra_packs', 'supervisor_packs', 'commercial_packs', 'amount', 'currency', 'details',
     'status', 'livemode', 'checkout_session', 'checkout_url', 'payment_reference', 'failure_code', 'expires_at',
     'paid_at', 'subscription_payment_id',
 ])]
@@ -64,6 +64,7 @@ class SubscriptionOrder extends Model
             'plan' => Plan::class,
             'extra_packs' => 'integer',
             'supervisor_packs' => 'integer',
+            'commercial_packs' => 'integer',
             'amount' => 'integer',
             'details' => 'array',
             'livemode' => 'boolean',

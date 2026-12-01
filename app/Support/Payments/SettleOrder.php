@@ -79,6 +79,7 @@ class SettleOrder
                     'plan' => $order->plan,
                     'extra_packs' => $order->extra_packs,
                     'supervisor_packs' => $order->supervisor_packs,
+                    'commercial_packs' => $order->commercial_packs,
                     'reference' => $paymentId,
                     'paid_at' => today(),
                     'period_start' => $period['start'],

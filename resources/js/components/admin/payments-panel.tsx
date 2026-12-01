@@ -18,6 +18,7 @@ export type PaymentRow = {
     plan?: string | null;
     extra_packs?: number;
     supervisor_packs?: number;
+    commercial_packs?: number;
     reference: string | null;
     paid_at: string;
     period_end: string | null;
@@ -68,8 +69,9 @@ export function PaymentsPanel({
                                     {packSummary(
                                         p.extra_packs ?? 0,
                                         p.supervisor_packs ?? 0,
+                                        p.commercial_packs ?? 0,
                                     )
-                                        ? ` + ${packSummary(p.extra_packs ?? 0, p.supervisor_packs ?? 0)}`
+                                        ? ` + ${packSummary(p.extra_packs ?? 0, p.supervisor_packs ?? 0, p.commercial_packs ?? 0)}`
                                         : ''}{' '}
                                     · {p.method}
                                     {p.reference

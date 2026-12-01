@@ -223,10 +223,11 @@ class LiveNotification extends TextNotification
             'company.subscription');
     }
 
-    public static function planChanged(string $plan, ?string $endsOn, bool $trial, int $packs = 0, int $supervisorPacks = 0): self
+    public static function planChanged(string $plan, ?string $endsOn, bool $trial, int $packs = 0, int $supervisorPacks = 0, int $commercialPacks = 0): self
     {
         $extras = array_filter([
             $packs ? "{$packs} pack".($packs > 1 ? 's' : '').' hôtesses (+'.Plan::packHostesses().' hôtesses / +'.Plan::packSites().' points de vente)' : null,
+            $commercialPacks ? "{$commercialPacks} pack".($commercialPacks > 1 ? 's' : '').' commercial' : null,
             $supervisorPacks ? "{$supervisorPacks} pack".($supervisorPacks > 1 ? 's' : '').' superviseur' : null,
         ]);
 

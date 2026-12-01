@@ -59,6 +59,7 @@ type Row = {
     soon: boolean;
     extra_packs: number;
     supervisor_packs: number;
+    commercial_packs: number;
     monthly_price: number;
     can_remind: boolean;
     last_paid: string | null;
@@ -513,8 +514,9 @@ export default function AdminSubscriptions({
                                                         {packSummary(
                                                             r.extra_packs,
                                                             r.supervisor_packs,
+                                                            r.commercial_packs,
                                                         ) &&
-                                                            ` · +${packSummary(r.extra_packs, r.supervisor_packs)}`}
+                                                            ` · +${packSummary(r.extra_packs, r.supervisor_packs, r.commercial_packs)}`}
                                                         {r.status ===
                                                             'suspended' &&
                                                             ' · suspendue'}
@@ -663,6 +665,7 @@ export default function AdminSubscriptions({
                     currentPlan={paying.subscribed_key}
                     currentPacks={paying.extra_packs}
                     currentSupervisorPacks={paying.supervisor_packs}
+                    currentCommercialPacks={paying.commercial_packs}
                     onClose={() => setPaying(null)}
                 />
             )}

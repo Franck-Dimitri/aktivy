@@ -34,6 +34,7 @@ return [
     'packs' => [
         'hostesses' => ['price' => 11500, 'hostesses' => 5, 'sites' => 5],
         'supervisors' => ['price' => 1500, 'supervisors' => 1],
+        'commercials' => ['price' => 1500, 'commercials' => 1],
     ],
 
     'plans' => [

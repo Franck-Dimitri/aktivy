@@ -184,6 +184,7 @@ export default function Invoices({ invoices, summary, client }: Props) {
                                                 {packSummary(
                                                     i.extra_packs,
                                                     i.supervisor_packs ?? 0,
+                                                    i.commercial_packs ?? 0,
                                                 ) && (
                                                     <span className="text-slate-500">
                                                         {' '}
@@ -191,6 +192,8 @@ export default function Invoices({ invoices, summary, client }: Props) {
                                                         {packSummary(
                                                             i.extra_packs,
                                                             i.supervisor_packs ??
+                                                                0,
+                                                            i.commercial_packs ??
                                                                 0,
                                                         )}
                                                     </span>

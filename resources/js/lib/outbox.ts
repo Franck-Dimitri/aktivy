@@ -18,6 +18,7 @@ export type OutboxKind =
     // Visites de contrôle du commercial (lib/control-offline.ts)
     | 'control_checkin'
     | 'control_sheet'
+    | 'control_inventory'
     | 'control_checkout';
 
 export type OutboxOperation = {

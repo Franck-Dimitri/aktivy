@@ -78,6 +78,7 @@ class ReportSales
         $packs = self::availablePacks($report)->keyBy('id');
 
         $restocked = self::restocked($report, $lines);
+        $counted = self::counted($report, $lines);
         $packUnits = [];
         $packRevenue = [];
         $soldPacks = [];
@@ -108,7 +109,10 @@ class ReportSales
             $units = $single + ($packUnits[$line->id] ?? 0);
             $available = $line->opening_stock + ($restocked[$line->id] ?? 0);
 
-            // Saisie impossible : on ne vend pas plus que ce qu'il y avait sur le site
+            $corrected = $counted[$line->id] ?? 0;
+            // Saisie impossible : on ne vend pas plus que ce qu'il y avait sur le site. Un inventaire qui
+            // baisse le stock ne bloque pas l'hôtesse : ses ventes ont pu avoir lieu avant.
+            $available += max(0, $corrected);
             if ($units > $available) {
                 throw ValidationException::withMessages([
                     'lines' => "{$line->product_name} : {$units} unités déclarées pour {$available} disponibles.",
@@ -118,7 +122,7 @@ class ReportSales
             $line->fill([
                 'single_units' => $single,
                 'units_sold' => $units,
-                'closing_stock' => max(0, $available - $units + $line->stock_gap),
+                'closing_stock' => max(0, $available + min(0, $corrected) - $units + $line->stock_gap),
                 'revenue' => round($single * $line->unit_price + ($packRevenue[$line->id] ?? 0), 2),
             ]);
 
@@ -152,10 +156,31 @@ class ReportSales
      */
     public static function restocked(DailyReport $report, ?Collection $lines = null): array
     {
+        return self::moved($report, StockMovement::RESTOCK, $lines);
+    }
+
+    /**
+     * Écarts corrigés par l'inventaire d'un commercial pendant le service, par id de ligne : sans eux, le
+     * stock théorique de clôture ignorerait l'inventaire et l'écart serait compté deux fois.
+     *
+     * @param  Collection<int, DailyReportLine>|null  $lines
+     * @return array<int, int>
+     */
+    public static function counted(DailyReport $report, ?Collection $lines = null): array
+    {
+        return self::moved($report, StockMovement::COUNT, $lines);
+    }
+
+    /**
+     * @param  Collection<int, DailyReportLine>|null  $lines
+     * @return array<int, int>
+     */
+    private static function moved(DailyReport $report, string $type, ?Collection $lines): array
+    {
         $lines ??= $report->lines()->get();
         $since = $report->visit?->checked_in_at;
 
-        $bySiteProduct = StockMovement::where('type', StockMovement::RESTOCK)
+        $bySiteProduct = StockMovement::where('type', $type)
             ->whereIn('site_product_id', $lines->pluck('site_product_id'))
             ->where('created_at', '>=', $since)
             ->when($report->submitted_at, fn ($q) => $q->where('created_at', '<=', $report->submitted_at))

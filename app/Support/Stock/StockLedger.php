@@ -28,15 +28,16 @@ class StockLedger
         ?User $by = null,
         ?int $dailyReportId = null,
         ?string $notes = null,
+        ?int $stockCountId = null,
     ): ?StockMovement {
-        return DB::transaction(function () use ($siteProductId, $delta, $type, $by, $dailyReportId, $notes) {
+        return DB::transaction(function () use ($siteProductId, $delta, $type, $by, $dailyReportId, $notes, $stockCountId) {
             $stock = SiteProduct::whereKey($siteProductId)->lockForUpdate()->first();
 
             if (! $stock) {
                 return null;
             }
 
-            return self::apply($stock, max(0, $stock->current_stock + $delta), $type, $by, $dailyReportId, $notes);
+            return self::apply($stock, max(0, $stock->current_stock + $delta), $type, $by, $dailyReportId, $notes, $stockCountId);
         });
     }
 
@@ -52,7 +53,7 @@ class StockLedger
         });
     }
 
-    private static function apply(SiteProduct $stock, int $after, string $type, ?User $by, ?int $dailyReportId, ?string $notes): ?StockMovement
+    private static function apply(SiteProduct $stock, int $after, string $type, ?User $by, ?int $dailyReportId, ?string $notes, ?int $stockCountId = null): ?StockMovement
     {
         $before = $stock->current_stock;
         $change = $after - $before;
@@ -85,6 +86,7 @@ class StockLedger
             'quantity' => $change,
             'stock_after' => $after,
             'daily_report_id' => $dailyReportId,
+            'stock_count_id' => $stockCountId,
             'user_id' => $by?->id,
             'notes' => $notes,
         ]);

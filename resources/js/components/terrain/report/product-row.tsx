@@ -28,8 +28,11 @@ export function ProductRow({
     const active = line.units_sold > 0;
     // Le stock disponible pour les ventes à l'unité tient compte des packs
     const available = line.opening_stock + line.restocked;
-    const max = Math.max(0, available - reserved);
-    const remaining = Math.max(0, max - line.units_sold);
+    const inventory = line.inventory ?? 0;
+    const delivered = line.restocked - inventory;
+    // Un inventaire à la baisse ne limite pas les ventes : elles ont pu avoir lieu avant lui
+    const max = Math.max(0, available - Math.min(0, inventory) - reserved);
+    const remaining = Math.max(0, available - reserved - line.units_sold);
     const soldOut = line.opening_stock + line.restocked > 0 && remaining === 0;
     const lowStock =
         !soldOut &&
@@ -77,8 +80,9 @@ export function ProductRow({
                                 </>
                             )}
                             stock {line.opening_stock}
-                            {line.restocked > 0 &&
-                                ` + ${line.restocked} livrés`}
+                            {delivered > 0 && ` + ${delivered} livrés`}
+                            {inventory !== 0 &&
+                                `, inventaire ${inventory > 0 ? '+' : '−'}${Math.abs(inventory)}`}
                         </p>
                         {line.opening_stock > 0 && (
                             <div className="mt-2.5 flex items-center gap-3">

@@ -19,6 +19,7 @@ type Visit = {
         presence: 'present' | 'late' | 'absent';
         rating: number | null;
     }[];
+    inventory: { products: number; gaps: number } | null;
 };
 
 /** Visites passées du commercial. */
@@ -71,6 +72,17 @@ export default function CommercialVisits({
                                                         `${c.hostess} : ${c.presence === 'absent' ? 'absente' : `${c.rating}/5${c.presence === 'late' ? ', en retard' : ''}`}`,
                                                 )
                                                 .join(' · ')}
+                                        </p>
+                                    )}
+                                    {v.inventory && (
+                                        <p className="mt-1.5 text-sm text-slate-600">
+                                            Inventaire : {v.inventory.products}{' '}
+                                            produit
+                                            {v.inventory.products > 1
+                                                ? 's'
+                                                : ''}
+                                            , {v.inventory.gaps} écart
+                                            {v.inventory.gaps > 1 ? 's' : ''}
                                         </p>
                                     )}
                                 </li>

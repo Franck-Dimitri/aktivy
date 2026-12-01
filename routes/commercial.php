@@ -15,5 +15,6 @@ Route::middleware(['auth', 'verified', EnsureUserHasRole::using(Role::Commercial
         Route::get('visites', [TourController::class, 'history'])->name('history');
         Route::post('visites', [ControlVisitController::class, 'store'])->name('visits.store');
         Route::post('visites/{visit}/fiches', [ControlVisitController::class, 'sheet'])->name('visits.sheet');
+        Route::post('visites/{visit}/inventaire', [ControlVisitController::class, 'inventory'])->middleware(EnsureModuleIsActive::using(Module::Stocks))->name('visits.inventory');
         Route::patch('visites/{visit}/quitter', [ControlVisitController::class, 'checkout'])->name('visits.checkout');
     });

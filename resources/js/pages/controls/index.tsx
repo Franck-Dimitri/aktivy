@@ -1,6 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { Camera, ClipboardCheck } from 'lucide-react';
 import { useState } from 'react';
+import { ControlTabs } from '@/components/controls/control-tabs';
 import { buttonClass } from '@/components/page/buttons';
 import { SelectInput, TextInput } from '@/components/page/form-fields';
 import { QuietEmpty } from '@/components/page/list-kit';
@@ -116,6 +117,7 @@ export default function Controls({
                 description="Ce que vos commerciaux ont constaté en magasin."
             >
                 <div className="flex flex-col gap-6">
+                    <ControlTabs />
                     <MetricStrip
                         items={[
                             { label: 'Visites', value: String(summary.visits) },

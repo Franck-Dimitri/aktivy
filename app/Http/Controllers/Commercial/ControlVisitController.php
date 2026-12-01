@@ -9,9 +9,13 @@ use App\Models\Affectation;
 use App\Models\ControlVisit;
 use App\Models\HostessControl;
 use App\Models\Site;
+use App\Models\SiteProduct;
+use App\Models\StockCountLine;
 use App\Models\User;
 use App\Notifications\LiveNotification;
 use App\Support\Notifications\Notify;
+use App\Support\Orders\PurchaseOrders;
+use App\Support\Stock\CommercialCount;
 use App\Support\Terrain\OfflineTime;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -136,6 +140,47 @@ class ControlVisitController extends Controller
         }
 
         return $this->done($request, $visit, 'Fiche enregistrée.');
+    }
+
+    /** Inventaire : les quantités comptées corrigent le stock ; réassort demandé si le commercial le veut. */
+    public function inventory(Request $request, ControlVisit $visit): RedirectResponse
+    {
+        $this->own($request, $visit);
+        $data = $request->validate([
+            'uuid' => ['required', 'uuid'],
+            'counted_at' => ['nullable', 'date'],
+            'restock' => ['nullable', 'boolean'],
+            'lines' => ['required', 'array', 'min:1', 'max:1000'],
+            'lines.*.id' => ['required', 'integer', 'distinct'],
+            'lines.*.counted' => ['required', 'integer', 'min:0', 'max:1000000'],
+            'lines.*.sold' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+        ], ['lines.required' => 'Comptez au moins un produit.']);
+        $uuid = strtolower($data['uuid']);
+
+        // Déjà reçu : la réponse s'était perdue
+        if ($visit->stockCounts()->where('uuid', $uuid)->exists()) {
+            return $this->done($request, $visit);
+        }
+
+        [$at, $late] = OfflineTime::resolve($data['counted_at'] ?? null, 'counted_at');
+        $lines = collect($data['lines'])->keyBy('id')->map(fn (array $l) => ['counted' => (int) $l['counted'], 'sold' => (int) ($l['sold'] ?? 0)]);
+        $ids = SiteProduct::where('company_id', $visit->company_id)->where('site_id', $visit->site_id)->whereIn('id', $lines->keys())->whereHas('product')->pluck('id');
+        abort_if($ids->isEmpty(), 422, 'Ces produits ne sont plus suivis dans ce point de vente.');
+
+        $user = $request->user();
+        $count = CommercialCount::record($visit, $user, $uuid, $at, $late, $lines->only($ids->all())->all());
+        if (! $count) {
+            return $this->done($request, $visit);
+        }
+
+        $count->load(['lines', 'site:id,name', 'counter:id,name']);
+        if ($count->lines->contains(fn (StockCountLine $l) => $l->isAlarming())) {
+            Notify::send(Notify::siteManagers($visit->company_id, [$visit->site_id]), LiveNotification::stockCountAlert($count));
+        }
+
+        $order = ($data['restock'] ?? false) ? PurchaseOrders::requestNow($user->company, $visit->site()->firstOrFail(), $user) : null;
+
+        return $this->done($request, $visit, $order ? "Inventaire enregistré, bon de commande {$order->number} envoyé." : 'Inventaire enregistré.');
     }
 
     public function checkout(Request $request, ControlVisit $visit): RedirectResponse

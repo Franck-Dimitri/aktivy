@@ -377,5 +377,6 @@ export const KIND_LABEL: Record<OutboxKind, string> = {
     checkout: 'Fin de service',
     control_checkin: 'Visite de contrôle',
     control_sheet: 'Fiche de contrôle',
+    control_inventory: 'Inventaire',
     control_checkout: 'Fin de visite',
 };

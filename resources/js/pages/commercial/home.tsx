@@ -1,7 +1,19 @@
 import { Head, usePage } from '@inertiajs/react';
-import { Camera, Check, Clock3, MapPin, Search, Star } from 'lucide-react';
+import {
+    Boxes,
+    Camera,
+    Check,
+    Clock3,
+    MapPin,
+    Search,
+    Star,
+} from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
+import {
+    InventoryForm,
+    type CountProduct,
+} from '@/components/commercial/inventory-form';
 import { buttonClass } from '@/components/page/buttons';
 import { TextInput } from '@/components/page/form-fields';
 import { QuietEmpty } from '@/components/page/list-kit';
@@ -20,9 +32,14 @@ import { newUuid } from '@/lib/outbox';
 import { useSyncState } from '@/lib/sync';
 import { cn } from '@/lib/utils';
 import { home } from '@/routes/commercial';
-import { checkout, sheet, store } from '@/routes/commercial/visits';
+import { checkout, inventory, sheet, store } from '@/routes/commercial/visits';
 
-type Hostess = { id: number; name: string; checked_in: string | null };
+type Hostess = {
+    id: number;
+    name: string;
+    checked_in: string | null;
+    report_sent?: boolean;
+};
 
 type Site = {
     id: number;
@@ -32,6 +49,7 @@ type Site = {
     days_since: number | null;
     overdue: boolean;
     hostesses: Hostess[];
+    products?: CountProduct[];
 };
 
 type Props = {
@@ -294,6 +312,7 @@ export default function CommercialHome({ sites, current, today_count }: Props) {
     const site = visit ? sites.find((s) => s.id === visit.site_id) : undefined;
     const [starting, setStarting] = useState<number | null>(null);
     const [checking, setChecking] = useState<Hostess | null>(null);
+    const [counting, setCounting] = useState(false);
     const [q, setQ] = useState('');
     const overdue = sites.filter((s) => s.overdue).length;
     const shown = sites.filter((s) =>
@@ -333,6 +352,10 @@ export default function CommercialHome({ sites, current, today_count }: Props) {
     };
 
     if (visit) {
+        const products = site?.products ?? [];
+        const inventoryWaiting = pending.some(
+            (op) => op.kind === 'control_inventory' && op.visit === visit.uuid,
+        );
         const done = new Map(visit.controls.map((c) => [c.hostess_id, c]));
 
         return (
@@ -343,7 +366,32 @@ export default function CommercialHome({ sites, current, today_count }: Props) {
                     description={`Visite commencée à ${visit.checked_in}`}
                 >
                     <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
-                        {checking ? (
+                        {counting ? (
+                            <InventoryForm
+                                visit={visit.uuid}
+                                products={products}
+                                // Ventes du jour pas encore dans un rapport : à déduire du stock attendu
+                                askSold={(site?.hostesses ?? []).some(
+                                    (h) => !h.report_sent,
+                                )}
+                                onCancel={() => setCounting(false)}
+                                onSave={async (body) => {
+                                    await sendControl({
+                                        userId,
+                                        kind: 'control_inventory',
+                                        visit: visit.uuid,
+                                        method: 'post',
+                                        url: inventory(visit.uuid).url,
+                                        body: {
+                                            ...body,
+                                            ...offlineTime('counted_at'),
+                                        },
+                                        siteName: site?.name ?? '',
+                                    });
+                                    setCounting(false);
+                                }}
+                            />
+                        ) : checking ? (
                             <Sheet
                                 key={checking.id}
                                 hostess={checking}
@@ -419,6 +467,48 @@ export default function CommercialHome({ sites, current, today_count }: Props) {
                                         </li>
                                     )}
                                 </ul>
+                                {products.length > 0 && (
+                                    <div
+                                        className={cn(
+                                            card,
+                                            'flex items-center gap-3 p-4',
+                                        )}
+                                    >
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-sm font-semibold text-ink">
+                                                Inventaire
+                                            </p>
+                                            <p className="text-xs text-slate-500">
+                                                {inventoryWaiting
+                                                    ? 'Compté, en attente d’envoi'
+                                                    : visit.inventory
+                                                      ? `${visit.inventory.products} produit${visit.inventory.products > 1 ? 's' : ''} compté${visit.inventory.products > 1 ? 's' : ''}, ${visit.inventory.gaps} écart${visit.inventory.gaps > 1 ? 's' : ''}`
+                                                      : `${products.length} produit${products.length > 1 ? 's' : ''} à compter`}
+                                            </p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setCounting(true)}
+                                            className={buttonClass(
+                                                visit.inventory ||
+                                                    inventoryWaiting
+                                                    ? 'secondary'
+                                                    : 'primary',
+                                                'sm',
+                                            )}
+                                        >
+                                            {visit.inventory ||
+                                            inventoryWaiting ? (
+                                                <Check />
+                                            ) : (
+                                                <Boxes />
+                                            )}
+                                            {visit.inventory || inventoryWaiting
+                                                ? 'Recompter'
+                                                : 'Compter'}
+                                        </button>
+                                    </div>
+                                )}
                                 <button
                                     type="button"
                                     onClick={() =>

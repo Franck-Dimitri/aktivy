@@ -58,7 +58,8 @@ export type StockMovementItem = {
         | 'sale'
         | 'adjustment'
         | 'correction'
-        | 'closing_gap';
+        | 'closing_gap'
+        | 'count';
     type_label: string;
     quantity: number;
     stock_after: number;

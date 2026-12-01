@@ -58,4 +58,10 @@ class ControlVisit extends Model
     {
         return $this->hasMany(HostessControl::class);
     }
+
+    /** @return HasMany<StockCount, $this> */
+    public function stockCounts(): HasMany
+    {
+        return $this->hasMany(StockCount::class);
+    }
 }

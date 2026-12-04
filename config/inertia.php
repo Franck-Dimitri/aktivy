@@ -16,7 +16,9 @@ return [
     */
 
     'ssr' => [
-        'enabled' => true,
+        // INERTIA_SSR_ENABLED=false en local : en développement, le pré-rendu passe par Vite à chaque page
+        // et peut dépasser 30 s ; la production garde le SSR (valeur par défaut)
+        'enabled' => (bool) env('INERTIA_SSR_ENABLED', true),
         'url' => env('INERTIA_SSR_URL', 'http://127.0.0.1:13715'),
         // 'bundle' => base_path('bootstrap/ssr/ssr.mjs'),
 

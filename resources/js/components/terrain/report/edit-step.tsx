@@ -100,7 +100,7 @@ export function EditStep({ visit, report, state, actions }: ReportViewProps) {
                     )}
 
                     {report.external_products.length > 0 && (
-                        <SurfaceCard contentClassName="p-5">
+                        <SurfaceCard contentClassName="p-4 sm:p-5">
                             <div className="mb-4 flex items-start justify-between gap-3">
                                 <div>
                                     <h3 className="text-base font-semibold text-ink">
@@ -131,7 +131,7 @@ export function EditStep({ visit, report, state, actions }: ReportViewProps) {
                     )}
 
                     {hasPhotos && (
-                        <SurfaceCard contentClassName="p-5">
+                        <SurfaceCard contentClassName="p-4 sm:p-5">
                             <h3 className="text-base font-semibold text-ink">
                                 Photos
                             </h3>

@@ -146,7 +146,7 @@ export default function HelpIndex({ support }: Props) {
                 {/* En-tête */}
                 <header className="flex flex-col gap-5">
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-[1.65rem]">
+                        <h1 className="text-[1.375rem] leading-tight font-bold tracking-tight text-ink sm:text-[1.65rem]">
                             Centre d’aide
                         </h1>
                         <p className="mt-1.5 text-sm text-slate-500">
@@ -186,7 +186,7 @@ export default function HelpIndex({ support }: Props) {
                 {/* Thèmes */}
                 {topics.length > 1 && (
                     <div
-                        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+                        className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 py-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
                         role="group"
                         aria-label="Thèmes"
                     >

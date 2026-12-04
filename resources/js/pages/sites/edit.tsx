@@ -76,7 +76,7 @@ export default function SiteEdit({ site, types, statuses }: Props) {
             <Page title={`Modifier : ${site.name}`}>
                 <form onSubmit={submit} className="flex flex-col gap-6">
                     <Panel title="Identité du site">
-                        <div className="grid gap-5 p-5 sm:grid-cols-2">
+                        <div className="grid gap-5 p-4 sm:grid-cols-2 sm:p-5">
                             <Field
                                 label="Nom du site"
                                 htmlFor="name"
@@ -169,7 +169,7 @@ export default function SiteEdit({ site, types, statuses }: Props) {
                     </Panel>
 
                     <Panel title="Localisation">
-                        <div className="grid gap-5 p-5 sm:grid-cols-2">
+                        <div className="grid gap-5 p-4 sm:grid-cols-2 sm:p-5">
                             <Field
                                 label="Adresse"
                                 htmlFor="address"
@@ -263,7 +263,7 @@ export default function SiteEdit({ site, types, statuses }: Props) {
                     </Panel>
 
                     <Panel title="Contact sur place">
-                        <div className="grid gap-5 p-5 sm:grid-cols-2">
+                        <div className="grid gap-5 p-4 sm:grid-cols-2 sm:p-5">
                             <Field
                                 label="Responsable"
                                 htmlFor="contact_name"
@@ -300,7 +300,7 @@ export default function SiteEdit({ site, types, statuses }: Props) {
                     </Panel>
 
                     <Panel title="Horaires d'ouverture">
-                        <div className="grid gap-5 p-5 sm:grid-cols-2">
+                        <div className="grid gap-5 p-4 sm:grid-cols-2 sm:p-5">
                             <Field
                                 label="Ouverture"
                                 htmlFor="opening_time"

@@ -218,7 +218,7 @@ export default function DailyReportsIndex({
                             description="Cliquez sur un rapport pour voir le détail des ventes."
                         >
                             {reports.length === 0 ? (
-                                <div className="p-8">
+                                <div className="p-4 sm:p-8">
                                     <EmptyState
                                         icon={ClipboardList}
                                         title="Aucun rapport ce jour-là"

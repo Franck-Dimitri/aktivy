@@ -88,7 +88,7 @@ export function StaffDocuments({
     return (
         <div>
             {documents.length === 0 ? (
-                <p className="flex items-center gap-2 px-5 py-4 text-sm text-slate-500">
+                <p className="flex items-center gap-2 px-4 py-4 text-sm text-slate-500 sm:px-5">
                     <Paperclip className="size-4" />
                     Aucun document joint.
                 </p>
@@ -97,7 +97,7 @@ export function StaffDocuments({
                     {documents.map((d) => (
                         <li
                             key={d.id}
-                            className="flex items-center gap-3 px-5 py-3"
+                            className="flex items-center gap-3 px-4 py-3 sm:px-5"
                         >
                             <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
                                 {d.is_pdf ? (
@@ -139,7 +139,7 @@ export function StaffDocuments({
                 </ul>
             )}
 
-            <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-5 py-4">
+            <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-4 py-4 sm:px-5">
                 <div className="w-full sm:w-48">
                     <SelectInput
                         value={type}

@@ -97,7 +97,7 @@ export function SetupChecklist({ setup }: { setup: SetupState }) {
     return (
         <section className="overflow-hidden rounded-2xl border border-green-200 bg-white">
             <header className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
-                <div className="flex gap-3">
+                <div className="flex min-w-0 gap-3">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-motriks-soft text-motriks-deep">
                         <Rocket className="size-4" />
                     </span>
@@ -121,7 +121,7 @@ export function SetupChecklist({ setup }: { setup: SetupState }) {
                 <button
                     type="button"
                     onClick={hide}
-                    className="flex size-11 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 sm:size-8"
+                    className="flex size-11 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 sm:size-8"
                     aria-label="Masquer l’assistant"
                 >
                     <X className="size-4" />

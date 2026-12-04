@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react';
+import { toast } from 'sonner';
 import {
     enqueue,
     outboxAvailable,
@@ -35,7 +36,17 @@ export async function sendControl(op: {
     router[op.method](
         op.url,
         { ...op.body, ...(op.blob ? { photo: op.blob } : {}) } as never,
-        { preserveScroll: true, forceFormData: Boolean(op.blob) },
+        {
+            preserveScroll: true,
+            forceFormData: Boolean(op.blob),
+            // Le succès est annoncé par le message du serveur ; un refus n'aurait sinon aucun retour
+            onError: (errors) =>
+                toast.error('Action refusée', {
+                    description:
+                        Object.values(errors)[0] ??
+                        'Vérifiez la saisie et réessayez.',
+                }),
+        },
     );
 }
 

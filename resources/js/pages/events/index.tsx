@@ -106,7 +106,7 @@ function LiveEvent({ event }: { event: EventItem }) {
             href={eventShow({ event: event.uuid }).url}
             className="group block rounded-2xl focus-visible:ring-4 focus-visible:ring-motriks/25 focus-visible:outline-none"
         >
-            <article className="relative overflow-hidden rounded-2xl bg-[#04281a] p-6 text-white shadow-xl shadow-green-950/20 sm:p-7">
+            <article className="relative overflow-hidden rounded-2xl bg-[#04281a] p-5 text-white shadow-xl shadow-green-950/20 sm:p-7">
                 <div
                     aria-hidden
                     className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-motriks/40 blur-3xl"
@@ -141,7 +141,7 @@ function LiveEvent({ event }: { event: EventItem }) {
                         </p>
                     </div>
 
-                    <dl className="flex shrink-0 gap-2">
+                    <dl className="grid grid-cols-3 gap-2 lg:flex lg:shrink-0">
                         {[
                             {
                                 icon: Users,
@@ -161,11 +161,11 @@ function LiveEvent({ event }: { event: EventItem }) {
                         ].map(({ icon: Icon, value, label }) => (
                             <div
                                 key={label}
-                                className="min-w-[88px] rounded-xl bg-white/[0.06] px-3.5 py-2.5 ring-1 ring-white/10 backdrop-blur-sm"
+                                className="min-w-0 rounded-xl bg-white/[0.06] px-3 py-2.5 ring-1 ring-white/10 backdrop-blur-sm sm:px-3.5 lg:min-w-[88px]"
                             >
                                 <dt className="flex items-center gap-1.5 text-[10px] font-medium tracking-wide text-green-200/70 uppercase">
-                                    <Icon className="size-3" />
-                                    {label}
+                                    <Icon className="size-3 shrink-0" />
+                                    <span className="truncate">{label}</span>
                                 </dt>
                                 <dd className="mt-0.5 text-xl font-semibold tabular-nums">
                                     {value}

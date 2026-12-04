@@ -90,7 +90,7 @@ function Metric({
     sub?: string;
 }) {
     return (
-        <div className="min-w-0 bg-white px-5 py-4">
+        <div className="min-w-0 bg-white px-4 py-4 sm:px-5">
             <p className="text-xs font-medium text-slate-500">{label}</p>
             <p className="mt-1 truncate text-2xl font-semibold tracking-tight text-ink tabular-nums">
                 {value}
@@ -128,7 +128,7 @@ export function SitePerformance({
 
     return (
         <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
-            <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-slate-100 px-5 py-4">
+            <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-slate-100 px-4 py-4 sm:px-5">
                 <div>
                     <h2 className="text-[15px] font-semibold text-ink">
                         Performance du site
@@ -163,7 +163,7 @@ export function SitePerformance({
                     before={before.average_per_report}
                     sub={`${now.reports} rapport${now.reports > 1 ? 's' : ''}`}
                 />
-                <div className="min-w-0 bg-white px-5 py-4">
+                <div className="min-w-0 bg-white px-4 py-4 sm:px-5">
                     <p className="text-xs font-medium text-slate-500">
                         Dont boutiques extérieures
                     </p>
@@ -183,7 +183,7 @@ export function SitePerformance({
 
             <div className="grid gap-px border-t border-slate-100 bg-slate-100 lg:grid-cols-2">
                 {/* Meilleurs produits */}
-                <div className="bg-white px-5 py-4">
+                <div className="bg-white px-4 py-4 sm:px-5">
                     <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
                         <Package className="size-4 text-slate-400" />
                         Meilleurs produits
@@ -248,7 +248,7 @@ export function SitePerformance({
                 </div>
 
                 {/* Meilleures hôtesses */}
-                <div className="bg-white px-5 py-4">
+                <div className="bg-white px-4 py-4 sm:px-5">
                     <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
                         <Award className="size-4 text-slate-400" />
                         Meilleures hôtesses
@@ -328,7 +328,7 @@ export function SitePerformance({
             </div>
 
             {data.ranking_revenue > 0 && (
-                <p className="flex items-center gap-1.5 border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
+                <p className="flex items-center gap-1.5 border-t border-slate-100 px-4 py-3 text-xs text-slate-500 sm:px-5">
                     <TrendingUp className="size-3.5 text-motriks" />
                     {formatAmount(data.ranking_revenue)} FCFA vendus sur ce site
                     ces {data.ranking_days} derniers jours, boutiques

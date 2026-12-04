@@ -164,7 +164,7 @@ function ItemBlock({
     return (
         <div>
             <div className="mb-2 flex items-end justify-between gap-3">
-                <div>
+                <div className="min-w-0">
                     <p className="text-sm font-semibold text-ink">{title}</p>
                     {hint && <p className="text-xs text-slate-500">{hint}</p>}
                 </div>

@@ -35,22 +35,26 @@ export function Pagination({
             <Link
                 href={url}
                 preserveScroll
-                className={buttonClass('secondary', 'sm')}
+                className={buttonClass(
+                    'secondary',
+                    'sm',
+                    'max-sm:w-11 max-sm:px-0',
+                )}
             >
                 {!iconAfter && icon}
-                {label}
+                <span className="sr-only sm:not-sr-only">{label}</span>
                 {iconAfter && icon}
             </Link>
         ) : (
             <span
                 className={cn(
-                    buttonClass('secondary', 'sm'),
+                    buttonClass('secondary', 'sm', 'max-sm:w-11 max-sm:px-0'),
                     'pointer-events-none opacity-40',
                 )}
                 aria-disabled
             >
                 {!iconAfter && icon}
-                {label}
+                <span className="sr-only sm:not-sr-only">{label}</span>
                 {iconAfter && icon}
             </span>
         );
@@ -66,7 +70,7 @@ export function Pagination({
                 {page.from} à {page.to} sur {page.total}
             </p>
             {page.last_page > 1 && (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 max-sm:ml-auto">
                     {nav(page.prev_page_url, 'Précédent', <ChevronLeft />)}
                     <span className="text-xs text-slate-500 tabular-nums">
                         Page {page.current_page} sur {page.last_page}

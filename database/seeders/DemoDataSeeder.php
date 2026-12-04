@@ -5,8 +5,10 @@ namespace Database\Seeders;
 use App\Enums\AffectationStatus;
 use App\Enums\Plan;
 use App\Models\Company;
+use App\Models\ControlVisit;
 use App\Models\DailyReport;
 use App\Models\DailyReportLine;
+use App\Models\HostessControl;
 use App\Models\Site;
 use App\Models\SiteProduct;
 use App\Models\User;
@@ -20,6 +22,7 @@ use Illuminate\Support\Facades\DB;
  * - forfait Business sans date de fin (toutes les fonctions ouvertes) ;
  * - 6 produits, 4 points de vente géolocalisés à Douala et Yaoundé, leur stock (dont des produits bas et critiques) ;
  * - l'hôtesse affectée à Santa Lucia Akwa, le superviseur à Akwa et Bonapriso (plusieurs sites) ;
+ * - la commerciale sur Akwa, Bonapriso et Bastos, avec trois visites de contrôle passées ;
  * - 14 jours de rapports soumis pour l'hôtesse (ventes, une journée en boutiques extérieures,
  *   un pointage hors du point de vente), aujourd'hui restant libre pour prendre son service soi-même.
  *
@@ -60,12 +63,13 @@ class DemoDataSeeder extends Seeder
         $manager = User::where('email', 'gerant@demo.test')->first();
         $hostess = User::where('phone', '+237690000001')->first();
         $supervisor = User::where('email', 'superviseur@demo.test')->first();
+        $commercial = User::where('email', 'commerciale@demo.test')->first();
 
         if (! $company || ! $manager || ! $hostess || ! $supervisor) {
             return;
         }
 
-        DB::transaction(function () use ($company, $manager, $hostess, $supervisor) {
+        DB::transaction(function () use ($company, $manager, $hostess, $supervisor, $commercial) {
             // Toutes les fonctions ouvertes, sans échéance (une démo n'expire pas)
             if ($company->currentPlan() === Plan::Starter) {
                 $company->setPlan(Plan::Business);
@@ -103,7 +107,47 @@ class DemoDataSeeder extends Seeder
             $this->assign($company, $supervisor, $sites['Mahima Bonapriso'], $manager, $start);
 
             $this->history($company, $hostess, $akwa, $sites['Mahima Bonapriso']);
+
+            // La commerciale : trois magasins, dont Carrefour Bastos jamais visité (à voir en priorité)
+            if ($commercial) {
+                foreach (['Santa Lucia Akwa', 'Mahima Bonapriso', 'Carrefour Bastos'] as $name) {
+                    $this->assign($company, $commercial, $sites[$name], $manager, $start);
+                }
+                $this->controls($company, $commercial, $hostess, $akwa, $sites['Mahima Bonapriso']);
+            }
         });
+    }
+
+    /**
+     * Visites de contrôle passées de la commerciale, créées une seule fois : Akwa il y a 2 jours (bonne
+     * fiche) et 5 jours (retard, note basse : une alerte), Bonapriso il y a 9 jours (en retard de passage).
+     */
+    private function controls(Company $company, User $commercial, User $hostess, Site $akwa, Site $bonapriso): void
+    {
+        if (ControlVisit::where('user_id', $commercial->id)->exists()) {
+            return;
+        }
+
+        $visits = [
+            [$akwa, 2, ['presence' => 'present', 'outfit_ok' => true, 'shelf_ok' => true, 'rating' => 4, 'comment' => 'Rayon bien tenu, prix affichés.']],
+            [$akwa, 5, ['presence' => 'late', 'outfit_ok' => true, 'shelf_ok' => false, 'rating' => 2, 'comment' => 'Arrivée à 9 h 20, rayon savons en rupture.']],
+            [$bonapriso, 9, null],
+        ];
+
+        foreach ($visits as [$site, $daysAgo, $sheet]) {
+            $at = CarbonImmutable::today()->subDays($daysAgo)->setTime(10, 15);
+            $visit = ControlVisit::create([
+                'company_id' => $company->id, 'site_id' => $site->id, 'user_id' => $commercial->id,
+                'checked_in_at' => $at, 'checked_out_at' => $at->addMinutes(35), 'status' => 'completed',
+                'latitude' => $site->latitude, 'longitude' => $site->longitude, 'distance_m' => 12, 'accuracy_m' => 8,
+            ]);
+
+            if ($sheet) {
+                $control = new HostessControl(['company_id' => $company->id, 'site_id' => $site->id, 'user_id' => $commercial->id, 'hostess_id' => $hostess->id, ...$sheet]);
+                $control->forceFill(['control_visit_id' => $visit->id, 'created_at' => $at->addMinutes(20), 'updated_at' => $at->addMinutes(20)]);
+                $control->save();
+            }
+        }
     }
 
     private function assign(Company $company, User $member, Site $site, User $by, CarbonImmutable $from, ?string $slotStart = null, ?string $slotEnd = null): void

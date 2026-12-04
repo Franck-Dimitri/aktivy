@@ -175,7 +175,7 @@ export function WeeklyTargetsModal({
                     />
                     {rows.length > 0 && (
                         <div className="flex items-center gap-1.5">
-                            <div className="relative">
+                            <div className="relative flex-1 sm:flex-none">
                                 <input
                                     value={bulk ? fmt(Number(bulk)) : ''}
                                     onChange={(e) =>
@@ -193,7 +193,7 @@ export function WeeklyTargetsModal({
                                     inputMode="numeric"
                                     placeholder="Même montant"
                                     aria-label="Montant à appliquer à toutes les hôtesses"
-                                    className="h-8 w-32 rounded-lg border border-slate-200 bg-white pr-2 pl-2.5 text-xs text-ink tabular-nums outline-none placeholder:text-slate-400 focus:border-motriks focus:ring-4 focus:ring-motriks/10"
+                                    className="h-11 w-full rounded-lg border border-slate-200 bg-white pr-2 pl-2.5 text-base text-ink tabular-nums outline-none placeholder:text-slate-400 focus:border-motriks focus:ring-4 focus:ring-motriks/10 sm:h-8 sm:w-32 sm:text-xs"
                                 />
                             </div>
                             <ActionButton
@@ -424,7 +424,7 @@ export function WeeklyTargetsModal({
                             'Laissez vide pour ne pas fixer d’objectif.'
                         )}
                     </p>
-                    <div className="flex justify-end gap-3">
+                    <div className="flex justify-end gap-3 max-sm:[&>button]:flex-1">
                         <ActionButton
                             variant="secondary"
                             onClick={close}

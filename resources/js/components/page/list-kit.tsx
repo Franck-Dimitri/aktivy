@@ -145,7 +145,7 @@ export function Segmented<T extends string>({
         <div
             role="tablist"
             aria-label={label}
-            className="flex w-full flex-wrap gap-0.5 rounded-xl bg-slate-100/80 p-1 sm:inline-flex sm:w-auto sm:max-w-full sm:flex-nowrap sm:overflow-x-auto"
+            className="flex w-full flex-wrap gap-0.5 rounded-xl bg-slate-100/80 p-1 sm:inline-flex sm:w-auto sm:max-w-full sm:min-w-0 sm:flex-nowrap sm:overflow-x-auto"
         >
             {options.map((o) => {
                 const active = o.value === value;

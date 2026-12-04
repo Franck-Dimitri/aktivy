@@ -86,7 +86,7 @@ export default function PersonnelEdit({ member, roles, statuses }: Props) {
             <Page title={`Modifier : ${member.name}`}>
                 <form onSubmit={submit} className="flex flex-col gap-6">
                     <Panel title="Identité">
-                        <div className="grid gap-5 p-5 sm:grid-cols-2">
+                        <div className="grid gap-5 p-4 sm:grid-cols-2 sm:p-5">
                             <Field
                                 label="Nom complet"
                                 htmlFor="name"
@@ -196,7 +196,7 @@ export default function PersonnelEdit({ member, roles, statuses }: Props) {
                         title="Réinitialiser le mot de passe"
                         description="Laissez vide pour conserver le mot de passe actuel."
                     >
-                        <div className="grid gap-5 p-5 sm:grid-cols-2">
+                        <div className="grid gap-5 p-4 sm:grid-cols-2 sm:p-5">
                             <Field
                                 label="Nouveau mot de passe"
                                 htmlFor="password"

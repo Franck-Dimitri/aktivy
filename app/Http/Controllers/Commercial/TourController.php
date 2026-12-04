@@ -7,6 +7,7 @@ use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\Affectation;
 use App\Models\ControlVisit;
+use App\Models\HostessControl;
 use App\Models\Site;
 use App\Models\Visit;
 use Illuminate\Http\Request;
@@ -60,13 +61,27 @@ class TourController extends Controller
 
     public function history(Request $request): Response
     {
+        $userId = $request->user()->id;
+        $mine = ControlVisit::where('user_id', $userId);
+
         return Inertia::render('commercial/visites', [
-            'visits' => ControlVisit::where('user_id', $request->user()->id)
+            // Totaux de toutes les visites, pas seulement de la page affichée
+            'totals' => [
+                'visits' => (clone $mine)->count(),
+                'completed' => (clone $mine)->where('status', 'completed')->count(),
+                'off_site' => (clone $mine)->where('distance_m', '>', Visit::OFF_SITE_METERS)->count(),
+                'sheets' => HostessControl::where('user_id', $userId)->count(),
+                'average_rating' => ($avg = HostessControl::where('user_id', $userId)->avg('rating')) !== null ? round((float) $avg, 1) : null,
+            ],
+            'visits' => ControlVisit::where('user_id', $userId)
                 ->with(['site:id,name,city', 'controls.hostess:id,name'])
                 ->latest('checked_in_at')->paginate(20)
                 ->through(fn (ControlVisit $v) => [
                     'uuid' => $v->uuid,
                     'site' => $v->site?->name,
+                    'city' => $v->site?->city,
+                    'day' => $v->checked_in_at->format('d'),
+                    'month' => ucfirst($v->checked_in_at->locale('fr')->isoFormat('MMM')),
                     'date' => $v->checked_in_at->format('d/m/Y'),
                     'from' => $v->checked_in_at->format('H:i'),
                     'to' => $v->checked_out_at?->format('H:i'),

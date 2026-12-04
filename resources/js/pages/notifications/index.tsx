@@ -292,7 +292,7 @@ export default function NotificationsIndex({
                             />
                             {kindsPresent.length > 1 && (
                                 <div
-                                    className="flex flex-wrap gap-1.5"
+                                    className="-mx-4 flex snap-x scroll-px-4 [scrollbar-width:none] gap-1.5 overflow-x-auto px-4 py-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
                                     role="group"
                                     aria-label="Filtrer par type"
                                 >
@@ -308,7 +308,7 @@ export default function NotificationsIndex({
                                                     setKind(active ? null : k)
                                                 }
                                                 className={cn(
-                                                    'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium ring-1 transition-colors',
+                                                    'inline-flex h-9 shrink-0 snap-start items-center gap-1.5 rounded-full px-3 text-xs font-medium ring-1 transition-colors sm:h-8',
                                                     active
                                                         ? 'bg-slate-900 text-white ring-slate-900'
                                                         : 'text-slate-600 ring-slate-200 hover:bg-slate-50 hover:text-ink',

@@ -11,8 +11,8 @@ export function SiteIdentity({ site }: { site: Props['site'] }) {
     const hasCoordinates = site.latitude != null && site.longitude != null;
 
     return (
-        <div className="rounded-2xl border border-slate-200/70 bg-white p-5 sm:p-6">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+        <div className="rounded-2xl border border-slate-200/70 bg-white p-4 sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
                 <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-green-50 to-green-100 text-motriks-deep ring-1 ring-green-600/10 ring-inset">
                     <TypeIcon className="size-6" />
                 </div>
@@ -34,7 +34,7 @@ export function SiteIdentity({ site }: { site: Props['site'] }) {
                         )}
                     </div>
 
-                    <div className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="mt-4 grid gap-x-8 gap-y-4 sm:mt-5 sm:grid-cols-2 sm:gap-y-5 lg:grid-cols-3">
                         <Fact icon={Building2} label="Adresse">
                             {site.address ? (
                                 <>

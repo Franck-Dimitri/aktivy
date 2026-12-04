@@ -78,17 +78,20 @@ class SecurityHardeningTest extends TestCase
         $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     }
 
-    public function test_with_the_vite_dev_server_the_policy_reports_without_blocking()
+    public function test_with_the_vite_dev_server_pages_get_no_content_policy()
     {
         // Poste de développement avec npm run dev : Vite écoute souvent sur [::1], adresse que les
-        // navigateurs ignorent dans une CSP ; la politique signale alors sans bloquer
+        // navigateurs ignorent dans une CSP. Bloquante, la page s'affichait sans style ; en signalement,
+        // chaque fichier de Vite envoyait un rapport et noyait `php artisan serve`. Donc aucune CSP ici.
         app()->detectEnvironment(fn () => 'local');
         Vite::partialMock()->shouldReceive('isRunningHot')->andReturn(true);
 
         $response = $this->get(route('login'));
 
         $this->assertFalse($response->headers->has('Content-Security-Policy'));
-        $this->assertStringContainsString("script-src 'self'", (string) $response->headers->get('Content-Security-Policy-Report-Only'));
+        $this->assertFalse($response->headers->has('Content-Security-Policy-Report-Only'));
+        // Les autres protections restent en place
+        $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
     }
 
     public function test_files_are_not_given_the_html_content_policy_and_violations_are_collected()

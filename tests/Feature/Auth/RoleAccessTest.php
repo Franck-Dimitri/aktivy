@@ -23,6 +23,7 @@ class RoleAccessTest extends TestCase
             'company admin' => [Role::CompanyAdmin, 'dashboard'],
             'supervisor' => [Role::Supervisor, 'dashboard'],
             'field agent' => [Role::FieldAgent, 'terrain.home'],
+            'commercial' => [Role::Commercial, 'commercial.dashboard'],
             'accountant' => [Role::Accountant, 'dashboard'],
         ];
     }

@@ -1,6 +1,8 @@
 import {
     ClipboardList,
     House,
+    LayoutDashboard,
+    MapPin,
     Package,
     ShoppingCart,
     type LucideIcon,
@@ -12,6 +14,7 @@ import {
 } from '@/routes/terrain';
 import { index as terrainReports } from '@/routes/terrain/reports';
 import {
+    dashboard as commercialDashboard,
     history as commercialHistory,
     home as commercialHome,
 } from '@/routes/commercial';
@@ -34,13 +37,20 @@ const path = (url: string) => url.split(/[?#]/)[0].replace(/\/$/, '') || '/';
 
 export function mobileTabsFor(role: Role | undefined): MobileTab[] {
     if (role === 'commercial') {
+        const board = path(commercialDashboard().url);
         const tour = path(commercialHome().url);
         const visits = path(commercialHistory().url);
 
         return [
             {
+                title: 'Accueil',
+                icon: LayoutDashboard,
+                href: board,
+                matches: (p) => p === board,
+            },
+            {
                 title: 'Tournée',
-                icon: House,
+                icon: MapPin,
                 href: tour,
                 matches: (p) => p === tour,
             },

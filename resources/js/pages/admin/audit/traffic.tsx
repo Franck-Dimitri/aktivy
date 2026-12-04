@@ -143,17 +143,17 @@ function Kpi({
 /** Données de la courbe en tableau (lecture d'écran, vérification des chiffres). */
 function DailyTable({ points }: { points: DailyPoint[] }) {
     return (
-        <div className="max-h-72 overflow-y-auto">
+        <div className="max-h-72 overflow-auto">
             <table className="w-full text-sm">
                 <thead className="sticky top-0 bg-white text-xs text-slate-500">
                     <tr className="border-b border-slate-100">
-                        <th className="px-5 py-2.5 text-left font-medium">
+                        <th className="px-3 py-2.5 text-left font-medium sm:px-5">
                             Jour
                         </th>
-                        <th className="px-5 py-2.5 text-right font-medium">
+                        <th className="px-3 py-2.5 text-right font-medium sm:px-5">
                             Visites
                         </th>
-                        <th className="px-5 py-2.5 text-right font-medium">
+                        <th className="px-3 py-2.5 text-right font-medium sm:px-5">
                             Pages vues
                         </th>
                     </tr>
@@ -161,13 +161,13 @@ function DailyTable({ points }: { points: DailyPoint[] }) {
                 <tbody className="divide-y divide-slate-50">
                     {[...points].reverse().map((p) => (
                         <tr key={p.date}>
-                            <td className="px-5 py-2 text-slate-600">
+                            <td className="px-3 py-2 text-slate-600 sm:px-5">
                                 {p.long}
                             </td>
-                            <td className="px-5 py-2 text-right font-medium text-ink tabular-nums">
+                            <td className="px-3 py-2 text-right font-medium text-ink tabular-nums sm:px-5">
                                 {number.format(p.visits)}
                             </td>
-                            <td className="px-5 py-2 text-right text-slate-600 tabular-nums">
+                            <td className="px-3 py-2 text-right text-slate-600 tabular-nums sm:px-5">
                                 {number.format(p.views)}
                             </td>
                         </tr>

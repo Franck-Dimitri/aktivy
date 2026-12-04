@@ -62,6 +62,7 @@ import { index as activityIndex } from '@/routes/activity';
 import { index as purchaseOrdersIndex } from '@/routes/purchase-orders';
 import { index as stockAlertsIndex } from '@/routes/stock-alerts';
 import {
+    dashboard as commercialDashboard,
     history as commercialHistory,
     home as commercialHome,
 } from '@/routes/commercial';
@@ -114,6 +115,11 @@ function baseMenu(role: Role): MenuGroup[] {
             {
                 label: 'Mon espace',
                 items: [
+                    {
+                        title: 'Tableau de bord',
+                        icon: LayoutDashboard,
+                        href: commercialDashboard().url,
+                    },
                     {
                         title: 'Ma tournée',
                         icon: MapPin,

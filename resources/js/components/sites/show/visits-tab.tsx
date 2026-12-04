@@ -25,7 +25,7 @@ export function VisitsTab({ recent_visits }: { recent_visits: SiteVisit[] }) {
                     {recent_visits.map((visit) => (
                         <li
                             key={visit.id}
-                            className="flex items-center gap-4 px-5 py-3.5 text-sm"
+                            className="flex items-center gap-3 px-4 py-3.5 text-sm sm:gap-4 sm:px-5"
                         >
                             <Avatar name={visit.agent_name ?? '?'} size="sm" />
                             <div className="min-w-0 flex-1">

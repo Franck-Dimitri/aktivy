@@ -68,7 +68,7 @@ export function WeeklyTargetsPrompt({
                     >
                         <X className="size-4" />
                     </button>
-                    <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
+                    <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center">
                         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-motriks text-white shadow-md shadow-green-900/15">
                             <Target className="size-5" />
                         </span>
@@ -90,7 +90,8 @@ export function WeeklyTargetsPrompt({
                                 progression.
                             </p>
                         </div>
-                        <div className="flex shrink-0 items-center gap-2">
+                        {/* Téléphone : boutons pleine largeur, le principal en premier ; côte à côte dès sm */}
+                        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center lg:shrink-0">
                             <ActionButton variant="ghost" onClick={dismiss}>
                                 Pas cette semaine
                             </ActionButton>

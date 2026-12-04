@@ -197,7 +197,7 @@ export default function TerrainBoutiques({ summary, shops, days }: Props) {
                                     key={day.date}
                                     className={cn(card, 'overflow-hidden')}
                                 >
-                                    <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-slate-100 px-5 py-3.5">
+                                    <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-slate-100 px-4 py-3.5 sm:px-5">
                                         <div className="min-w-0">
                                             <p className="text-sm font-semibold text-ink first-letter:uppercase">
                                                 {day.date_label}

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Support\Demo\DemoAccounts;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -42,7 +43,7 @@ class SecurityHygieneTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame(5, User::count());
+        $this->assertSame(count(DemoAccounts::all()), User::count());
         $this->assertSame(0, User::where('email', 'not like', '%.test')->whereNotNull('email')->count(), 'Aucune adresse réelle dans le seeder');
     }
 }

@@ -110,7 +110,7 @@ export function AssignModal({
                         </SelectInput>
                     </Field>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4 min-[380px]:grid-cols-2">
                         <Field label="Début" htmlFor="as_start" required>
                             <TextInput
                                 id="as_start"

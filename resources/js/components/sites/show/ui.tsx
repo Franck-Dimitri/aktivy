@@ -21,7 +21,7 @@ export function Section({
 }) {
     return (
         <section className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white">
-            <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 px-5 pt-4 pb-3">
+            <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 px-4 pt-4 pb-3 sm:px-5">
                 <div className="min-w-0 grow basis-40">
                     <h2 className="text-sm font-semibold text-ink">{title}</h2>
                     {description && (
@@ -74,7 +74,7 @@ export function Fact({
                 <p className="text-[11px] font-medium tracking-wide text-slate-500 uppercase">
                     {label}
                 </p>
-                <div className="mt-0.5 text-sm font-medium text-ink">
+                <div className="mt-0.5 text-sm font-medium wrap-anywhere text-ink">
                     {children}
                 </div>
             </div>
@@ -98,7 +98,7 @@ export function Tabs({
     return (
         <div
             role="tablist"
-            className="-mx-1 flex gap-1 overflow-x-auto border-b border-slate-200/80 px-1"
+            className="-mx-4 flex [scrollbar-width:none] gap-1 overflow-x-auto border-b border-slate-200/80 px-4 sm:-mx-1 sm:px-1 [&::-webkit-scrollbar]:hidden"
         >
             {tabs.map((t) => {
                 const selected = t.key === active;
@@ -110,7 +110,7 @@ export function Tabs({
                         aria-selected={selected}
                         onClick={() => onChange(t.key)}
                         className={cn(
-                            '-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-medium transition-colors focus-visible:outline-none',
+                            '-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none',
                             selected
                                 ? 'border-motriks text-ink'
                                 : 'border-transparent text-slate-500 hover:text-ink',

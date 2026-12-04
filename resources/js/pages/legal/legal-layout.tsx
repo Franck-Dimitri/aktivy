@@ -193,7 +193,7 @@ export default function LegalLayout({
                             </section>
                         ))}
 
-                        <div className="mt-12 rounded-2xl border border-green-200 bg-green-50 p-6">
+                        <div className="mt-12 rounded-2xl border border-green-200 bg-green-50 p-5 sm:p-6">
                             <p className="font-semibold text-slate-900">
                                 Une question ?
                             </p>

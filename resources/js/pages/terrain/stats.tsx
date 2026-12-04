@@ -106,7 +106,7 @@ function TrendCard({ data }: { data: TrendPoint[] }) {
     };
 
     return (
-        <section className={cn(card, 'flex flex-col p-6')}>
+        <section className={cn(card, 'flex flex-col p-5 sm:p-6')}>
             <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
                 <div>
                     <h2 className="text-base font-semibold text-ink">

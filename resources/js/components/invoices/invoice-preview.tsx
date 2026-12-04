@@ -307,7 +307,7 @@ export function InvoicePreviewModal({
                     )}
                 >
                     {/* En-tête : numéro, client, statut */}
-                    <header className="flex items-start gap-3 border-b border-slate-200/80 px-5 py-4 sm:px-6">
+                    <header className="flex items-start gap-3 border-b border-slate-200/80 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4 sm:px-6 sm:pt-4">
                         <span className="mt-0.5 hidden size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500 sm:flex">
                             <FileText className="size-[18px]" />
                         </span>
@@ -345,7 +345,7 @@ export function InvoicePreviewModal({
                         </div>
                         <DialogPrimitive.Close
                             aria-label="Fermer l’aperçu"
-                            className="-mt-1 -mr-2 rounded-full p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-motriks focus-visible:outline-none"
+                            className="-mt-1.5 -mr-2 flex size-10 shrink-0 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-motriks focus-visible:outline-none"
                         >
                             <X className="size-5" />
                         </DialogPrimitive.Close>
@@ -524,8 +524,8 @@ function SheetSkeleton() {
                 style={{ maxWidth: SHEET_WIDTH }}
             >
                 <div className="flex justify-between">
-                    <div className="h-5 w-32 rounded bg-slate-200" />
-                    <div className="h-7 w-40 rounded bg-green-100" />
+                    <div className="h-5 w-1/3 max-w-32 rounded bg-slate-200" />
+                    <div className="h-7 w-2/5 max-w-40 rounded bg-green-100" />
                 </div>
                 <div className="ml-auto h-3 w-32 rounded bg-slate-100" />
                 <div className="mt-6 grid grid-cols-2 gap-8">

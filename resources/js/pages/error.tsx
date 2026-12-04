@@ -75,7 +75,7 @@ export default function ErrorPage({
                 </Link>
 
                 <div className="flex w-full flex-1 items-center justify-center py-10">
-                    <section className="w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-8 text-center shadow-sm shadow-slate-900/[0.04]">
+                    <section className="w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-6 text-center shadow-sm shadow-slate-900/[0.04] sm:p-8">
                         <span
                             className={`mx-auto flex size-14 items-center justify-center rounded-2xl ring-1 ${tone}`}
                         >

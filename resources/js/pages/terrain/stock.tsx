@@ -295,7 +295,7 @@ export default function TerrainStock({
                                         aria-selected={filter === key}
                                         onClick={() => setFilter(key)}
                                         className={cn(
-                                            'flex h-9 flex-1 items-center justify-center gap-2 rounded-xl px-3.5 text-sm font-medium whitespace-nowrap transition-all sm:h-8 sm:flex-none',
+                                            'flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 text-sm font-medium whitespace-nowrap transition-all sm:h-8 sm:flex-none sm:gap-2 sm:px-3.5',
                                             filter === key
                                                 ? 'bg-white text-ink shadow-sm ring-1 ring-black/5'
                                                 : 'text-slate-500 hover:text-ink',

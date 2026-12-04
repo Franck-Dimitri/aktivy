@@ -102,8 +102,12 @@ const statusFilters: { value: StatusFilter; label: string }[] = [
     { value: 'suspended', label: 'Suspendus' },
 ];
 
+/** Sur téléphone : une ligne de filtres qui défile d'un bord à l'autre ; à partir de sm, retour à la ligne normal. */
+const chipRow =
+    '-mx-4 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden';
+
 const chipBase =
-    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-motriks focus-visible:outline-none';
+    'inline-flex shrink-0 items-center gap-1.5 rounded-full whitespace-nowrap border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-motriks focus-visible:outline-none';
 
 function Chip({
     active,
@@ -257,43 +261,42 @@ export default function PersonnelIndex({
                             ]}
                         />
 
-                        {/* Recherche, tri et filtres */}
-                        <div className="flex flex-col gap-3">
-                            <div className="flex flex-wrap items-center gap-3">
-                                <div className="w-full sm:max-w-sm sm:flex-1">
-                                    <TextInput
-                                        icon={Search}
-                                        type="search"
-                                        value={list.search}
-                                        onChange={(e) =>
-                                            list.setSearch(e.target.value)
-                                        }
-                                        placeholder="Rechercher un nom ou un téléphone"
-                                        aria-label="Rechercher un membre"
-                                    />
-                                </div>
-
-                                <label className="relative flex items-center sm:ml-auto">
-                                    <ArrowUpDown className="pointer-events-none absolute left-3 size-4 text-slate-400" />
-                                    <select
-                                        value={sort}
-                                        onChange={(e) =>
-                                            setSort(e.target.value as SortKey)
-                                        }
-                                        aria-label="Trier les membres"
-                                        className="h-10 rounded-xl border border-slate-200 bg-white pr-8 pl-9 text-sm text-slate-700 focus-visible:ring-2 focus-visible:ring-motriks focus-visible:outline-none"
-                                    >
-                                        <option value="name">Nom (A–Z)</option>
-                                        <option value="visits">
-                                            Plus de visites
-                                        </option>
-                                    </select>
-                                </label>
+                        {/* Recherche, tri et filtres. Sur téléphone : recherche pleine largeur, chaque groupe
+                            de filtres défile sur une ligne, et le tri se range à droite du compteur. */}
+                        <div className="flex flex-wrap items-center gap-3">
+                            <div className="order-1 w-full sm:max-w-sm sm:flex-1">
+                                <TextInput
+                                    icon={Search}
+                                    type="search"
+                                    value={list.search}
+                                    onChange={(e) =>
+                                        list.setSearch(e.target.value)
+                                    }
+                                    placeholder="Rechercher un nom ou un téléphone"
+                                    aria-label="Rechercher un membre"
+                                />
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                            <label className="relative order-5 ml-auto flex shrink-0 items-center sm:order-2">
+                                <ArrowUpDown className="pointer-events-none absolute left-3 size-4 text-slate-400" />
+                                <select
+                                    value={sort}
+                                    onChange={(e) =>
+                                        setSort(e.target.value as SortKey)
+                                    }
+                                    aria-label="Trier les membres"
+                                    className="h-10 rounded-xl border border-slate-200 bg-white pr-8 pl-9 text-sm text-slate-700 focus-visible:ring-2 focus-visible:ring-motriks focus-visible:outline-none"
+                                >
+                                    <option value="name">Nom (A–Z)</option>
+                                    <option value="visits">
+                                        Plus de visites
+                                    </option>
+                                </select>
+                            </label>
+
+                            <div className="order-3 flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2">
                                 <div
-                                    className="flex flex-wrap items-center gap-2"
+                                    className={chipRow}
                                     role="group"
                                     aria-label="Filtrer par rôle"
                                 >
@@ -314,55 +317,62 @@ export default function PersonnelIndex({
                                     aria-hidden
                                 />
 
-                                <div
-                                    className="flex flex-wrap items-center gap-2"
-                                    role="group"
-                                    aria-label="Filtrer par statut"
-                                >
-                                    {statusFilters.map((f) => (
-                                        <Chip
-                                            key={f.value}
-                                            active={status === f.value}
-                                            onClick={() => setStatus(f.value)}
-                                            count={statusCounts[f.value]}
-                                        >
-                                            {f.label}
-                                        </Chip>
-                                    ))}
-                                </div>
-
-                                <span
-                                    className="hidden h-5 w-px bg-slate-200 lg:block"
-                                    aria-hidden
-                                />
-
-                                <Chip
-                                    active={onSiteOnly}
-                                    onClick={() =>
-                                        list.apply({
-                                            en_poste: onSiteOnly ? null : true,
-                                        })
-                                    }
-                                    count={onSite}
-                                >
-                                    <MapPin className="size-3.5" />
-                                    En poste
-                                </Chip>
-
-                                {hasFilters && (
-                                    <button
-                                        type="button"
-                                        onClick={resetFilters}
-                                        className="inline-flex items-center gap-1 rounded-full px-2 py-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-motriks focus-visible:outline-none"
+                                {/* Sur téléphone : statuts et « En poste » sur une seule ligne défilante */}
+                                <div className={cn(chipRow, 'sm:contents')}>
+                                    <div
+                                        className="flex shrink-0 items-center gap-2 sm:flex-wrap"
+                                        role="group"
+                                        aria-label="Filtrer par statut"
                                     >
-                                        <X className="size-3.5" />
-                                        Réinitialiser
-                                    </button>
-                                )}
+                                        {statusFilters.map((f) => (
+                                            <Chip
+                                                key={f.value}
+                                                active={status === f.value}
+                                                onClick={() =>
+                                                    setStatus(f.value)
+                                                }
+                                                count={statusCounts[f.value]}
+                                            >
+                                                {f.label}
+                                            </Chip>
+                                        ))}
+                                    </div>
+
+                                    <span
+                                        className="h-5 w-px shrink-0 bg-slate-200 sm:hidden lg:block"
+                                        aria-hidden
+                                    />
+
+                                    <Chip
+                                        active={onSiteOnly}
+                                        onClick={() =>
+                                            list.apply({
+                                                en_poste: onSiteOnly
+                                                    ? null
+                                                    : true,
+                                            })
+                                        }
+                                        count={onSite}
+                                    >
+                                        <MapPin className="size-3.5" />
+                                        En poste
+                                    </Chip>
+
+                                    {hasFilters && (
+                                        <button
+                                            type="button"
+                                            onClick={resetFilters}
+                                            className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1.5 text-xs font-medium whitespace-nowrap text-slate-500 transition-colors hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-motriks focus-visible:outline-none"
+                                        >
+                                            <X className="size-3.5" />
+                                            Réinitialiser
+                                        </button>
+                                    )}
+                                </div>
                             </div>
 
                             <p
-                                className="text-sm text-slate-500"
+                                className="order-4 min-w-0 text-sm text-slate-500 sm:basis-full"
                                 aria-live="polite"
                             >
                                 {staff.total} membre

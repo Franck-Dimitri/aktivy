@@ -15,7 +15,7 @@ export function TabToolbar({
 }) {
     return (
         <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-slate-500">{summary}</p>
+            <p className="min-w-0 text-sm text-slate-500">{summary}</p>
             {action}
         </div>
     );
@@ -241,6 +241,7 @@ export function ModalFooter({
                 variant="secondary"
                 onClick={onCancel}
                 disabled={processing}
+                className="flex-1 sm:flex-none"
             >
                 Annuler
             </ActionButton>
@@ -249,6 +250,7 @@ export function ModalFooter({
                 icon={icon}
                 loading={processing}
                 disabled={disabled}
+                className="flex-1 sm:flex-none"
             >
                 {submitLabel}
             </ActionButton>

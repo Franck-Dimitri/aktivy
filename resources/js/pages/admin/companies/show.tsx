@@ -1258,8 +1258,11 @@ export default function AdminCompanyShow({
                                         ['Hôtesses', team.hostesses],
                                         ['Comptables', team.accountants],
                                     ].map(([label, value]) => (
-                                        <div key={label} className="px-5 py-4">
-                                            <dt className="text-xs text-slate-500">
+                                        <div
+                                            key={label}
+                                            className="min-w-0 px-3 py-4 sm:px-5"
+                                        >
+                                            <dt className="truncate text-[11px] text-slate-500 sm:text-xs">
                                                 {label}
                                             </dt>
                                             <dd className="mt-1 text-xl font-semibold text-ink tabular-nums">

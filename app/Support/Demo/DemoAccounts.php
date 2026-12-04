@@ -23,6 +23,7 @@ final class DemoAccounts
         return [
             ['role' => Role::CompanyAdmin, 'name' => 'Gérant Démo', 'email' => 'gerant@demo.test', 'phone' => null, 'demoCompany' => true, 'description' => 'Équipe, sites, produits, rapports'],
             ['role' => Role::FieldAgent, 'name' => 'Hôtesse Démo', 'email' => null, 'phone' => '+237690000001', 'demoCompany' => true, 'description' => 'Espace terrain, connexion par téléphone'],
+            ['role' => Role::Commercial, 'name' => 'Commerciale Démo', 'email' => 'commerciale@demo.test', 'phone' => null, 'demoCompany' => true, 'description' => 'Tournée, visites de contrôle, fiches des hôtesses'],
             ['role' => Role::Supervisor, 'name' => 'Superviseur Démo', 'email' => 'superviseur@demo.test', 'phone' => null, 'demoCompany' => true, 'description' => 'Suivi des hôtesses de ses sites'],
             ['role' => Role::Accountant, 'name' => 'Comptable Démo', 'email' => 'comptable@demo.test', 'phone' => null, 'demoCompany' => true, 'description' => 'Ventes et exports'],
             ['role' => Role::SuperAdmin, 'name' => 'Super Admin', 'email' => 'admin@motriks.test', 'phone' => null, 'demoCompany' => false, 'description' => 'Administration de la plateforme'],

@@ -96,7 +96,7 @@ export default function AffectationCreate({
                     <Panel title="Qui et où">
                         <div
                             className={cn(
-                                'grid gap-5 p-6',
+                                'grid gap-5 p-4 sm:p-6',
                                 !isSupervisor && 'sm:grid-cols-2',
                             )}
                         >
@@ -158,7 +158,7 @@ export default function AffectationCreate({
                         title="Période et créneau"
                         description="Le créneau horaire est optionnel : il précise les heures de prise de poste attendues."
                     >
-                        <div className="grid gap-5 p-6 sm:grid-cols-2">
+                        <div className="grid gap-5 p-4 sm:grid-cols-2 sm:p-6">
                             <Field
                                 label="Date de début"
                                 htmlFor="starts_on"
@@ -233,7 +233,7 @@ export default function AffectationCreate({
                     </Panel>
 
                     <Panel title="Notes internes">
-                        <div className="p-6">
+                        <div className="p-4 sm:p-6">
                             <Field
                                 label="Notes"
                                 htmlFor="notes"

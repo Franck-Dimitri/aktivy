@@ -93,10 +93,10 @@ function TargetRow({
     return (
         <li className={cn('px-5', prominent ? 'py-5' : 'py-4')}>
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <div className="flex min-w-0 items-center gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                     <span
                         className={cn(
-                            'truncate font-semibold text-ink',
+                            'max-w-full truncate font-semibold text-ink',
                             prominent ? 'text-base' : 'text-sm',
                         )}
                     >
@@ -113,7 +113,7 @@ function TargetRow({
                         </span>
                     ) : null}
                 </div>
-                <div className="flex items-center gap-3 text-sm">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                     <span className="text-ink tabular-nums">
                         <span className="font-semibold">
                             {money(line.actual, currency)}
@@ -199,7 +199,7 @@ function TargetRow({
                             value={amount}
                             onChange={(e) => setAmount(e.target.value)}
                             placeholder={`Montant (${currency})`}
-                            className="w-48"
+                            className="w-full min-[400px]:w-48"
                             autoFocus
                         />
                         <ActionButton

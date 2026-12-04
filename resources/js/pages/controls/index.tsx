@@ -202,7 +202,7 @@ export default function Controls({
                                             className="flex flex-col gap-2 p-4 sm:px-6"
                                         >
                                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                                <p className="text-sm font-semibold text-ink">
+                                                <p className="min-w-0 text-sm font-semibold break-words text-ink">
                                                     {c.hostess}
                                                 </p>
                                                 <span className="flex flex-wrap items-center gap-1.5">
@@ -234,7 +234,7 @@ export default function Controls({
                                                     )}
                                                 </span>
                                             </div>
-                                            <p className="text-xs text-slate-500">
+                                            <p className="text-xs break-words text-slate-500">
                                                 {c.site} · {c.date} · par{' '}
                                                 {c.commercial}
                                             </p>
@@ -313,7 +313,7 @@ export default function Controls({
                                                             : ''}
                                                     </span>
                                                 </span>
-                                                <span className="text-sm font-semibold text-ink tabular-nums">
+                                                <span className="shrink-0 text-sm font-semibold text-ink tabular-nums">
                                                     {h.rating !== null
                                                         ? `${decimal(h.rating)} / 5`
                                                         : '—'}

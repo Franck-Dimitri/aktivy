@@ -63,11 +63,13 @@ type RoleFilter =
     | 'field_agent'
     | 'supervisor'
     | 'commercial'
-    | 'accountant';
+    | 'accountant'
+    | 'company_admin';
 type StatusFilter = 'all' | 'active' | 'suspended';
 type SortKey = 'name' | 'visits';
 
 const roleShort: Record<string, string> = {
+    company_admin: 'Gérant',
     supervisor: 'Superviseur',
     field_agent: 'Hôtesse',
     commercial: 'Commercial',
@@ -75,6 +77,7 @@ const roleShort: Record<string, string> = {
 };
 
 const avatarTone: Record<string, string> = {
+    company_admin: 'bg-violet-50 text-violet-700 ring-violet-600/15',
     field_agent: 'bg-green-50 text-motriks-deep ring-green-600/15',
     commercial: 'bg-amber-50 text-amber-800 ring-amber-600/15',
     supervisor: 'bg-blue-50 text-blue-700 ring-blue-600/15',
@@ -82,6 +85,7 @@ const avatarTone: Record<string, string> = {
 };
 
 const roleText: Record<string, string> = {
+    company_admin: 'text-violet-700',
     field_agent: 'text-motriks-deep',
     commercial: 'text-amber-800',
     supervisor: 'text-blue-700',
@@ -94,6 +98,7 @@ const roleFilters: { value: RoleFilter; label: string }[] = [
     { value: 'supervisor', label: 'Superviseurs' },
     { value: 'commercial', label: 'Commerciaux' },
     { value: 'accountant', label: 'Comptables' },
+    { value: 'company_admin', label: 'Co-gérants' },
 ];
 
 const statusFilters: { value: StatusFilter; label: string }[] = [
@@ -208,6 +213,7 @@ export default function PersonnelIndex({
         supervisor: supervisors,
         commercial: counts.commercial ?? 0,
         accountant: counts.accountant,
+        company_admin: counts.company_admin ?? 0,
     };
     const statusCounts: Record<StatusFilter, number> = {
         all: total,
@@ -300,16 +306,23 @@ export default function PersonnelIndex({
                                     role="group"
                                     aria-label="Filtrer par rôle"
                                 >
-                                    {roleFilters.map((f) => (
-                                        <Chip
-                                            key={f.value}
-                                            active={role === f.value}
-                                            onClick={() => setRole(f.value)}
-                                            count={roleCounts[f.value]}
-                                        >
-                                            {f.label}
-                                        </Chip>
-                                    ))}
+                                    {roleFilters
+                                        // Co-gérants : filtre utile seulement s'il y en a (et pour le gérant)
+                                        .filter(
+                                            (f) =>
+                                                f.value !== 'company_admin' ||
+                                                roleCounts.company_admin > 0,
+                                        )
+                                        .map((f) => (
+                                            <Chip
+                                                key={f.value}
+                                                active={role === f.value}
+                                                onClick={() => setRole(f.value)}
+                                                count={roleCounts[f.value]}
+                                            >
+                                                {f.label}
+                                            </Chip>
+                                        ))}
                                 </div>
 
                                 <span

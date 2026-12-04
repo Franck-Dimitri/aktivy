@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\AccountStatus;
 use App\Enums\Module;
 use App\Enums\Plan;
+use App\Enums\Role;
 use App\Models\Concerns\HasPublicUuid;
 use Carbon\CarbonInterface;
 use Database\Factories\CompanyFactory;
@@ -63,6 +64,21 @@ class Company extends Model
 {
     /** @use HasFactory<CompanyFactory> */
     use HasFactory, SoftDeletes;
+
+    /** Gérants (company_admin) par entreprise, actifs ou suspendus : le titulaire et deux co-gérants. */
+    public const MAX_MANAGERS = 3;
+
+    /** Message d'erreur si un gérant de plus dépasserait la limite, null sinon. */
+    public function managersLimitReached(?User $ignoring = null): ?string
+    {
+        $count = $this->users()->where('role', Role::CompanyAdmin)
+            ->when($ignoring, fn ($q) => $q->whereKeyNot($ignoring->getKey()))
+            ->count();
+
+        return $count >= self::MAX_MANAGERS
+            ? 'Une entreprise compte au plus '.self::MAX_MANAGERS.' gérants. Retirez ce rôle à un gérant avant d’en nommer un autre.'
+            : null;
+    }
 
     /** UUID dans les adresses à la place du numéro */
     use HasPublicUuid;

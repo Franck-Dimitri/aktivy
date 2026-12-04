@@ -2,8 +2,10 @@
 
 use App\Enums\Module;
 use App\Enums\Role;
+use App\Http\Controllers\Commercial\ActionPlanController;
 use App\Http\Controllers\Commercial\ControlVisitController;
 use App\Http\Controllers\Commercial\DashboardController;
+use App\Http\Controllers\Commercial\StockController;
 use App\Http\Controllers\Commercial\TourController;
 use App\Http\Middleware\EnsureModuleIsActive;
 use App\Http\Middleware\EnsureUserHasRole;
@@ -18,4 +20,14 @@ Route::middleware(['auth', 'verified', EnsureUserHasRole::using(Role::Commercial
         Route::post('visites', [ControlVisitController::class, 'store'])->name('visits.store');
         Route::post('visites/{visit}/fiches', [ControlVisitController::class, 'sheet'])->name('visits.sheet');
         Route::patch('visites/{visit}/quitter', [ControlVisitController::class, 'checkout'])->name('visits.checkout');
+
+        // Plan d'action de la semaine suivante, envoyé à ses responsables (idéalement le samedi)
+        Route::get('plan', [ActionPlanController::class, 'show'])->name('plan');
+        Route::post('plan', [ActionPlanController::class, 'store'])->name('plan.store');
+
+        // Stock des magasins du portefeuille : consultation et réassort
+        Route::middleware(EnsureModuleIsActive::using(Module::Stocks))->group(function () {
+            Route::get('stock', [StockController::class, 'index'])->name('stock');
+            Route::post('stock/{inventory}/reassort', [StockController::class, 'restock'])->name('stock.restock');
+        });
     });

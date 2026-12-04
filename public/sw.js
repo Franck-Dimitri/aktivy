@@ -198,6 +198,14 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
+    // Fichiers (PDF, exports Excel, photos…) : directement au réseau, sans passer par le Service Worker.
+    // Traités comme une page, un PDF un peu long à produire dépassait le délai réseau et le téléchargement
+    // recevait à la place l'accueil gardé en mémoire : rien ne s'enregistrait sur PC ni sur Android
+    // (Safari sur iPhone ne fait pas passer ces téléchargements par ici, d'où « ça ne marche que sur iPhone »).
+    if (isFileDownload(url)) {
+        return;
+    }
+
     const isInertia = request.headers.has('X-Inertia');
     const isTerrain = /^\/(terrain|commercial)(\/|$)/.test(url.pathname);
 
@@ -228,6 +236,17 @@ self.addEventListener('fetch', (event) => {
         );
     }
 });
+
+/** Un fichier à télécharger plutôt qu'une page, reconnu à son adresse (…/pdf, …/photos/…, .xlsx…). */
+function isFileDownload(url) {
+    return (
+        /\/(pdf|excel|export|exports|modele|telecharger|download)(\/|$)/i.test(
+            url.pathname,
+        ) ||
+        /\/photos?\//i.test(url.pathname) ||
+        /\.(pdf|xlsx|xls|csv|zip|jpe?g|png|webp)$/i.test(url.pathname)
+    );
+}
 
 /**
  * Démarrage de l'application : en ligne, le serveur dirige vers l'espace de l'utilisateur. Sans réseau

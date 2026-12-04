@@ -65,8 +65,11 @@ import {
     dashboard as commercialDashboard,
     history as commercialHistory,
     home as commercialHome,
+    plan as commercialPlan,
+    stock as commercialStock,
 } from '@/routes/commercial';
 import { index as controlsIndex } from '@/routes/controls';
+import { index as actionPlansIndex } from '@/routes/action-plans';
 import type { MenuGroup, MenuItem, Role } from '@/types';
 
 export const roleLabels: Record<Role, string> = {
@@ -129,6 +132,17 @@ function baseMenu(role: Role): MenuGroup[] {
                         title: 'Mes visites',
                         icon: ClipboardCheck,
                         href: commercialHistory().url,
+                    },
+                    {
+                        title: 'Plan d’action',
+                        icon: CalendarRange,
+                        href: commercialPlan().url,
+                    },
+                    {
+                        title: 'Stock des magasins',
+                        icon: Package,
+                        href: commercialStock().url,
+                        module: 'stocks',
                     },
                 ],
             },
@@ -295,6 +309,17 @@ function baseMenu(role: Role): MenuGroup[] {
                     href: controlsIndex().url,
                     module: 'terrain',
                 },
+                // Plans d'action des commerciaux : gérant et superviseurs (pas le comptable)
+                ...(role === 'company_admin' || role === 'supervisor'
+                    ? [
+                          {
+                              title: 'Plans d’action',
+                              icon: CalendarRange,
+                              href: actionPlansIndex().url,
+                              module: 'terrain',
+                          },
+                      ]
+                    : []),
                 {
                     title: 'Ventes & objectifs',
                     icon: FileBarChart,

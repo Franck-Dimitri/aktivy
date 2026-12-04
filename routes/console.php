@@ -41,6 +41,9 @@ Schedule::call(function () {
 // Sur le serveur : * * * * * cd /chemin/vers/motriks && php artisan schedule:run >> /dev/null 2>&1
 Schedule::command('reminders:run')->everyMinute()->withoutOverlapping()->runInBackground();
 
+// Le samedi matin : rappel aux commerciaux qui n'ont pas encore envoyé leur plan d'action de la semaine suivante
+Schedule::command('plans:remind')->saturdays()->at('10:00')->withoutOverlapping();
+
 // Modules payants qui arrivent à échéance : rappels au gérant (J-30, J-7, J-1, puis le lendemain)
 Schedule::command('subscriptions:reconcile')->everyTenMinutes()->withoutOverlapping();
 Schedule::command('subscriptions:apply-scheduled')->hourlyAt(5)->withoutOverlapping();

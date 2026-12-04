@@ -2,6 +2,7 @@
 
 use App\Enums\Module;
 use App\Enums\Role;
+use App\Http\Controllers\Company\ActionPlanController;
 use App\Http\Controllers\Company\ActivityController;
 use App\Http\Controllers\Company\AffectationController;
 use App\Http\Controllers\Company\CheckoutController;
@@ -44,6 +45,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             // Contrôles des commerciaux : notes, absences, photos
             Route::get('controles', [HostessControlController::class, 'index'])->middleware(EnsureModuleIsActive::using(Module::Terrain))->name('controls.index');
+
+            // Plans d'action hebdomadaires des commerciaux (gérant et superviseurs)
+            Route::get('plans-action', [ActionPlanController::class, 'index'])
+                ->middleware([EnsureUserHasRole::using(Role::CompanyAdmin, Role::Supervisor), EnsureModuleIsActive::using(Module::Terrain)])
+                ->name('action-plans.index');
 
             // Rapports de ventes et export Excel pour la comptabilité
             Route::get('rapports', [ReportController::class, 'index'])->middleware(EnsureModuleIsActive::using(Module::Reporting))->name('reports.index');

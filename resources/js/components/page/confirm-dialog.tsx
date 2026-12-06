@@ -53,7 +53,7 @@ export function ConfirmDialog({
                         'shadow-[0_24px_80px_-12px_rgba(220,38,38,0.22)] ring-red-600/15',
                 )}
             >
-                <div className="flex gap-4 p-6">
+                <div className="flex gap-4 p-5 sm:p-6">
                     <span
                         className={cn(
                             'flex size-11 shrink-0 items-center justify-center rounded-xl border',
@@ -75,7 +75,7 @@ export function ConfirmDialog({
                 </div>
                 <div
                     className={cn(
-                        'flex flex-col-reverse gap-2 border-t bg-white px-6 py-4 sm:flex-row sm:justify-end',
+                        'flex flex-col-reverse gap-2 border-t bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6',
                         danger ? 'border-slate-100' : 'border-green-100',
                     )}
                 >

@@ -3,9 +3,12 @@
 namespace Tests\Feature;
 
 use App\Enums\Plan;
+use App\Enums\Role;
 use App\Models\Company;
+use App\Models\ControlVisit;
 use App\Models\DailyReport;
 use App\Models\DailyReportLine;
+use App\Models\HostessControl;
 use App\Models\Site;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -57,5 +60,32 @@ class DemoSeederTest extends TestCase
             ->where('auth.can.manageTeam', false)
             ->has('performance.best_products', 5)
             ->where('performance.best_hostesses.0.name', $hostess->name));
+    }
+
+    public function test_the_demo_commercial_has_a_portfolio_and_past_controls_once()
+    {
+        $this->seed(DatabaseSeeder::class);
+        $this->seed(DatabaseSeeder::class);
+
+        $commercial = User::where('email', 'commerciale@demo.test')->firstOrFail();
+
+        $this->assertSame(Role::Commercial, $commercial->role);
+        $this->assertCount(3, $commercial->managedSiteIds());
+        $this->assertSame(3, ControlVisit::where('user_id', $commercial->id)->count());
+        $this->assertSame(2, HostessControl::where('user_id', $commercial->id)->count());
+
+        // Connexion de la page de démo, puis son tableau de bord rempli
+        $this->post(route('login.store'), ['login' => 'commerciale@demo.test', 'password' => 'password'])
+            ->assertRedirect(route('commercial.dashboard', absolute: false));
+        $this->withoutVite()->get(route('commercial.dashboard'))->assertOk()->assertInertia(fn ($page) => $page
+            ->where('stats.sites_total', 3)
+            ->where('priority_sites.0.name', 'Carrefour Bastos')
+            ->has('alerts', 1));
+    }
+
+    public function test_the_login_page_offers_the_demo_commercial()
+    {
+        $this->withoutVite()->get(route('login'))->assertOk()->assertInertia(fn ($page) => $page
+            ->where('devAccounts', fn ($accounts) => collect($accounts)->contains('login', 'commerciale@demo.test')));
     }
 }

@@ -174,13 +174,13 @@ export default function CompanyImport({
                                 role="alert"
                                 className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-900"
                             >
-                                <p className="flex items-center gap-2 font-semibold">
-                                    <TriangleAlert className="size-4" />
+                                <p className="flex items-start gap-2 font-semibold">
+                                    <TriangleAlert className="mt-0.5 size-4 shrink-0" />
                                     {result.label} : rien n’a été importé.
                                     Corrigez ces lignes puis renvoyez le
                                     fichier.
                                 </p>
-                                <ul className="mt-2 list-disc space-y-0.5 pl-6">
+                                <ul className="mt-2 list-disc space-y-0.5 pl-6 [overflow-wrap:anywhere]">
                                     {result.errors.map((e) => (
                                         <li key={e}>{e}</li>
                                     ))}

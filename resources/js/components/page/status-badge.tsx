@@ -29,7 +29,9 @@ export function StatusBadge({
     return (
         <span
             className={cn(
-                'inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-normal ring-1 ring-inset sm:whitespace-nowrap',
+                // Une étiquette courte ne se coupe jamais en deux lignes ni ne se laisse écraser : à côté d'un
+                // nom tronqué, c'est le nom qui cède la place
+                'inline-flex max-w-full shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ring-1 ring-inset',
                 tones[tone],
             )}
         >

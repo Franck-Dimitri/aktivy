@@ -45,12 +45,18 @@ class SecurityHeaders
         }
 
         $isHtml = str_contains((string) $response->headers->get('Content-Type'), 'text/html');
-        // Poste de développement avec Vite (npm run dev) : la CSP signale sans bloquer. Le serveur Vite
-        // écoute souvent sur [::1] (IPv6), une adresse que les navigateurs ignorent dans une CSP : ses
-        // fichiers étaient bloqués et la page s'affichait sans style ni script. Jamais le cas en production.
-        $reportOnly = config('security.csp_report_only') || (app()->isLocal() && Vite::isRunningHot());
+        // Poste de développement avec Vite (npm run dev) : pas de politique de contenu du tout. Le serveur
+        // Vite écoute souvent sur [::1] (IPv6), une adresse que les navigateurs ignorent dans une CSP : ses
+        // fichiers étaient bloqués (page sans style ni script), puis, en mode « signalement », chaque fichier
+        // chargé envoyait un rapport à /csp-rapport. Des milliers par page, que `php artisan serve` (une
+        // requête à la fois) traitait avant tout le reste : l'application semblait figée, un clic sur un
+        // lien ne faisait plus rien. Jamais le cas en production (pas de Vite en direct).
+        $devWithVite = app()->isLocal() && Vite::isRunningHot();
+        $reportOnly = (bool) config('security.csp_report_only');
         $header = $reportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';
-        $headers[$isHtml ? $header : 'Content-Security-Policy'] = $isHtml ? $this->policy($nonce) : "frame-ancestors 'self'";
+        if (! ($isHtml && $devWithVite)) {
+            $headers[$isHtml ? $header : 'Content-Security-Policy'] = $isHtml ? $this->policy($nonce) : "frame-ancestors 'self'";
+        }
 
         foreach ($headers as $name => $value) {
             if (! $response->headers->has($name)) {

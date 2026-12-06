@@ -486,10 +486,12 @@ export default function DailyReportShow({
                         }
                     >
                         <div className="overflow-x-auto">
-                            <table className="w-full min-w-[640px] text-sm">
+                            <table className="w-full min-w-[600px] text-sm">
                                 <thead>
                                     <tr className="border-b border-slate-100 text-left text-xs font-semibold text-slate-500">
-                                        <th className="px-5 py-3">Produit</th>
+                                        <th className="sticky left-0 z-10 w-36 min-w-36 bg-white px-4 py-3 shadow-[1px_0_0_#f1f5f9] sm:px-5 lg:static lg:w-auto lg:min-w-0 lg:shadow-none">
+                                            Produit
+                                        </th>
                                         <th className="px-3 py-3 text-right">
                                             Prix
                                         </th>
@@ -512,8 +514,8 @@ export default function DailyReportShow({
                                 <tbody className="divide-y divide-slate-100">
                                     {report.lines.map((l) => (
                                         <tr key={l.id}>
-                                            <td className="px-5 py-3">
-                                                <p className="font-medium text-ink">
+                                            <td className="sticky left-0 z-10 w-36 min-w-36 bg-white px-4 py-3 shadow-[1px_0_0_#f1f5f9] sm:px-5 lg:static lg:w-auto lg:min-w-0 lg:shadow-none">
+                                                <p className="font-medium break-words text-ink">
                                                     {l.product_name}
                                                 </p>
                                                 {l.notes && (
@@ -622,7 +624,7 @@ export default function DailyReportShow({
                                                 key={`${p.id}-${p.name}`}
                                                 className="flex items-center justify-between gap-3 py-2.5 text-sm"
                                             >
-                                                <span className="text-ink">
+                                                <span className="min-w-0 flex-1 break-words text-ink">
                                                     {p.name}{' '}
                                                     <span className="text-slate-500">
                                                         ·{' '}
@@ -649,11 +651,11 @@ export default function DailyReportShow({
                                                                         .value,
                                                             })
                                                         }
-                                                        className="h-9 w-24 text-right"
+                                                        className="h-9 w-24 shrink-0 text-right"
                                                         aria-label={`Packs ${p.name} vendus`}
                                                     />
                                                 ) : (
-                                                    <span className="font-semibold text-ink tabular-nums">
+                                                    <span className="shrink-0 text-right font-semibold text-ink tabular-nums">
                                                         {number.format(
                                                             p.quantity,
                                                         )}{' '}
@@ -702,6 +704,7 @@ export default function DailyReportShow({
                                         icon={<Save />}
                                         loading={busy === 'save'}
                                         onClick={save}
+                                        className="flex-1 sm:flex-none"
                                     >
                                         Enregistrer la correction
                                     </ActionButton>
@@ -715,7 +718,7 @@ export default function DailyReportShow({
                             title="Boutiques extérieures"
                             description={`Mêmes produits et mêmes prix, vendus hors du point de vente : ${money(externalTotal(report.external_sales), currency)} compris dans le CA déclaré, sans effet sur le stock du site.`}
                         >
-                            <div className="p-5">
+                            <div className="p-4 sm:p-5">
                                 <ExternalSalesList
                                     sales={report.external_sales}
                                     className="sm:grid sm:grid-cols-2 sm:items-start"

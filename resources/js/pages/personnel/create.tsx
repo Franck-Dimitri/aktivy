@@ -28,7 +28,7 @@ function Section({
     children: React.ReactNode;
 }) {
     return (
-        <section className="grid gap-6 py-8 first:pt-0 lg:grid-cols-[240px_1fr] lg:gap-12">
+        <section className="grid gap-5 py-6 first:pt-0 sm:gap-6 sm:py-8 lg:grid-cols-[240px_1fr] lg:gap-12">
             <div>
                 <h2 className="text-sm font-semibold text-ink">{title}</h2>
                 {description && (
@@ -97,7 +97,7 @@ export default function PersonnelCreate({ roles }: Props) {
                     onSubmit={submit}
                     className="max-w-4xl rounded-2xl border border-slate-200/70 bg-white"
                 >
-                    <div className="divide-y divide-slate-100 px-6 py-6 sm:px-8 sm:py-8">
+                    <div className="divide-y divide-slate-100 px-4 py-6 sm:px-8 sm:py-8">
                         <Section
                             title="Identité"
                             description="Les informations de base du membre."
@@ -229,7 +229,7 @@ export default function PersonnelCreate({ roles }: Props) {
                         </Section>
                     </div>
 
-                    <div className="flex items-center justify-end gap-2 rounded-b-2xl border-t border-slate-100 bg-slate-50/60 px-6 py-4 sm:px-8">
+                    <div className="flex items-center justify-end gap-2 rounded-b-2xl border-t border-slate-100 bg-slate-50/60 px-4 py-4 sm:px-8">
                         <ActionLink
                             href={personnelIndex().url}
                             variant="secondary"

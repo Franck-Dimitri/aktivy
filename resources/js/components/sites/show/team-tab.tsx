@@ -49,7 +49,7 @@ export function TeamTab({
                         {affectations.map((a) => (
                             <li
                                 key={a.id}
-                                className="flex items-center gap-4 px-5 py-4"
+                                className="flex items-center gap-3 px-4 py-4 sm:gap-4 sm:px-5"
                             >
                                 <Avatar name={a.agent_name} />
                                 <div className="min-w-0 flex-1">
@@ -60,7 +60,7 @@ export function TeamTab({
                                                     personnel: a.agent_uuid,
                                                 }).url
                                             }
-                                            className="text-sm font-semibold text-ink hover:text-motriks-deep"
+                                            className="min-w-0 text-sm font-semibold wrap-anywhere text-ink hover:text-motriks-deep"
                                         >
                                             {a.agent_name}
                                         </Link>
@@ -144,12 +144,12 @@ export function TeamTab({
                                             personnel: h.agent_uuid,
                                         }).url
                                     }
-                                    className="group flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-green-50/40"
+                                    className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-green-50/40 sm:gap-4 sm:px-5"
                                 >
                                     <Avatar name={h.agent_name} />
                                     <div className="min-w-0 flex-1">
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <span className="text-sm font-semibold text-ink group-hover:text-motriks-deep">
+                                            <span className="min-w-0 text-sm font-semibold wrap-anywhere text-ink group-hover:text-motriks-deep">
                                                 {h.agent_name}
                                             </span>
                                             {h.is_current && (

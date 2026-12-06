@@ -9,7 +9,7 @@ export function FinalCta() {
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div
                     data-reveal
-                    className="rounded-3xl border border-slate-200 bg-slate-50 px-6 py-12 sm:px-10 sm:py-14 lg:px-14"
+                    className="rounded-3xl border border-slate-200 bg-slate-50 px-5 py-10 sm:px-10 sm:py-14 lg:px-14"
                 >
                     <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
                         <div className="lg:col-span-7">

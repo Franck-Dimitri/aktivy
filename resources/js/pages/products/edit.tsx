@@ -68,7 +68,7 @@ export default function ProductEdit({ product, units }: Props) {
                         {/* Colonne principale */}
                         <div className="flex flex-col gap-6 lg:col-span-2">
                             <Panel title="Informations">
-                                <div className="grid gap-5 p-6">
+                                <div className="grid gap-5 p-4 sm:p-6">
                                     <Field
                                         label="Nom"
                                         htmlFor="name"
@@ -111,7 +111,7 @@ export default function ProductEdit({ product, units }: Props) {
                             </Panel>
 
                             <Panel title="Prix et référence">
-                                <div className="grid gap-5 p-6 sm:grid-cols-2">
+                                <div className="grid gap-5 p-4 sm:grid-cols-2 sm:p-6">
                                     <Field
                                         label="Prix de vente"
                                         htmlFor="price"
@@ -184,7 +184,7 @@ export default function ProductEdit({ product, units }: Props) {
                         {/* Colonne latérale */}
                         <div className="flex flex-col gap-6 lg:sticky lg:top-6">
                             <Panel title="Photo">
-                                <div className="p-6">
+                                <div className="p-4 sm:p-6">
                                     <ImagePicker
                                         file={data.image}
                                         currentUrl={product.image_url}
@@ -208,7 +208,7 @@ export default function ProductEdit({ product, units }: Props) {
                             </Panel>
 
                             <Panel title="Statut">
-                                <div className="p-6">
+                                <div className="p-4 sm:p-6">
                                     <ToggleField
                                         checked={data.is_active}
                                         onChange={(v) =>

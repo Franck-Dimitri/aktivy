@@ -42,7 +42,7 @@ enum Role: string
         return match ($this) {
             self::SuperAdmin => 'admin.dashboard',
             self::FieldAgent => 'terrain.home',
-            self::Commercial => 'commercial.home',
+            self::Commercial => 'commercial.dashboard',
             default => 'dashboard',
         };
     }

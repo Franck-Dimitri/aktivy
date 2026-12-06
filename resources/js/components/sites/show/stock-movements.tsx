@@ -22,7 +22,7 @@ export function StockMovements({
                 {movements.map((m) => (
                     <li
                         key={m.id}
-                        className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 text-sm"
+                        className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm sm:px-5"
                     >
                         <div className="min-w-0 grow basis-full sm:basis-0">
                             <p className="font-medium text-ink">
@@ -31,7 +31,7 @@ export function StockMovements({
                                     · {m.type_label}
                                 </span>
                             </p>
-                            <p className="mt-0.5 text-xs text-slate-500">
+                            <p className="mt-0.5 text-xs wrap-anywhere text-slate-500">
                                 {m.date}
                                 {m.author && <> · {m.author}</>}
                                 {m.notes && <> · {m.notes}</>}

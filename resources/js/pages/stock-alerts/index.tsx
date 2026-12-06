@@ -125,16 +125,19 @@ function RestockForm({ alert }: { alert: Alert }) {
             className="flex flex-col items-stretch gap-1.5 sm:items-end"
         >
             <div className="flex items-center gap-2">
-                <TextInput
-                    type="number"
-                    min={1}
-                    inputMode="numeric"
-                    value={quantity}
-                    onChange={(e) => setQuantity(e.target.value)}
-                    placeholder="Qté livrée"
-                    className="h-9 w-full sm:w-28"
-                    aria-label={`Quantité livrée de ${alert.product_name} à ${alert.site_name}`}
-                />
+                {/* Sur téléphone, le champ prend la place restante à côté du bouton */}
+                <div className="min-w-0 flex-1 sm:flex-none">
+                    <TextInput
+                        type="number"
+                        min={1}
+                        inputMode="numeric"
+                        value={quantity}
+                        onChange={(e) => setQuantity(e.target.value)}
+                        placeholder="Qté livrée"
+                        className="h-9 w-full sm:w-28"
+                        aria-label={`Quantité livrée de ${alert.product_name} à ${alert.site_name}`}
+                    />
+                </div>
                 <ActionButton
                     type="submit"
                     size="sm"
@@ -185,7 +188,7 @@ export default function StockAlertsIndex({ alerts }: { alerts: Alert[] }) {
                 description="Produits sous leur seuil d’alerte, à réapprovisionner en priorité."
             >
                 {alerts.length === 0 ? (
-                    <section className="flex flex-col items-start gap-5 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm shadow-slate-900/[0.03] sm:flex-row sm:items-center">
+                    <section className="flex flex-col items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-slate-900/[0.03] sm:flex-row sm:items-center sm:gap-5 sm:p-6">
                         <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-motriks-soft text-motriks-deep ring-8 ring-motriks-soft/40">
                             <PackageCheck className="size-6" />
                         </span>
@@ -201,7 +204,11 @@ export default function StockAlertsIndex({ alerts }: { alerts: Alert[] }) {
                         </div>
                         <Link
                             href={sitesIndex().url}
-                            className={buttonClass('secondary', 'md')}
+                            className={buttonClass(
+                                'secondary',
+                                'md',
+                                'w-full sm:w-auto',
+                            )}
                         >
                             Régler les seuils
                             <ArrowRight />
@@ -296,7 +303,7 @@ export default function StockAlertsIndex({ alerts }: { alerts: Alert[] }) {
                                         {shown.map((a) => (
                                             <li
                                                 key={a.id}
-                                                className="relative grid gap-4 px-5 py-4 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_auto] md:items-center md:gap-6"
+                                                className="relative grid gap-4 px-4 py-4 sm:px-5 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_auto] md:items-center md:gap-6"
                                             >
                                                 {a.level === 'critical' && (
                                                     <span
@@ -368,7 +375,7 @@ export default function StockAlertsIndex({ alerts }: { alerts: Alert[] }) {
                                 </>
                             )}
 
-                            <p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
+                            <p className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500 sm:px-5">
                                 Les plus urgents en premier. Les seuils se
                                 règlent sur la fiche de chaque site.
                             </p>

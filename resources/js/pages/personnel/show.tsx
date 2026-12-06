@@ -63,7 +63,7 @@ function Card({
 }) {
     return (
         <section className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white">
-            <header className="flex items-center justify-between px-5 pt-4 pb-3">
+            <header className="flex items-center justify-between gap-3 px-4 pt-4 pb-3 sm:px-5">
                 <h2 className="text-sm font-semibold text-ink">{title}</h2>
                 {aside}
             </header>
@@ -82,9 +82,9 @@ function Metric({
     sub?: string;
 }) {
     return (
-        <div className="flex flex-col gap-1 px-5 py-4">
+        <div className="flex min-w-0 flex-col gap-1 bg-white px-4 py-4 sm:px-5">
             <span className="text-xs font-medium text-slate-500">{label}</span>
-            <span className="text-2xl font-semibold tracking-tight text-ink tabular-nums">
+            <span className="text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
                 {value}
             </span>
             {sub && <span className="text-xs text-slate-500">{sub}</span>}
@@ -177,7 +177,7 @@ export default function PersonnelShow({
             >
                 <div className="flex flex-col gap-6">
                     {/* Carte profil */}
-                    <div className="flex flex-col gap-5 rounded-2xl border border-slate-200/70 bg-white p-5 sm:flex-row sm:items-center">
+                    <div className="flex flex-col gap-5 rounded-2xl border border-slate-200/70 bg-white p-4 sm:flex-row sm:items-center sm:p-5">
                         <div className="flex size-16 shrink-0 items-center justify-center rounded-full bg-motriks-soft text-lg font-semibold text-motriks-deep ring-1 ring-green-100">
                             {initials}
                         </div>
@@ -200,7 +200,7 @@ export default function PersonnelShow({
                                 {member.phone ? (
                                     <a
                                         href={`tel:${member.phone}`}
-                                        className="inline-flex items-center gap-1.5 font-medium text-ink hover:text-motriks-deep"
+                                        className="inline-flex items-center gap-1.5 font-medium whitespace-nowrap text-ink hover:text-motriks-deep"
                                     >
                                         <Phone className="size-3.5 text-slate-400" />
                                         {member.phone}
@@ -225,7 +225,7 @@ export default function PersonnelShow({
                     </div>
 
                     {/* Chiffres clés */}
-                    <div className="grid grid-cols-2 divide-x divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200/70 bg-white lg:grid-cols-4 lg:divide-y-0">
+                    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200/70 bg-slate-100 lg:grid-cols-4">
                         <Metric
                             label="Visites totales"
                             value={stats.total_visits}
@@ -280,7 +280,7 @@ export default function PersonnelShow({
                                         {recent_visits.map((visit) => (
                                             <li
                                                 key={visit.id}
-                                                className="flex items-center gap-4 px-5 py-3.5 text-sm"
+                                                className="flex items-center gap-3 px-4 py-3.5 text-sm sm:gap-4 sm:px-5"
                                             >
                                                 <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-500 ring-1 ring-slate-100">
                                                     <Store className="size-4" />
@@ -349,7 +349,7 @@ export default function PersonnelShow({
                                                         site: a.site_uuid,
                                                     }).url
                                                 }
-                                                className="group flex items-start gap-3 px-5 py-3.5 transition-colors hover:bg-slate-50/80"
+                                                className="group flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-slate-50/80 sm:px-5"
                                             >
                                                 <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-motriks-soft text-motriks-deep">
                                                     <Store className="size-4" />
@@ -358,10 +358,12 @@ export default function PersonnelShow({
                                                     <p className="truncate text-sm font-semibold text-ink group-hover:text-motriks-deep">
                                                         {a.site_name}
                                                     </p>
-                                                    <p className="flex items-center gap-1 text-xs text-slate-500">
-                                                        <MapPin className="size-3" />
-                                                        {a.site_city} ·{' '}
-                                                        {a.site_type}
+                                                    <p className="flex min-w-0 items-center gap-1 text-xs text-slate-500">
+                                                        <MapPin className="size-3 shrink-0" />
+                                                        <span className="truncate">
+                                                            {a.site_city} ·{' '}
+                                                            {a.site_type}
+                                                        </span>
                                                     </p>
                                                     <p className="mt-0.5 text-xs text-slate-500">
                                                         Depuis le {a.starts_on}

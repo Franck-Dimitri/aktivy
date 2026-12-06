@@ -276,7 +276,7 @@ export default function ReportsIndex(props: Props) {
                         onSubmit={submit}
                         className="flex flex-col gap-4 p-4 sm:p-5"
                     >
-                        <div className="flex flex-wrap gap-2">
+                        <div className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 py-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
                             {presets().map((p) => {
                                 const active =
                                     filters.from === p.from &&
@@ -294,7 +294,7 @@ export default function ReportsIndex(props: Props) {
                                             })
                                         }
                                         className={cn(
-                                            'rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition-colors',
+                                            'shrink-0 rounded-full px-3 py-2 text-xs font-semibold whitespace-nowrap ring-1 transition-colors sm:py-1.5',
                                             active
                                                 ? 'bg-motriks-soft text-motriks-deep ring-green-200'
                                                 : 'text-slate-500 ring-slate-200 hover:bg-slate-50 hover:text-ink',

@@ -103,7 +103,7 @@ export function OverviewTab({
                             {affectations.slice(0, 4).map((a) => (
                                 <li
                                     key={a.id}
-                                    className="flex items-center gap-3 px-5 py-3"
+                                    className="flex items-center gap-3 px-4 py-3 sm:px-5"
                                 >
                                     <Avatar name={a.agent_name} size="sm" />
                                     <div className="min-w-0 flex-1">
@@ -117,9 +117,11 @@ export function OverviewTab({
                                         </p>
                                     </div>
                                     {a.is_current && (
-                                        <StatusBadge tone="success">
-                                            En poste
-                                        </StatusBadge>
+                                        <span className="shrink-0">
+                                            <StatusBadge tone="success">
+                                                En poste
+                                            </StatusBadge>
+                                        </span>
                                     )}
                                 </li>
                             ))}
@@ -149,7 +151,7 @@ export function OverviewTab({
                             action={addProductButton}
                         />
                     ) : stockAlerts.length === 0 ? (
-                        <p className="px-5 py-8 text-center text-sm text-slate-500">
+                        <p className="px-4 py-8 text-center text-sm text-slate-500 sm:px-5">
                             Tous les stocks sont au niveau normal.
                         </p>
                     ) : (
@@ -157,7 +159,7 @@ export function OverviewTab({
                             {stockAlerts.slice(0, 4).map((item) => (
                                 <li
                                     key={item.id}
-                                    className="flex items-center gap-3 px-5 py-3"
+                                    className="flex items-center gap-3 px-4 py-3 sm:px-5"
                                 >
                                     <div className="min-w-0 flex-1">
                                         <p className="truncate text-sm font-medium text-ink">

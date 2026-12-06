@@ -79,7 +79,7 @@ export function EventActionBar({ event }: { event: EventData }) {
 
     return (
         <>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex w-full items-center gap-2 sm:w-auto sm:shrink-0">
                 {event.status !== 'active' && (
                     <ActionButton
                         variant="icon-danger"
@@ -88,13 +88,14 @@ export function EventActionBar({ event }: { event: EventData }) {
                         onClick={() => ask('delete')}
                         aria-label="Supprimer l’événement"
                         title="Supprimer"
-                        className="size-10 rounded-xl sm:size-10"
+                        className="size-10 shrink-0 rounded-xl sm:size-10"
                     />
                 )}
                 {event.status === 'draft' && (
                     <ActionButton
                         icon={<Zap />}
                         onClick={() => ask('activate')}
+                        className="flex-1 sm:flex-none"
                     >
                         Lancer l’événement
                     </ActionButton>
@@ -104,6 +105,7 @@ export function EventActionBar({ event }: { event: EventData }) {
                         variant="secondary"
                         icon={<CheckCircle2 />}
                         onClick={() => ask('complete')}
+                        className="flex-1 sm:flex-none"
                     >
                         Clôturer
                     </ActionButton>

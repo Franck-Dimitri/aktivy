@@ -173,7 +173,7 @@ function RowActions({
                     type="button"
                     onClick={() => onRestock(item)}
                     className={cn(
-                        'inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors',
+                        'inline-flex h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition-colors sm:h-8',
                         item.stock_status === 'normal'
                             ? 'text-slate-600 hover:bg-slate-100 hover:text-ink'
                             : 'bg-motriks text-white shadow-sm hover:bg-motriks-deep',
@@ -258,7 +258,7 @@ export function SiteInventory({
     return (
         <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
             {/* En-tête : titre, synthèse, action */}
-            <header className="flex flex-wrap items-start justify-between gap-4 px-5 pt-5 pb-4">
+            <header className="flex flex-wrap items-start justify-between gap-4 px-4 pt-4 pb-4 sm:px-5 sm:pt-5">
                 <div className="min-w-0">
                     <h2 className="text-[15px] font-semibold text-ink">
                         Inventaire
@@ -284,9 +284,9 @@ export function SiteInventory({
                             : null,
                     ],
                 ].map(([label, v, sub]) => (
-                    <div key={label} className="bg-white px-5 py-3">
+                    <div key={label} className="bg-white px-4 py-3 sm:px-5">
                         <dt className="text-xs text-slate-500">{label}</dt>
-                        <dd className="mt-0.5 flex items-baseline gap-1.5 text-lg font-semibold text-ink tabular-nums">
+                        <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-lg font-semibold text-ink tabular-nums">
                             <span
                                 className={cn(
                                     label === 'À surveiller' &&
@@ -309,7 +309,7 @@ export function SiteInventory({
             </dl>
 
             {/* Filtre et recherche */}
-            <div className="flex flex-col gap-3 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 <div
                     role="tablist"
                     aria-label="Filtrer l’inventaire"
@@ -378,7 +378,7 @@ export function SiteInventory({
             </div>
 
             {shown.length === 0 ? (
-                <p className="border-t border-slate-100 px-5 py-10 text-center text-sm text-slate-500">
+                <p className="border-t border-slate-100 px-4 py-10 text-center text-sm text-slate-500 sm:px-5">
                     {filter === 'low' && !query
                         ? 'Rien à surveiller : tous les produits sont au-dessus de leur seuil d’alerte.'
                         : 'Aucun produit ne correspond.'}
@@ -521,7 +521,7 @@ export function SiteInventory({
                                     </div>
                                 </div>
                                 <div className="mt-2.5 flex items-center gap-3">
-                                    <div className="flex-1">
+                                    <div className="min-w-0 flex-1">
                                         <StockGauge item={item} />
                                         <p className="mt-1 text-[11px] text-slate-500 tabular-nums">
                                             Alerte {item.alert_threshold} ·
@@ -537,7 +537,7 @@ export function SiteInventory({
                 </>
             )}
 
-            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 bg-slate-50/60 px-5 py-2.5 text-[11px] text-slate-500">
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 bg-slate-50/60 px-4 py-2.5 text-[11px] text-slate-500 sm:px-5">
                 <span className="inline-flex items-center gap-1.5">
                     <span className="h-2.5 w-px bg-amber-400" /> seuil d’alerte
                 </span>

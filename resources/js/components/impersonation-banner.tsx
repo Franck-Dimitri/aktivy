@@ -28,7 +28,7 @@ export function ImpersonationBanner() {
             <button
                 type="button"
                 onClick={() => router.post(impersonationStop().url)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-violet-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-800"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-violet-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-800 max-sm:h-10 max-sm:basis-full"
             >
                 <LogOut className="size-3.5" />
                 Revenir à l’administration

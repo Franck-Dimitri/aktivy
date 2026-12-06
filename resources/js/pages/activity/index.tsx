@@ -538,7 +538,7 @@ export default function ActivityIndex({
                                     <p className="text-xs font-medium text-slate-500">
                                         Ventes du jour
                                     </p>
-                                    <p className="mt-1 text-3xl font-semibold tracking-tight whitespace-nowrap text-ink tabular-nums">
+                                    <p className="mt-1 text-2xl font-semibold tracking-tight whitespace-nowrap text-ink tabular-nums sm:text-3xl">
                                         {money(totals.revenue, currency)}
                                     </p>
                                     <p className="text-xs text-slate-500">
@@ -598,7 +598,7 @@ export default function ActivityIndex({
                                     onChange={(e) => setQuery(e.target.value)}
                                     placeholder="Hôtesse ou point de vente"
                                     aria-label="Rechercher"
-                                    className="h-9"
+                                    className="h-11 sm:h-9"
                                 />
                             </div>
                         </div>
@@ -649,17 +649,18 @@ export default function ActivityIndex({
                                                     <h2 className="truncate text-sm font-semibold text-ink">
                                                         {site.name}
                                                     </h2>
-                                                    <p className="truncate text-xs text-slate-500">
+                                                    {/* Passe à la ligne plutôt que tronquer : en poste et absentes sont l'info utile */}
+                                                    <p className="text-xs [overflow-wrap:anywhere] text-slate-500">
                                                         {site.city
                                                             ? `${site.city} · `
                                                             : ''}
-                                                        <span className="tabular-nums">
+                                                        <span className="whitespace-nowrap tabular-nums">
                                                             {present}/
                                                             {all.length} en
                                                             poste
                                                         </span>
                                                         {missing > 0 && (
-                                                            <span className="font-semibold text-red-600 tabular-nums">
+                                                            <span className="font-semibold whitespace-nowrap text-red-600 tabular-nums">
                                                                 {' '}
                                                                 · {missing}{' '}
                                                                 absente

@@ -63,7 +63,7 @@ export function ProductRow({
                     )}
                     <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                            <p className="line-clamp-2 font-semibold break-words text-ink">
+                            <p className="line-clamp-2 min-w-0 font-semibold break-words text-ink">
                                 {line.product_name}
                             </p>
                             {soldOut && (

@@ -1024,7 +1024,7 @@ export default function AffectationsIndex({
                                 <div
                                     role="group"
                                     aria-label="Filtrer par statut"
-                                    className="inline-flex max-w-full overflow-x-auto rounded-xl bg-slate-100 p-1"
+                                    className="inline-flex max-w-full [scrollbar-width:none] overflow-x-auto rounded-xl bg-slate-100 p-1 [&::-webkit-scrollbar]:hidden"
                                 >
                                     {filters.map((f) => {
                                         const active = filter === f.value;
@@ -1038,7 +1038,7 @@ export default function AffectationsIndex({
                                                 }
                                                 aria-pressed={active}
                                                 className={cn(
-                                                    'inline-flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-semibold transition-all focus-visible:ring-2 focus-visible:ring-motriks focus-visible:outline-none',
+                                                    'inline-flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-semibold whitespace-nowrap transition-all focus-visible:ring-2 focus-visible:ring-motriks focus-visible:outline-none',
                                                     active
                                                         ? 'bg-white text-ink shadow-sm'
                                                         : 'text-slate-500 hover:text-slate-800',

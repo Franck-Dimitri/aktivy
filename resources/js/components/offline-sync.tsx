@@ -23,6 +23,18 @@ import {
 import { adoptLegacyQueue } from '@/lib/terrain-offline';
 import { cn } from '@/lib/utils';
 
+type ControlKind = Extract<
+    OutboxOperation['kind'],
+    'control_checkin' | 'control_sheet' | 'control_checkout'
+>;
+
+/** Toast du commercial une fois l'action reçue par le serveur. */
+const CONTROL_DONE: Record<ControlKind, string> = {
+    control_checkin: 'Visite démarrée',
+    control_sheet: 'Fiche enregistrée',
+    control_checkout: 'Visite terminée',
+};
+
 /** « Prise de service, 2 photos, rapport » : ce qui attend, en clair. */
 function summary(pending: OutboxOperation[]): string {
     const counts = new Map<string, number>();
@@ -75,7 +87,14 @@ export function OfflineSync() {
         if (result.sent.length > 0 && result.remaining === 0) {
             const n = result.sent.length;
             if (result.sent.every((op) => op.kind.startsWith('control_'))) {
-                toast.success('Enregistré');
+                // Commercial : le message de la dernière action, ou le compte si plusieurs sont parties d'un coup
+                const last = result.sent[n - 1];
+                toast.success(
+                    n === 1
+                        ? CONTROL_DONE[last.kind as ControlKind]
+                        : `${n} actions enregistrées`,
+                    { description: last.siteName || undefined },
+                );
             } else
                 toast.success('Tout est envoyé', {
                     description: `${n} action${n > 1 ? 's' : ''} faite${n > 1 ? 's' : ''} hors ligne ${n > 1 ? 'sont' : 'est'} bien arrivée${n > 1 ? 's' : ''}.`,
@@ -185,7 +204,7 @@ export function OfflineSync() {
                     retryNow();
                     void run();
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-current/20 bg-white px-3 py-1.5 text-xs font-semibold hover:bg-white/70"
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-current/20 bg-white px-3 text-xs font-semibold hover:bg-white/70 sm:h-auto sm:py-1.5"
             >
                 <RefreshCw className="size-3.5" />
                 Réessayer

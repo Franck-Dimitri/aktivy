@@ -41,14 +41,14 @@ export function HeroSection() {
                 <div>
                     <h1
                         data-reveal
-                        className="text-4xl leading-[1.05] font-extrabold tracking-tight text-slate-950 min-[390px]:text-5xl sm:text-6xl lg:text-[3.6rem]"
+                        className="text-3xl leading-[1.08] font-extrabold tracking-tight text-slate-950 min-[360px]:text-4xl min-[390px]:text-5xl sm:text-6xl sm:leading-[1.05] lg:text-[3.6rem]"
                     >
                         Pilotez vos équipes terrain en temps réel, sans saisie
                         manuelle
                     </h1>
                     <p
                         data-reveal
-                        className="mt-7 max-w-xl text-lg leading-relaxed text-slate-600"
+                        className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:mt-7 sm:text-lg"
                     >
                         Motriks remplace les messages WhatsApp, les tableurs
                         éparpillés et les rapports papier par un seul outil, et

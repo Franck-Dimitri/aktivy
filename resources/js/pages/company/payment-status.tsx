@@ -105,7 +105,7 @@ export default function PaymentStatus({
             <Page title="Paiement">
                 <section
                     role="status"
-                    className="max-w-xl rounded-2xl border border-border bg-card p-6"
+                    className="max-w-xl rounded-2xl border border-border bg-card p-5 sm:p-6"
                 >
                     <Icon aria-hidden className={`size-8 ${tone}`} />
                     <h2 className="mt-3 text-xl font-bold text-foreground">

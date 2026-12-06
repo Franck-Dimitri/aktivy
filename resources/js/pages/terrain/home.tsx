@@ -419,12 +419,45 @@ function TrendChart({ data }: { data: TrendPoint[] }) {
                 )}
             </div>
 
-            <div className="mt-3 flex justify-between gap-1 text-[11px] text-slate-500 tabular-nums sm:text-xs">
-                {data.map((d) => (
-                    <span key={d.label} className="whitespace-nowrap">
-                        {d.label}
-                    </span>
-                ))}
+            {/*
+             * Axe des dates : une colonne égale par point. Sur téléphone, toutes les dates ne tiennent pas
+             * (14 × « 04/12 » en 320 px) : une sur `step` seulement, la première et la dernière toujours,
+             * et jamais une date collée à la dernière. Les autres restent en place, invisibles.
+             */}
+            <div
+                className="mt-3 grid text-[11px] text-slate-500 tabular-nums sm:text-xs"
+                style={{
+                    gridTemplateColumns: `repeat(${data.length}, minmax(0, 1fr))`,
+                }}
+            >
+                {data.map((d, i) => {
+                    const last = data.length - 1;
+                    const step =
+                        data.length > 7 ? Math.ceil(data.length / 5) : 1;
+                    const shownOnPhone =
+                        i === 0 ||
+                        i === last ||
+                        (i % step === 0 && last - i >= step / 2 + 1);
+
+                    return (
+                        <span
+                            key={d.label}
+                            className={cn(
+                                'whitespace-nowrap',
+                                i === 0
+                                    ? 'text-left'
+                                    : i === last
+                                      ? 'text-right'
+                                      : 'text-center',
+                                // Débordement visuel voulu : la date dépasse sur ses voisines invisibles
+                                'overflow-visible',
+                                !shownOnPhone && 'max-sm:invisible',
+                            )}
+                        >
+                            {d.label}
+                        </span>
+                    );
+                })}
             </div>
         </div>
     );
@@ -533,7 +566,7 @@ function DayBar({
         return (
             <div className={shell}>
                 <LiveDot />
-                <div className="min-w-0 flex-1 sm:flex-none">
+                <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-1.5rem)] sm:flex-none">
                     <p className="text-sm font-semibold text-ink">
                         En service depuis{' '}
                         <span className="tabular-nums">
@@ -588,7 +621,7 @@ function DayBar({
                         <TriangleAlert className="size-5" />
                     )}
                 </span>
-                <div className="min-w-0 flex-1 sm:flex-none">
+                <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-3rem)] sm:flex-none">
                     <p className="text-sm font-semibold text-ink tabular-nums">
                         {visit.checked_in_at} → {visit.checked_out_at ?? '–'}
                         {visit.duration_minutes ? (
@@ -641,7 +674,8 @@ function DayBar({
             <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-motriks-soft text-motriks">
                 <MapPin className="size-5" />
             </span>
-            <div className="min-w-0 flex-1 sm:max-w-60 sm:flex-none">
+            {/* Téléphone : le magasin occupe la 1re ligne avec l'icône (3rem), le bouton passe dessous */}
+            <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-3rem)] sm:max-w-60 sm:flex-none">
                 <p className="truncate text-sm font-semibold text-ink">
                     {affectation?.site_name}
                 </p>
@@ -1094,7 +1128,7 @@ export default function TerrainHome({
                         {/* Tendance + comparaison */}
                         <SurfaceCard
                             className="lg:col-span-2"
-                            contentClassName="flex flex-col p-6"
+                            contentClassName="flex flex-col p-5 sm:p-6"
                         >
                             <div>
                                 <h3 className="text-base font-semibold text-ink">
@@ -1132,7 +1166,7 @@ export default function TerrainHome({
                                 <WeekTargetCard target={my_week_target} />
                             )}
 
-                            <SurfaceCard contentClassName="flex flex-col p-6">
+                            <SurfaceCard contentClassName="flex flex-col p-5 sm:p-6">
                                 <div>
                                     <h3 className="text-base font-semibold text-ink">
                                         Performance du mois

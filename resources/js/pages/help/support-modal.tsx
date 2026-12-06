@@ -161,7 +161,7 @@ export function SupportModal({
                     </p>
                 </div>
 
-                <footer className="flex justify-end gap-3 border-t border-slate-100 bg-white px-6 py-4">
+                <footer className="flex justify-end gap-3 border-t border-slate-100 bg-white px-6 py-4 max-sm:[&>button]:flex-1">
                     <ActionButton
                         variant="secondary"
                         onClick={close}

@@ -41,7 +41,7 @@ function ChartTooltip({
     const p = payload[0].payload;
 
     return (
-        <div className="min-w-48 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs shadow-lg shadow-slate-900/10">
+        <div className="max-w-[calc(100vw-3rem)] min-w-48 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs shadow-lg shadow-slate-900/10">
             <div className="flex items-center justify-between gap-4">
                 <span className="flex items-center gap-2 text-slate-500">
                     <span
@@ -96,7 +96,7 @@ export function EvolutionChart({
             <div className="flex flex-col gap-3 p-4 sm:p-5">
                 {/* Légende : chaque série avec son total, l'identité ne repose pas que sur la couleur */}
                 <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs">
-                    <span className="flex items-center gap-2 text-slate-500">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-slate-500">
                         <span
                             className="h-0.5 w-5 rounded-full"
                             style={{ backgroundColor: CURRENT }}
@@ -106,7 +106,7 @@ export function EvolutionChart({
                             {money(totals.current, currency)}
                         </span>
                     </span>
-                    <span className="flex items-center gap-2 text-slate-500">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-slate-500">
                         <span
                             className="h-0 w-5 border-t-2 border-dashed"
                             style={{ borderColor: PREVIOUS }}

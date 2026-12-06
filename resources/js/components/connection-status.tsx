@@ -156,7 +156,7 @@ export function ConnectionStatus() {
                 type="button"
                 onClick={() => void retry()}
                 disabled={checking}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-current/20 bg-white px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-white/70 disabled:opacity-60"
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-current/20 bg-white px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-white/70 disabled:opacity-60 max-sm:size-10 max-sm:p-0"
             >
                 <RefreshCw
                     className={cn('size-3.5', checking && 'animate-spin')}

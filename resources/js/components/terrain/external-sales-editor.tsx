@@ -220,7 +220,7 @@ export function ExternalSalesEditor({
                                             disabled={disabled}
                                             aria-label="Produit vendu"
                                             className={cn(
-                                                'h-11 min-w-0 flex-1 basis-48 rounded-xl border bg-white px-3 text-base text-ink outline-none focus:border-motriks focus:ring-2 focus:ring-motriks/20 sm:text-sm',
+                                                'order-1 h-11 min-w-0 flex-1 basis-40 rounded-xl border bg-white px-3 text-base text-ink outline-none focus:border-motriks focus:ring-2 focus:ring-motriks/20 sm:text-sm',
                                                 item.product_id === null
                                                     ? 'border-amber-300 text-slate-500'
                                                     : 'border-slate-200',
@@ -238,7 +238,7 @@ export function ExternalSalesEditor({
                                             ))}
                                         </select>
 
-                                        <div className="inline-flex items-center rounded-xl bg-slate-100 p-1">
+                                        <div className="order-3 inline-flex shrink-0 items-center rounded-xl bg-slate-100 p-1 sm:order-none">
                                             <button
                                                 type="button"
                                                 onClick={() =>
@@ -301,7 +301,7 @@ export function ExternalSalesEditor({
                                             </button>
                                         </div>
 
-                                        <span className="w-24 shrink-0 text-right text-sm font-semibold text-ink tabular-nums">
+                                        <span className="order-4 min-w-0 flex-1 text-right text-sm font-semibold text-ink tabular-nums sm:order-none sm:w-24 sm:flex-none sm:shrink-0">
                                             {product
                                                 ? `${formatAmount(item.units * product.unit_price)}`
                                                 : '—'}
@@ -328,7 +328,7 @@ export function ExternalSalesEditor({
                                             }
                                             disabled={disabled}
                                             aria-label="Retirer ce produit"
-                                            className="flex size-11 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-ink disabled:opacity-40 sm:size-9"
+                                            className="order-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-ink disabled:opacity-40 sm:order-none sm:size-9"
                                         >
                                             <X className="size-4" />
                                         </button>

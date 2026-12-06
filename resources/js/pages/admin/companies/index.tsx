@@ -420,14 +420,14 @@ export default function AdminCompanies({
 
                                         <div
                                             role="cell"
-                                            className="col-span-2 flex items-center justify-between gap-2 lg:col-span-1 lg:w-[272px] lg:justify-end"
+                                            className="col-span-2 flex flex-wrap items-center justify-between gap-2 lg:col-span-1 lg:w-[272px] lg:flex-nowrap lg:justify-end"
                                         >
                                             <span className="text-xs lg:hidden">
                                                 <LastReport
                                                     date={c.last_report}
                                                 />
                                             </span>
-                                            <div className="flex items-center gap-2">
+                                            <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
                                                 <Link
                                                     href={
                                                         onboardingShow(c.uuid)

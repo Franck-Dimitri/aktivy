@@ -233,23 +233,25 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
-     * Rôles que $viewer peut gérer : le superviseur ne gère que des hôtesses ;
-     * le gérant, lui, n'est géré par personne de son entreprise.
+     * Rôles que $viewer peut gérer : le superviseur ne gère que des hôtesses ; le gérant gère toute
+     * l'équipe, y compris ses co-gérants (jusqu'à Company::MAX_MANAGERS gérants), jamais son propre
+     * compte depuis la liste du personnel (voir isManageableBy).
      *
      * @return array<int, Role>
      */
     public static function manageableRolesFor(User $viewer): array
     {
-        return $viewer->hasRole(Role::Supervisor)
-            ? [Role::FieldAgent]
-            : [Role::Supervisor, Role::Commercial, Role::FieldAgent, Role::Accountant];
+        return match (true) {
+            $viewer->hasRole(Role::Supervisor) => [Role::FieldAgent],
+            $viewer->hasRole(Role::CompanyAdmin) => [Role::CompanyAdmin, Role::Supervisor, Role::Commercial, Role::FieldAgent, Role::Accountant],
+            default => [Role::Supervisor, Role::Commercial, Role::FieldAgent, Role::Accountant],
+        };
     }
 
     /**
      * Pourquoi ce compte ne peut pas être supprimé par son titulaire (null : il peut l'être).
-     * Le gérant est le seul responsable de l'entreprise (on ne peut pas en ajouter un autre depuis
-     * l'application) : sans lui, l'entreprise resterait sans personne pour la gérer. Idem pour le
-     * dernier administrateur de la plateforme.
+     * Le dernier gérant actif ne part pas : sans lui, l'entreprise resterait sans personne pour la
+     * gérer (avec un co-gérant, il le peut). Idem pour le dernier administrateur de la plateforme.
      */
     public function selfDeletionBlocker(): ?string
     {
@@ -275,7 +277,9 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         if ($this->company_id !== $viewer->company_id
             || ! $viewer->hasRole(Role::CompanyAdmin, Role::Supervisor)
-            || ! $this->hasRole(...self::manageableRolesFor($viewer))) {
+            || ! $this->hasRole(...self::manageableRolesFor($viewer))
+            // Un gérant ne se suspend ni ne se rétrograde lui-même : son compte se gère dans le profil
+            || $this->is($viewer)) {
             return false;
         }
 

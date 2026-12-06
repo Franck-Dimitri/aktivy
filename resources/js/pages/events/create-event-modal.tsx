@@ -328,6 +328,7 @@ export function CreateEventModal({ onClose }: { onClose: () => void }) {
                             variant="secondary"
                             onClick={close}
                             disabled={processing}
+                            className="shrink-0"
                         >
                             Annuler
                         </ActionButton>
@@ -336,6 +337,7 @@ export function CreateEventModal({ onClose }: { onClose: () => void }) {
                             loading={processing}
                             disabled={endBeforeStart}
                             icon={<CalendarPlus />}
+                            className="flex-1 sm:flex-none"
                         >
                             Créer l'événement
                         </ActionButton>

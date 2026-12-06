@@ -112,7 +112,7 @@ export function TicketModal({
                             <p className="mb-1 text-[11px] font-medium text-slate-500">
                                 {agent} · {ticket.created_at}
                             </p>
-                            <div className="rounded-2xl rounded-bl-md bg-white px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap text-ink shadow-sm ring-1 ring-slate-200/70">
+                            <div className="rounded-2xl rounded-bl-md bg-white px-4 py-3 text-sm leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-ink shadow-sm ring-1 ring-slate-200/70">
                                 {ticket.body}
                             </div>
                         </div>
@@ -129,7 +129,7 @@ export function TicketModal({
                                     {ticket.responded_at &&
                                         ` · ${ticket.responded_at}`}
                                 </p>
-                                <div className="rounded-2xl rounded-br-md bg-motriks px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap text-white shadow-sm shadow-green-900/10">
+                                <div className="rounded-2xl rounded-br-md bg-motriks px-4 py-3 text-sm leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-white shadow-sm shadow-green-900/10">
                                     {ticket.response}
                                 </div>
                             </div>
@@ -146,13 +146,13 @@ export function TicketModal({
 
                 {/* Réponse */}
                 <div className="border-t border-slate-100 bg-white px-6 pt-4 pb-5">
-                    <div className="mb-2.5 flex gap-1.5 overflow-x-auto pb-0.5">
+                    <div className="-mx-6 mb-2.5 flex [scrollbar-width:none] gap-1.5 overflow-x-auto px-6 pb-0.5 [&::-webkit-scrollbar]:hidden">
                         {QUICK_REPLIES.map((q) => (
                             <button
                                 key={q}
                                 type="button"
                                 onClick={() => setResponse(q)}
-                                className="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200 transition-colors hover:bg-slate-50 hover:text-ink hover:ring-slate-300"
+                                className="shrink-0 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap text-slate-600 ring-1 ring-slate-200 transition-colors hover:bg-slate-50 hover:text-ink hover:ring-slate-300"
                             >
                                 {q}
                             </button>

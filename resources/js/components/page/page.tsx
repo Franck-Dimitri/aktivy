@@ -26,7 +26,7 @@ export function Page({
         >
             <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div className="min-w-0">
-                    <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-[1.65rem]">
+                    <h1 className="text-[1.375rem] leading-tight font-bold tracking-tight [overflow-wrap:anywhere] text-ink sm:text-[1.65rem]">
                         {title}
                     </h1>
                     {description && (
@@ -36,7 +36,8 @@ export function Page({
                     )}
                 </div>
                 {actions && (
-                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    // Téléphone : les boutons se partagent la largeur, à parts égales (un par ligne s'ils ne tiennent pas)
+                    <div className="flex flex-wrap items-center gap-2 sm:shrink-0 max-sm:[&>a]:flex-1 max-sm:[&>button]:flex-1 max-sm:[&>div]:w-full max-sm:[&>div>a]:flex-1 max-sm:[&>div>button]:flex-1">
                         {actions}
                     </div>
                 )}
@@ -69,8 +70,9 @@ export function Panel({
         >
             {title && (
                 <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 border-b border-slate-100 px-5 py-4">
-                    <div className="min-w-0">
-                        <h2 className="text-[15px] font-semibold text-ink">
+                    {/* Titre long : il passe à la ligne et les actions vont dessous, jamais hors de la carte */}
+                    <div className="min-w-0 flex-[1_1_12rem]">
+                        <h2 className="text-[15px] font-semibold [overflow-wrap:anywhere] text-ink">
                             {title}
                         </h2>
                         {description && (

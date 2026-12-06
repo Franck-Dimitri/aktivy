@@ -367,7 +367,7 @@ function FeaturedReport({ report, pdf }: { report: Report; pdf: PdfAccess }) {
 
     return (
         <section className={cn(card, 'overflow-hidden')}>
-            <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-slate-100 px-6 py-5">
+            <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-slate-100 px-4 py-5 sm:px-6">
                 <div className="flex min-w-0 items-center gap-4">
                     <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-motriks-soft text-motriks-deep ring-1 ring-green-600/10 ring-inset">
                         <ClipboardCheck className="size-5" />
@@ -417,7 +417,7 @@ function FeaturedReport({ report, pdf }: { report: Report; pdf: PdfAccess }) {
                 </div>
             </header>
 
-            <div className="px-6 py-5">
+            <div className="px-4 py-5 sm:px-6">
                 <p className="mb-3 text-sm font-semibold text-ink">
                     {report.external_sales.length > 0
                         ? 'Sur le point de vente'

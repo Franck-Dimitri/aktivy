@@ -336,7 +336,7 @@ function TicketModal({
 
             {/* Retrait possible uniquement tant que la demande est ouverte et sans réponse */}
             {ticket.can_cancel && (
-                <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/60 px-6 py-3.5">
+                <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/60 px-6 py-3.5">
                     {confirming ? (
                         <>
                             <p className="text-sm text-slate-600">

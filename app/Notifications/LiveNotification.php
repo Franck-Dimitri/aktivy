@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Enums\Plan;
+use App\Models\ActionPlan;
 use App\Models\Affectation;
 use App\Models\Company;
 use App\Models\DailyReport;
@@ -50,6 +51,28 @@ class LiveNotification extends TextNotification
             "Réassort reçu · {$stock->site?->name}",
             "+{$quantity} {$stock->product?->unit} de {$stock->product?->name}. Stock disponible : {$stock->current_stock}.",
             'terrain.home');
+    }
+
+    // ── Plan d'action du commercial ──────────────────────────────────────
+
+    /** Pour ses responsables : le plan de la semaine est arrivé. */
+    public static function actionPlanSubmitted(ActionPlan $plan, bool $updated): self
+    {
+        $visits = collect($plan->days)->sum(fn ($d) => count($d['site_ids'] ?? []));
+
+        return new self('action_plan', 'report',
+            ($updated ? 'Plan modifié · ' : 'Plan d’action · ').$plan->author?->name,
+            "Semaine du {$plan->week_start->translatedFormat('j F')} : {$visits} passage".($visits > 1 ? 's' : '').' prévu'.($visits > 1 ? 's' : '').'.',
+            'action-plans.index');
+    }
+
+    /** Pour le commercial, le samedi : son plan de la semaine prochaine n'est pas encore envoyé. */
+    public static function actionPlanReminder(): self
+    {
+        return new self('action_plan_reminder', 'reminder',
+            'Votre plan d’action de la semaine',
+            'Envoyez à votre responsable les magasins prévus pour la semaine prochaine.',
+            'commercial.plan');
     }
 
     // ── Contrôles du commercial ──────────────────────────────────────────

@@ -21,7 +21,7 @@ export function EventTabs({ active, onChange, counts }: Props) {
         <div
             role="tablist"
             aria-label="Rubriques de l’événement"
-            className="-mx-4 flex gap-6 overflow-x-auto border-b border-slate-200 px-4 sm:mx-0 sm:px-0"
+            className="-mx-4 flex [scrollbar-width:none] gap-6 overflow-x-auto border-b border-slate-200 px-4 sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
         >
             {TABS.map((t) => {
                 const count = t.countKey ? counts[t.countKey] : undefined;

@@ -344,7 +344,7 @@ function OnboardingForm({
             <div ref={step1Ref} hidden={step !== 0}>
                 <form onSubmit={goNext}>
                     <SurfaceCard contentClassName="divide-y divide-slate-50">
-                        <div className="px-6 py-5">
+                        <div className="px-4 py-5 sm:px-6">
                             <p className="mb-4 text-[11px] font-bold tracking-wider text-slate-500 uppercase">
                                 Votre entreprise
                             </p>
@@ -422,7 +422,7 @@ function OnboardingForm({
                             </div>
                         </div>
 
-                        <div className="px-6 py-4">
+                        <div className="px-4 py-4 sm:px-6">
                             <FormActions>
                                 <ActionButton type="submit">
                                     Continuer vers les documents
@@ -437,7 +437,7 @@ function OnboardingForm({
             <div hidden={step !== 1}>
                 <form onSubmit={submit}>
                     <SurfaceCard contentClassName="divide-y divide-slate-50">
-                        <div className="px-6 py-5">
+                        <div className="px-4 py-5 sm:px-6">
                             <p className="mb-1 text-[11px] font-bold tracking-wider text-slate-500 uppercase">
                                 Documents requis
                             </p>
@@ -511,7 +511,7 @@ function OnboardingForm({
                             </div>
                         </div>
 
-                        <div className="px-6 py-4">
+                        <div className="px-4 py-4 sm:px-6">
                             <FormActions>
                                 <button
                                     type="button"
@@ -546,7 +546,7 @@ function PendingView({
 }) {
     return (
         <div className="flex flex-col gap-5">
-            <SurfaceCard contentClassName="p-6">
+            <SurfaceCard contentClassName="p-5 sm:p-6">
                 <div className="flex items-start gap-4">
                     <div className="relative shrink-0">
                         <div className="flex size-12 items-center justify-center rounded-xl bg-motriks-soft ring-1 ring-motriks/20">
@@ -620,7 +620,7 @@ function PendingView({
 
             {/* Submitted info recap */}
             <SurfaceCard contentClassName="divide-y divide-slate-50">
-                <div className="px-6 py-4">
+                <div className="px-4 py-4 sm:px-6">
                     <p className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
                         Informations soumises
                     </p>
@@ -638,7 +638,7 @@ function PendingView({
                         .map(({ label, value }) => (
                             <div
                                 key={label}
-                                className="flex items-center justify-between gap-4 px-6 py-3"
+                                className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6"
                             >
                                 <dt className="shrink-0 text-sm text-slate-500">
                                     {label}
@@ -684,7 +684,7 @@ function RejectedView({
 
     return (
         <div className="flex flex-col gap-5">
-            <SurfaceCard contentClassName="p-6">
+            <SurfaceCard contentClassName="p-5 sm:p-6">
                 <div className="flex items-start gap-4">
                     <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-red-50 ring-1 ring-red-200">
                         <AlertCircle className="size-6 text-red-500" />
@@ -763,7 +763,7 @@ export default function OnboardingPage({ company, user, sectors }: Props) {
                             <Building2 className="size-3.5" />
                             Espace entreprise
                         </div>
-                        <h1 className="text-2xl font-extrabold tracking-tight text-ink">
+                        <h1 className="text-2xl font-extrabold tracking-tight break-words text-ink">
                             {company.name}
                         </h1>
                         <p className="mt-0.5 text-sm break-words text-slate-500">
@@ -791,7 +791,7 @@ export default function OnboardingPage({ company, user, sectors }: Props) {
                 </div>
 
                 {/* ── Tab bar ── */}
-                <div className="mb-6 flex items-center gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1">
+                <div className="mb-6 flex [scrollbar-width:none] items-center gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1 [&::-webkit-scrollbar]:hidden">
                     {/* Active tab: Profil */}
                     <button
                         className="flex shrink-0 items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-ink shadow-sm"

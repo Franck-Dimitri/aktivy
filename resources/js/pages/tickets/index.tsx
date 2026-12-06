@@ -80,7 +80,7 @@ function TicketCard({
                                 {agent} · {ticket.created_at}
                             </p>
                         </div>
-                        <div className="flex shrink-0 items-center gap-1.5">
+                        <div className="flex shrink-0 flex-col items-end gap-1 min-[400px]:flex-row min-[400px]:items-center min-[400px]:gap-1.5">
                             {urgent && (
                                 <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700 ring-1 ring-red-600/15 ring-inset">
                                     <Siren className="size-3" />
@@ -95,7 +95,7 @@ function TicketCard({
 
                     <p
                         className={cn(
-                            'mt-2.5 line-clamp-2 text-sm leading-relaxed',
+                            'mt-2.5 line-clamp-2 text-sm leading-relaxed [overflow-wrap:anywhere]',
                             closed ? 'text-slate-500' : 'text-slate-600',
                         )}
                     >

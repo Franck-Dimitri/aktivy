@@ -110,7 +110,7 @@ export default function CompanySubscription({
                     {/* ── Votre forfait : trois informations, une action ── */}
                     <section className={card}>
                         <div className="grid divide-y divide-slate-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-                            <div className="px-6 py-5">
+                            <div className="px-5 py-5 sm:px-6">
                                 <p className="text-xs font-medium text-slate-500">
                                     Forfait
                                 </p>
@@ -127,7 +127,7 @@ export default function CompanySubscription({
                                             : 'Actif'}
                                 </p>
                             </div>
-                            <div className="px-6 py-5">
+                            <div className="px-5 py-5 sm:px-6">
                                 <p className="text-xs font-medium text-slate-500">
                                     Montant
                                 </p>
@@ -147,7 +147,7 @@ export default function CompanySubscription({
                                           : 'Aucun paiement'}
                                 </p>
                             </div>
-                            <div className="px-6 py-5">
+                            <div className="px-5 py-5 sm:px-6">
                                 <p className="text-xs font-medium text-slate-500">
                                     {plan.trial ? 'Fin de l’essai' : 'Échéance'}
                                 </p>
@@ -170,7 +170,7 @@ export default function CompanySubscription({
                                 </p>
                             </div>
                         </div>
-                        <div className="flex flex-col gap-3 border-t border-slate-100 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex flex-col gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                             <p className="text-sm text-slate-500">
                                 {(summary ?? plan.grace_until)
                                     ? `Échéance dépassée : votre forfait reste ouvert jusqu’au ${plan.grace_until}.`
@@ -178,7 +178,7 @@ export default function CompanySubscription({
                                       ? `Ensuite : ${plan.next.label}, déjà payé.`
                                       : 'Pour ajouter un pack, écrivez-nous.'}
                             </p>
-                            <div className="flex shrink-0 items-center gap-4">
+                            <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:justify-start">
                                 <a
                                     href="#forfaits"
                                     className="text-sm font-medium text-slate-600 underline-offset-4 hover:text-ink hover:underline"
@@ -297,7 +297,7 @@ export default function CompanySubscription({
                                     <div
                                         key={p.key}
                                         className={cn(
-                                            'relative flex flex-col rounded-2xl border bg-white p-6 transition-shadow',
+                                            'relative flex flex-col rounded-2xl border bg-white p-5 transition-shadow sm:p-6',
                                             current
                                                 ? 'border-motriks shadow-[0_0_0_4px_rgba(3,152,85,0.08)]'
                                                 : 'border-slate-200/80 shadow-xs hover:shadow-md hover:shadow-slate-900/5',
@@ -314,7 +314,7 @@ export default function CompanySubscription({
                                             )}
                                         </div>
 
-                                        <p className="mt-4 flex items-baseline gap-1.5 tabular-nums">
+                                        <p className="mt-4 flex flex-wrap items-baseline gap-x-1.5 tabular-nums">
                                             <span className="text-3xl font-bold tracking-tight text-ink">
                                                 {p.price === 0
                                                     ? 'Gratuit'
@@ -326,7 +326,7 @@ export default function CompanySubscription({
                                                 </span>
                                             )}
                                         </p>
-                                        <p className="mt-2 min-h-[3.75rem] text-[13px] leading-relaxed text-slate-500">
+                                        <p className="mt-2 text-[13px] leading-relaxed text-slate-500 sm:min-h-[3.75rem]">
                                             {p.audience}
                                         </p>
 
@@ -460,7 +460,7 @@ export default function CompanySubscription({
                     {/* ── Dernière facture (toutes : page Factures) ── */}
                     {payments.length > 0 && (
                         <section>
-                            <div className="mb-3 flex items-end justify-between gap-3">
+                            <div className="mb-3 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
                                 <h2 className="text-[15px] font-semibold text-ink">
                                     Dernière facture
                                 </h2>
@@ -505,7 +505,7 @@ export default function CompanySubscription({
                                                 : ''}
                                         </p>
                                     </div>
-                                    <div className="flex gap-2">
+                                    <div className="flex w-full gap-2 sm:w-auto max-sm:[&>*]:flex-1">
                                         <button
                                             type="button"
                                             onClick={() => setPreview(p)}

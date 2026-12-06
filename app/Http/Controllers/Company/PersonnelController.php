@@ -7,6 +7,7 @@ use App\Enums\AffectationStatus;
 use App\Enums\Role;
 use App\Http\Controllers\Company\Concerns\PaginatesLists;
 use App\Http\Controllers\Controller;
+use App\Models\Company;
 use App\Models\StaffDocument;
 use App\Models\User;
 use App\Support\PhoneNumber;
@@ -42,8 +43,10 @@ class PersonnelController extends Controller
         $search = $this->searchTerm($request);
 
         // Même périmètre pour la liste et pour les compteurs (superviseur : ses hôtesses seulement)
+        // Le gérant n'apparaît pas dans sa propre liste : son compte se gère dans son profil
         $scoped = fn () => $company->users()
             ->whereIn('role', $manageable)
+            ->whereKeyNot($request->user()->getKey())
             ->visibleTo($request->user());
 
         $staff = $scoped()
@@ -97,6 +100,7 @@ class PersonnelController extends Controller
                 Role::Supervisor->value => (int) ($byRole[Role::Supervisor->value] ?? 0),
                 Role::Commercial->value => (int) ($byRole[Role::Commercial->value] ?? 0),
                 Role::Accountant->value => (int) ($byRole[Role::Accountant->value] ?? 0),
+                Role::CompanyAdmin->value => (int) ($byRole[Role::CompanyAdmin->value] ?? 0),
                 AccountStatus::Active->value => (int) ($byStatus[AccountStatus::Active->value] ?? 0),
                 AccountStatus::Suspended->value => (int) ($byStatus[AccountStatus::Suspended->value] ?? 0),
                 'on_site' => $scoped()->whereHas('activeVisit')->count(),
@@ -135,6 +139,12 @@ class PersonnelController extends Controller
         // Limite du forfait : hôtesses d'un côté, superviseurs de l'autre (gérant et comptables non comptés)
         $limitKey = PlanUsage::keyForRole(Role::from($validated['role']));
         if ($limitKey && ($message = PlanUsage::exceeded($request->user()->company, $limitKey))) {
+            return back()->withErrors(['role' => $message])->withInput();
+        }
+
+        // Co-gérant : au plus Company::MAX_MANAGERS gérants par entreprise
+        if ($validated['role'] === Role::CompanyAdmin->value
+            && ($message = $request->user()->company->managersLimitReached())) {
             return back()->withErrors(['role' => $message])->withInput();
         }
 
@@ -296,6 +306,12 @@ class PersonnelController extends Controller
             return back()->withErrors(['role' => $message])->withInput();
         }
 
+        // Devenir gérant : au plus Company::MAX_MANAGERS gérants par entreprise
+        if ($validated['role'] === Role::CompanyAdmin->value && ! $personnel->hasRole(Role::CompanyAdmin)
+            && ($message = $request->user()->company->managersLimitReached($personnel))) {
+            return back()->withErrors(['role' => $message])->withInput();
+        }
+
         // Activer ou désactiver un compte : le gérant seul
         abort_if($validated['status'] !== $personnel->status->value && ! $request->user()->hasRole(Role::CompanyAdmin), 403);
 
@@ -380,7 +396,12 @@ class PersonnelController extends Controller
     private function roleOptions(User $viewer): array
     {
         return array_map(
-            fn (Role $r) => ['value' => $r->value, 'label' => $r->label()],
+            fn (Role $r) => [
+                'value' => $r->value,
+                'label' => $r === Role::CompanyAdmin
+                    ? 'Co-gérant (accès complet, '.Company::MAX_MANAGERS.' gérants au plus)'
+                    : $r->label(),
+            ],
             $this->manageableRoles($viewer),
         );
     }

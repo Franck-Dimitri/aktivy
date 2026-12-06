@@ -315,7 +315,7 @@ export function RemindersPanel({
                                     'border-t border-slate-100 lg:border-t-0 lg:border-l',
                             )}
                         >
-                            <p className="mb-3 flex items-baseline gap-2 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                            <p className="mb-3 flex flex-wrap items-baseline gap-x-2 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                                 {g.title}
                                 <span className="font-normal tracking-normal normal-case">
                                     · {g.hint}
@@ -383,7 +383,7 @@ export function RemindersPanel({
                         <span className="text-sm font-medium text-ink">
                             Aucun rappel la nuit
                         </span>
-                        <span className="flex items-center gap-1.5 text-xs text-slate-500">
+                        <span className="flex w-full max-w-[17rem] items-center gap-1.5 text-xs text-slate-500">
                             de{' '}
                             <input
                                 type="time"
@@ -391,7 +391,7 @@ export function RemindersPanel({
                                 onChange={(e) =>
                                     setData('quiet_start', e.target.value)
                                 }
-                                className={cn(timeInput, 'w-[7rem]')}
+                                className={cn(timeInput, 'w-0 min-w-0 flex-1')}
                                 aria-label="Début de la nuit"
                             />
                             à{' '}
@@ -401,7 +401,7 @@ export function RemindersPanel({
                                 onChange={(e) =>
                                     setData('quiet_end', e.target.value)
                                 }
-                                className={cn(timeInput, 'w-[7rem]')}
+                                className={cn(timeInput, 'w-0 min-w-0 flex-1')}
                                 aria-label="Fin de la nuit"
                             />
                         </span>
@@ -411,14 +411,14 @@ export function RemindersPanel({
                         <span className="text-sm font-medium text-ink">
                             Créneau par défaut
                         </span>
-                        <span className="flex items-center gap-1.5 text-xs text-slate-500">
+                        <span className="flex w-full max-w-[17rem] items-center gap-1.5 text-xs text-slate-500">
                             <input
                                 type="time"
                                 value={data.default_start}
                                 onChange={(e) =>
                                     setData('default_start', e.target.value)
                                 }
-                                className={cn(timeInput, 'w-[7rem]')}
+                                className={cn(timeInput, 'w-0 min-w-0 flex-1')}
                                 aria-label="Début du créneau par défaut"
                             />
                             –{' '}
@@ -428,7 +428,7 @@ export function RemindersPanel({
                                 onChange={(e) =>
                                     setData('default_end', e.target.value)
                                 }
-                                className={cn(timeInput, 'w-[7rem]')}
+                                className={cn(timeInput, 'w-0 min-w-0 flex-1')}
                                 aria-label="Fin du créneau par défaut"
                             />
                         </span>

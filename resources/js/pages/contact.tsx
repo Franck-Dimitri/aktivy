@@ -327,9 +327,9 @@ export default function Contact({
 
                 {/* ---------------------------- Panneau contact + formulaire ---------------------------- */}
                 <section className="relative pb-24">
-                    <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:px-8">
+                    <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:px-8">
                         {/* panneau clair : canaux et étapes */}
-                        <aside className="ct-up rounded-[2rem] border border-slate-200/80 bg-slate-50/70 p-5 [animation-delay:220ms] min-[390px]:p-7 sm:p-9">
+                        <aside className="ct-up min-w-0 rounded-[2rem] border border-slate-200/80 bg-slate-50/70 p-5 [animation-delay:220ms] min-[390px]:p-7 sm:p-9">
                             <p className="text-sm font-semibold tracking-wider text-green-600 uppercase">
                                 Nous joindre
                             </p>
@@ -353,7 +353,7 @@ export default function Contact({
                                                         </span>
                                                     )}
                                                 </span>
-                                                <span className="mt-0.5 block text-sm break-words text-slate-500">
+                                                <span className="mt-0.5 block text-sm [overflow-wrap:anywhere] text-slate-500">
                                                     {c.text}
                                                 </span>
                                             </span>
@@ -418,7 +418,7 @@ export default function Contact({
                         {/* formulaire (version d'origine, légèrement affinée) */}
                         <div
                             id="formulaire"
-                            className="ct-up scroll-mt-28 [animation-delay:300ms]"
+                            className="ct-up min-w-0 scroll-mt-28 [animation-delay:300ms]"
                         >
                             <div className="h-full rounded-[2rem] border border-slate-200 bg-white p-6 shadow-2xl shadow-green-900/10 sm:p-8">
                                 {sent ? (

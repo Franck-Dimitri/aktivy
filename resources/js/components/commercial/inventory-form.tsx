@@ -1,9 +1,9 @@
-import { Search } from 'lucide-react';
+import { Boxes, Search } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
-import { buttonClass } from '@/components/page/buttons';
 import { TextInput } from '@/components/page/form-fields';
+import { Modal } from '@/components/page/modal';
+import { ModalFooter } from '@/components/sites/show/ui';
 import { newUuid } from '@/lib/outbox';
-import { cn } from '@/lib/utils';
 
 export type CountProduct = {
     id: number;
@@ -29,12 +29,14 @@ function readDraft(visit: string): Record<number, Entry> {
 /** Quantités comptées en magasin. Le stock de l'application n'est pas montré : on compte sans le connaître. */
 export function InventoryForm({
     visit,
+    siteName,
     products,
     askSold,
     onCancel,
     onSave,
 }: {
     visit: string;
+    siteName: string;
     products: CountProduct[];
     askSold: boolean;
     onCancel: () => void;
@@ -99,112 +101,110 @@ export function InventoryForm({
     };
 
     return (
-        <form
-            onSubmit={submit}
-            className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs"
+        <Modal
+            // Pas de fermeture pendant l'enregistrement ; la saisie reste gardée sur le téléphone
+            onClose={() => !saving && onCancel()}
+            title="Inventaire"
+            description={`${siteName} · comptez rayon et réserve`}
+            icon={<Boxes />}
+            size="lg"
         >
-            <div>
-                <h2 className="text-lg font-semibold text-ink">Inventaire</h2>
-                <p className="text-sm text-slate-500">
-                    Comptez rayon et réserve. Laissez vide un produit non
-                    compté.
-                </p>
-                {askSold && (
-                    <p className="mt-1 text-sm text-slate-500">
-                        « Vendu » : ce que l’hôtesse a vendu aujourd’hui et n’a
-                        pas encore envoyé dans son rapport. Demandez-lui.
+            <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
+                <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-5">
+                    <p className="text-sm text-slate-500">
+                        Laissez vide un produit non compté.
+                        {askSold &&
+                            ' « Vendu » : ce que l’hôtesse a vendu aujourd’hui et n’a pas encore envoyé dans son rapport. Demandez-lui.'}
                     </p>
-                )}
-            </div>
-            {products.length > 8 && (
-                <TextInput
-                    icon={Search}
-                    value={q}
-                    onChange={(e) => setQ(e.target.value)}
-                    placeholder="Rechercher un produit"
-                    aria-label="Rechercher un produit"
-                />
-            )}
-            <ul className="divide-y divide-slate-100">
-                {shown.map((p) => (
-                    <li key={p.id} className="flex flex-col gap-2 py-3">
-                        <p className="text-sm font-semibold break-words text-ink">
-                            {p.name}
-                        </p>
-                        <div className="flex gap-3">
-                            <label className="flex-1 text-xs text-slate-500">
-                                Compté{p.unit ? ` (${p.unit})` : ''}
-                                <TextInput
-                                    inputMode="numeric"
-                                    value={entries[p.id]?.counted ?? ''}
-                                    onChange={(e) =>
-                                        set(p.id, 'counted', e.target.value)
-                                    }
-                                    className="mt-1 h-11 tabular-nums"
-                                />
-                            </label>
-                            {askSold && (
-                                <label className="w-28 text-xs text-slate-500">
-                                    Vendu
-                                    <TextInput
-                                        inputMode="numeric"
-                                        value={
-                                            entries[p.id]?.sold ??
-                                            String(p.sold)
-                                        }
-                                        onFocus={(e) => e.target.select()}
-                                        onChange={(e) =>
-                                            set(p.id, 'sold', e.target.value)
-                                        }
-                                        className="mt-1 h-11 tabular-nums"
-                                    />
-                                </label>
-                            )}
-                        </div>
-                    </li>
-                ))}
-                {shown.length === 0 && (
-                    <li className="py-4 text-sm text-slate-500">
-                        Aucun produit trouvé.
-                    </li>
-                )}
-            </ul>
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-ink">
-                <input
-                    type="checkbox"
-                    checked={restock}
-                    onChange={(e) => setRestock(e.target.checked)}
-                    className="size-5 shrink-0 accent-motriks"
-                />
-                Envoyer un bon de commande pour les produits dont le stock est
-                bas
-            </label>
-            {error && (
-                <p role="alert" className="text-sm text-red-600">
-                    {error}
-                </p>
-            )}
-            <div className="flex gap-3">
-                <button
-                    type="button"
-                    onClick={onCancel}
-                    className={cn(
-                        buttonClass('secondary', 'md'),
-                        'h-11 flex-1',
+                    {products.length > 8 && (
+                        <TextInput
+                            icon={Search}
+                            value={q}
+                            onChange={(e) => setQ(e.target.value)}
+                            placeholder="Rechercher un produit"
+                            aria-label="Rechercher un produit"
+                        />
                     )}
-                >
-                    Retour
-                </button>
-                <button
-                    type="submit"
-                    disabled={saving}
-                    className={cn(buttonClass('primary', 'md'), 'h-11 flex-1')}
-                >
-                    {saving
-                        ? 'Enregistrement…'
-                        : `Enregistrer (${counted.length}/${products.length})`}
-                </button>
-            </div>
-        </form>
+                    <ul className="divide-y divide-slate-100">
+                        {shown.map((p) => (
+                            <li key={p.id} className="flex flex-col gap-2 py-3">
+                                <p className="text-sm font-semibold break-words text-ink">
+                                    {p.name}
+                                </p>
+                                <div className="flex gap-3">
+                                    <label className="flex-1 text-xs text-slate-500">
+                                        Compté{p.unit ? ` (${p.unit})` : ''}
+                                        <TextInput
+                                            inputMode="numeric"
+                                            value={entries[p.id]?.counted ?? ''}
+                                            onChange={(e) =>
+                                                set(
+                                                    p.id,
+                                                    'counted',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className="mt-1 h-11 tabular-nums"
+                                        />
+                                    </label>
+                                    {askSold && (
+                                        <label className="w-28 text-xs text-slate-500">
+                                            Vendu
+                                            <TextInput
+                                                inputMode="numeric"
+                                                value={
+                                                    entries[p.id]?.sold ??
+                                                    String(p.sold)
+                                                }
+                                                onFocus={(e) =>
+                                                    e.target.select()
+                                                }
+                                                onChange={(e) =>
+                                                    set(
+                                                        p.id,
+                                                        'sold',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="mt-1 h-11 tabular-nums"
+                                            />
+                                        </label>
+                                    )}
+                                </div>
+                            </li>
+                        ))}
+                        {shown.length === 0 && (
+                            <li className="py-4 text-sm text-slate-500">
+                                Aucun produit trouvé.
+                            </li>
+                        )}
+                    </ul>
+                    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-ink">
+                        <input
+                            type="checkbox"
+                            checked={restock}
+                            onChange={(e) => setRestock(e.target.checked)}
+                            className="size-5 shrink-0 accent-motriks"
+                        />
+                        Envoyer un bon de commande pour les produits dont le
+                        stock est bas
+                    </label>
+                    {error && (
+                        <p
+                            role="alert"
+                            className="rounded-xl bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700 ring-1 ring-red-600/15"
+                        >
+                            {error}
+                        </p>
+                    )}
+                </div>
+                <ModalFooter
+                    onCancel={onCancel}
+                    saving={saving}
+                    submitLabel={`Enregistrer (${counted.length}/${products.length})`}
+                    savingLabel="Enregistrement…"
+                />
+            </form>
+        </Modal>
     );
 }

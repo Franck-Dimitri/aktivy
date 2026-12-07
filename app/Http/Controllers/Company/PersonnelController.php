@@ -132,7 +132,12 @@ class PersonnelController extends Controller
             return back()->withErrors(['phone' => 'Au moins un identifiant (téléphone ou e-mail) est requis.'])->withInput();
         }
 
-        if ($errors = $this->identifierErrors($validated)) {
+        // Ancien membre supprimé de l'entreprise (mêmes identifiants) : son compte est réactivé plutôt
+        // que refusé. Supprimer garde le compte en base (historique) jusqu'à son anonymisation, avec son
+        // téléphone et son e-mail : sans cela, réintégrer quelqu'un sous un autre rôle était impossible.
+        $returning = $this->returningMember($request->user()->company, $validated);
+
+        if (! $returning && ($errors = $this->identifierErrors($validated))) {
             return back()->withErrors($errors)->withInput();
         }
 
@@ -148,7 +153,7 @@ class PersonnelController extends Controller
             return back()->withErrors(['role' => $message])->withInput();
         }
 
-        $member = $request->user()->company->users()->create([
+        $attributes = [
             'name' => $validated['name'],
             'phone' => $validated['phone'] ?? null,
             'email' => isset($validated['email']) ? strtolower($validated['email']) : null,
@@ -156,15 +161,31 @@ class PersonnelController extends Controller
             'password' => Hash::make($validated['password']),
             'status' => AccountStatus::Active,
             'must_change_password' => true,
-        ]);
+        ];
 
-        // Envoyer l'email de vérification si le membre a une adresse email
-        if ($member->email !== null) {
+        if ($returning) {
+            $previousEmail = $returning->email;
+            $returning->restore();
+            $returning->fill($attributes);
+            // Nouvelle adresse : à vérifier de nouveau
+            if ($returning->email !== $previousEmail) {
+                $returning->email_verified_at = null;
+            }
+            $returning->save();
+            $member = $returning;
+        } else {
+            $member = $request->user()->company->users()->create($attributes);
+        }
+
+        // Envoyer l'email de vérification si le membre a une adresse email non vérifiée
+        if ($member->email !== null && ! $member->hasVerifiedEmail()) {
             $member->sendEmailVerificationNotification();
         }
 
         return redirect()->route('personnel.index')
-            ->with('success', 'Membre du personnel ajouté.');
+            ->with('success', $returning
+                ? "Compte de {$member->name} réactivé avec son nouveau rôle. Son historique est conservé."
+                : 'Membre du personnel ajouté.');
     }
 
     public function show(Request $request, User $personnel): Response
@@ -367,6 +388,32 @@ class PersonnelController extends Controller
      * @param  array<string, mixed>  $validated
      * @return array<string, string>
      */
+    /**
+     * Le compte supprimé de cette entreprise qui porte ces identifiants, s'il est le seul à les porter.
+     * Null si aucun, s'il est encore actif, s'il appartient à une autre entreprise, ou si téléphone et
+     * e-mail désignent deux comptes différents (le formulaire signale alors le conflit).
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private function returningMember(Company $company, array $validated): ?User
+    {
+        $phone = PhoneNumber::normalize($validated['phone'] ?? null);
+        $email = isset($validated['email']) ? strtolower($validated['email']) : null;
+
+        $matches = User::withTrashed()
+            ->where(fn ($q) => $q
+                ->when($phone !== null, fn ($w) => $w->orWhere('phone', $phone))
+                ->when($email !== null, fn ($w) => $w->orWhere('email', $email)))
+            ->get();
+
+        $candidate = $matches->first();
+
+        return $matches->count() === 1 && $candidate->trashed() && $candidate->company_id === $company->id
+            && $candidate->anonymized_at === null
+            ? $candidate
+            : null;
+    }
+
     private function identifierErrors(array $validated, ?User $ignore = null): array
     {
         $taken = fn (string $column, ?string $value) => $value !== null && User::withTrashed()

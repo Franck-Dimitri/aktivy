@@ -81,6 +81,35 @@ class CoManagersTest extends TestCase
         $this->assertNull(User::where('email', 'x@example.test')->first());
     }
 
+    public function test_a_deleted_member_comes_back_as_co_manager_with_the_same_identifiers()
+    {
+        $former = User::factory()->create(['company_id' => $this->company->id, 'role' => 'supervisor', 'phone' => '+237656879754', 'email' => 'cedrick@example.test']);
+        $this->actingAs($this->owner)->delete("/personnel/{$former->uuid}");
+        $this->assertSoftDeleted($former);
+
+        $this->actingAs($this->owner)->post('/personnel', [
+            'name' => 'Cedrick Tchokote', 'phone' => '656879754', 'email' => 'cedrick@example.test', 'role' => 'company_admin',
+            'password' => 'Kaliss@2026', 'password_confirmation' => 'Kaliss@2026',
+        ])->assertSessionHasNoErrors()->assertSessionHas('success');
+
+        $back = $former->fresh();
+        $this->assertFalse($back->trashed());
+        $this->assertSame(Role::CompanyAdmin, $back->role);
+        $this->assertSame('Cedrick Tchokote', $back->name);
+        $this->assertTrue($back->must_change_password);
+        $this->assertSame(1, User::withTrashed()->where('email', 'cedrick@example.test')->count());
+    }
+
+    public function test_a_deleted_account_of_another_company_is_never_reused()
+    {
+        $elsewhere = User::factory()->create(['company_id' => Company::factory()->create()->id, 'role' => 'supervisor', 'email' => 'autre@example.test']);
+        $elsewhere->delete();
+
+        $this->addManager('autre@example.test')->assertSessionHasErrors('email');
+
+        $this->assertTrue($elsewhere->fresh()->trashed());
+    }
+
     public function test_the_last_manager_can_not_delete_the_account_but_a_co_manager_can()
     {
         $this->assertNotNull($this->owner->selfDeletionBlocker());

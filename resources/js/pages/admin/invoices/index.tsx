@@ -309,6 +309,7 @@ export default function AdminInvoices({
                                                     {packSummary(
                                                         i.extra_packs,
                                                         i.supervisor_packs ?? 0,
+                                                        i.commercial_packs ?? 0,
                                                     ) && (
                                                         <span className="text-slate-500">
                                                             {' '}
@@ -316,6 +317,8 @@ export default function AdminInvoices({
                                                             {packSummary(
                                                                 i.extra_packs,
                                                                 i.supervisor_packs ??
+                                                                    0,
+                                                                i.commercial_packs ??
                                                                     0,
                                                             )}
                                                         </span>

@@ -103,6 +103,9 @@ export default function PricingPage({
                             par mois, +{pricing.packs.supervisors.supervisors}{' '}
                             superviseur pour{' '}
                             {formatNumber(pricing.packs.supervisors.price)} FCFA
+                            par mois, +{pricing.packs.commercials.commercials}{' '}
+                            commercial pour{' '}
+                            {formatNumber(pricing.packs.commercials.price)} FCFA
                             par mois.
                         </p>
                     </div>

@@ -13,7 +13,10 @@ import {
  */
 type ControlKind = Extract<
     OutboxKind,
-    'control_checkin' | 'control_sheet' | 'control_checkout'
+    | 'control_checkin'
+    | 'control_sheet'
+    | 'control_inventory'
+    | 'control_checkout'
 >;
 
 export async function sendControl(op: {
@@ -59,6 +62,7 @@ export type CurrentVisit = {
     site_id: number;
     checked_in: string;
     controls: { hostess_id: number; presence: string; rating: number | null }[];
+    inventory?: { products: number; gaps: number } | null;
 };
 
 /** Visite en cours : celle du serveur, complétée par ce qui attend encore sur le téléphone. */

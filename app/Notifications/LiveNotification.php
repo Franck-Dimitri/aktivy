@@ -13,6 +13,8 @@ use App\Models\EventPack;
 use App\Models\HostessControl;
 use App\Models\PurchaseOrder;
 use App\Models\SiteProduct;
+use App\Models\StockCount;
+use App\Models\StockCountLine;
 use App\Models\User;
 use App\Models\Visit;
 use App\Support\CheckinPlace;
@@ -97,6 +99,19 @@ class LiveNotification extends TextNotification
                 ? "{$who} n’était pas là au passage de {$control->controller?->name}."
                 : "{$who} a reçu {$control->rating} sur 5 de {$control->controller?->name}.",
             'controls.index');
+    }
+
+    /** Pour les responsables du site : gros écarts trouvés à l'inventaire d'un commercial. */
+    public static function stockCountAlert(StockCount $count): self
+    {
+        $lines = $count->lines->filter(fn (StockCountLine $l) => $l->isAlarming())->sortBy('gap')->values();
+        $first = $lines->take(2)->map(fn (StockCountLine $l) => "{$l->product_name} ".($l->gap > 0 ? '+' : '−').abs($l->gap))->join(', ');
+        $more = $lines->count() - 2;
+
+        return new self('stock_count_alert', 'stock',
+            "Écart d’inventaire · {$count->site?->name}",
+            "{$count->counter?->name} a compté : {$first}".($more > 0 ? " et {$more} autre".($more > 1 ? 's' : '') : '').'.',
+            'controls.inventories');
     }
 
     public static function purchaseOrderPhoto(PurchaseOrder $order, User $hostess): self
@@ -246,10 +261,11 @@ class LiveNotification extends TextNotification
             'company.subscription');
     }
 
-    public static function planChanged(string $plan, ?string $endsOn, bool $trial, int $packs = 0, int $supervisorPacks = 0): self
+    public static function planChanged(string $plan, ?string $endsOn, bool $trial, int $packs = 0, int $supervisorPacks = 0, int $commercialPacks = 0): self
     {
         $extras = array_filter([
             $packs ? "{$packs} pack".($packs > 1 ? 's' : '').' hôtesses (+'.Plan::packHostesses().' hôtesses / +'.Plan::packSites().' points de vente)' : null,
+            $commercialPacks ? "{$commercialPacks} pack".($commercialPacks > 1 ? 's' : '').' commercial' : null,
             $supervisorPacks ? "{$supervisorPacks} pack".($supervisorPacks > 1 ? 's' : '').' superviseur' : null,
         ]);
 

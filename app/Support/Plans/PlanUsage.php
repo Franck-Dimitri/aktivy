@@ -84,6 +84,10 @@ class PlanUsage
             return $text.' Ajoutez un pack de '.Plan::packHostesses().' hôtesses et '.Plan::packSites()." points de vente, ou passez à {$nextLabel} : contactez-nous.";
         }
 
+        if ($key === 'commercials' && $plan->acceptsCommercialPacks()) {
+            return $text." Ajoutez un pack commercial, ou passez à {$nextLabel} : contactez-nous.";
+        }
+
         if ($key === 'supervisors' && $plan->acceptsSupervisorPacks()) {
             return $text." Ajoutez un pack superviseur, ou passez à {$nextLabel} : contactez-nous.";
         }

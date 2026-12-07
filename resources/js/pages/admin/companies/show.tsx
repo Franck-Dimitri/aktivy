@@ -652,7 +652,7 @@ function PlanCard({
                 plan.days_left !== null && !plan.expired
                     ? ` · J-${plan.days_left}`
                     : ''
-            }${packSummary(plan.extra_packs, plan.supervisor_packs) ? ` · ${packSummary(plan.extra_packs, plan.supervisor_packs)}` : ''}`;
+            }${packSummary(plan.extra_packs, plan.supervisor_packs, plan.commercial_packs) ? ` · ${packSummary(plan.extra_packs, plan.supervisor_packs, plan.commercial_packs)}` : ''}`;
 
     return (
         <section className={card}>
@@ -1375,6 +1375,7 @@ export default function AdminCompanyShow({
                     currentPlan={plan.subscribed_key}
                     currentPacks={plan.extra_packs}
                     currentSupervisorPacks={plan.supervisor_packs}
+                    currentCommercialPacks={plan.commercial_packs}
                     onClose={() => setPaying(false)}
                 />
             )}

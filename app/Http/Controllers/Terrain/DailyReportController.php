@@ -68,6 +68,7 @@ class DailyReportController extends Controller
 
         $report->setRelation('visit', $visit);
         $restocked = ReportSales::restocked($report, $report->lines);
+        $counted = ReportSales::counted($report, $report->lines);
 
         return Inertia::render('terrain/report', [
             'visit' => [
@@ -98,7 +99,9 @@ class DailyReportController extends Controller
                 'photos' => $report->photos()->oldest()->get()->map(fn ($p) => $p->toView() + ['uuid' => $p->uuid]),
                 'max_photos' => DailyReportPhoto::maxFor($report->company),
                 'lines' => $report->lines->map(fn ($l) => [
-                    'restocked' => $restocked[$l->id] ?? 0,
+                    // Livraisons et inventaire du commercial : les deux changent le stock disponible
+                    'restocked' => ($restocked[$l->id] ?? 0) + ($counted[$l->id] ?? 0),
+                    'inventory' => $counted[$l->id] ?? 0,
                     'stock_gap' => $l->stock_gap,
                     'gap_reason' => $l->gap_reason,
                     'id' => $l->id,

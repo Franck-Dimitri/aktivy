@@ -1,5 +1,6 @@
 import { Head, usePage } from '@inertiajs/react';
 import {
+    Boxes,
     Camera,
     Check,
     CheckCircle2,
@@ -29,6 +30,10 @@ import {
     type ReactNode,
 } from 'react';
 import { toast } from 'sonner';
+import {
+    InventoryForm,
+    type CountProduct,
+} from '@/components/commercial/inventory-form';
 import { buttonClass } from '@/components/page/buttons';
 import { LiveDot } from '@/components/page/dashboard-widgets';
 import { EmptyState } from '@/components/page/empty-state';
@@ -51,9 +56,14 @@ import { newUuid } from '@/lib/outbox';
 import { useSyncState } from '@/lib/sync';
 import { cn } from '@/lib/utils';
 import { home } from '@/routes/commercial';
-import { checkout, sheet, store } from '@/routes/commercial/visits';
+import { checkout, inventory, sheet, store } from '@/routes/commercial/visits';
 
-type Hostess = { id: number; name: string; checked_in: string | null };
+type Hostess = {
+    id: number;
+    name: string;
+    checked_in: string | null;
+    report_sent?: boolean;
+};
 
 type Site = {
     id: number;
@@ -63,6 +73,7 @@ type Site = {
     days_since: number | null;
     overdue: boolean;
     hostesses: Hostess[];
+    products?: CountProduct[];
 };
 
 type Props = {
@@ -692,6 +703,7 @@ export default function CommercialHome({ sites, current, today_count }: Props) {
         if (visitUuid) setVisitOpen(true);
     }, [visitUuid]);
     const [checking, setChecking] = useState<Hostess | null>(null);
+    const [counting, setCounting] = useState(false);
     const [q, setQ] = useState('');
     const [filter, setFilter] = useState<Filter>('all');
     const overdue = sites.filter((s) => s.overdue).length;
@@ -768,6 +780,11 @@ export default function CommercialHome({ sites, current, today_count }: Props) {
         const checked = team.filter((h) => done.has(h.id)).length;
         const progress = team.length > 0 ? (checked / team.length) * 100 : 0;
         const missing = team.filter((h) => !done.has(h.id));
+        const products = site?.products ?? [];
+        const inventoryWaiting = pending.some(
+            (op) => op.kind === 'control_inventory' && op.visit === visit.uuid,
+        );
+        const counted = Boolean(visit.inventory) || inventoryWaiting;
         const finishButton = (className?: string) => (
             <button
                 type="button"
@@ -808,6 +825,29 @@ export default function CommercialHome({ sites, current, today_count }: Props) {
                         }}
                     />
                 )}
+                {counting && (
+                    <InventoryForm
+                        visit={visit.uuid}
+                        siteName={site?.name ?? ''}
+                        products={products}
+                        // Ventes du jour pas encore dans un rapport : à déduire du stock attendu
+                        askSold={team.some((h) => !h.report_sent)}
+                        onCancel={() => setCounting(false)}
+                        onSave={async (body) => {
+                            await sendControl({
+                                userId,
+                                kind: 'control_inventory',
+                                visit: visit.uuid,
+                                method: 'post',
+                                url: inventory(visit.uuid).url,
+                                body: { ...body, ...offlineTime('counted_at') },
+                                siteName: site?.name ?? '',
+                            });
+                            keptOffline('Inventaire');
+                            setCounting(false);
+                        }}
+                    />
+                )}
                 {confirming && (
                     <FinishConfirm
                         missing={missing}
@@ -821,7 +861,7 @@ export default function CommercialHome({ sites, current, today_count }: Props) {
                     />
                 )}
 
-                {visitOpen && !checking && !confirming && (
+                {visitOpen && !checking && !counting && !confirming && (
                     <Modal
                         // Fermer ne termine rien : la visite se réduit en bandeau au-dessus de la tournée
                         onClose={() => setVisitOpen(false)}
@@ -959,6 +999,46 @@ export default function CommercialHome({ sites, current, today_count }: Props) {
                                         </ul>
                                     )}
                                 </div>
+
+                                {products.length > 0 && (
+                                    <div className="flex items-center gap-3 border-t border-slate-100 px-6 py-4">
+                                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                                            <Boxes className="size-5" />
+                                        </span>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-sm font-semibold text-ink">
+                                                Inventaire
+                                            </p>
+                                            <p className="mt-0.5 text-xs text-slate-500">
+                                                {inventoryWaiting
+                                                    ? 'Compté, en attente d’envoi'
+                                                    : visit.inventory
+                                                      ? `${plural(visit.inventory.products, 'produit')} compté${visit.inventory.products > 1 ? 's' : ''}, ${plural(visit.inventory.gaps, 'écart')}`
+                                                      : `${plural(products.length, 'produit')} à compter`}
+                                            </p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setCounting(true)}
+                                            className={cn(
+                                                buttonClass(
+                                                    counted
+                                                        ? 'secondary'
+                                                        : 'primary',
+                                                    'sm',
+                                                ),
+                                                'shrink-0',
+                                            )}
+                                        >
+                                            {counted ? (
+                                                <RotateCcw />
+                                            ) : (
+                                                <Boxes />
+                                            )}
+                                            {counted ? 'Recompter' : 'Compter'}
+                                        </button>
+                                    </div>
+                                )}
                             </div>
 
                             {/* Pied : rappel des fiches manquantes, réduire ou terminer */}

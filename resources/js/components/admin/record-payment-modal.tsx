@@ -21,6 +21,7 @@ export type PlanOption = {
     price: number;
     accepts_packs: boolean;
     accepts_supervisor_packs: boolean;
+    accepts_commercial_packs: boolean;
 };
 
 // Date locale : toISOString donnerait la veille entre minuit et 1 h au Cameroun (UTC+1)
@@ -45,6 +46,7 @@ export function RecordPaymentModal({
     currentPlan,
     currentPacks = 0,
     currentSupervisorPacks = 0,
+    currentCommercialPacks = 0,
     onClose,
 }: {
     company: { uuid: string; name: string };
@@ -54,6 +56,7 @@ export function RecordPaymentModal({
     currentPlan?: string;
     currentPacks?: number;
     currentSupervisorPacks?: number;
+    currentCommercialPacks?: number;
     onClose: () => void;
 }) {
     const paid = plans.filter((p) => p.key !== 'starter');
@@ -65,11 +68,15 @@ export function RecordPaymentModal({
         p: PlanOption,
         hostessPacks: number,
         supervisorPacks: number,
+        commercialPacks: number,
     ) =>
         p.price +
         (p.accepts_packs ? hostessPacks * packs.hostesses.price : 0) +
         (p.accepts_supervisor_packs
             ? supervisorPacks * packs.supervisors.price
+            : 0) +
+        (p.accepts_commercial_packs
+            ? commercialPacks * packs.commercials.price
             : 0);
 
     /** Montant proposé : forfait et packs, multipliés par le nombre de mois (10 mois payés pour 12 à l'année). */
@@ -77,12 +84,13 @@ export function RecordPaymentModal({
         planKey: string,
         hostessPacks: number,
         supervisorPacks: number,
+        commercialPacks: number,
         periodMonths: number,
     ) => {
         const p = paid.find((x) => x.key === planKey) ?? paid[0];
 
         return String(
-            perMonth(p, hostessPacks, supervisorPacks) *
+            perMonth(p, hostessPacks, supervisorPacks, commercialPacks) *
                 (periodMonths === 12 ? 10 : periodMonths),
         );
     };
@@ -91,10 +99,12 @@ export function RecordPaymentModal({
         plan: initialPlan.key,
         extra_packs: currentPacks,
         supervisor_packs: currentSupervisorPacks,
+        commercial_packs: currentCommercialPacks,
         amount: suggest(
             initialPlan.key,
             currentPacks,
             currentSupervisorPacks,
+            currentCommercialPacks,
             1,
         ),
         method: methods[0]?.key ?? 'orange_money',
@@ -105,7 +115,12 @@ export function RecordPaymentModal({
     });
 
     const plan = paid.find((p) => p.key === data.plan) ?? paid[0];
-    const monthly = perMonth(plan, data.extra_packs, data.supervisor_packs);
+    const monthly = perMonth(
+        plan,
+        data.extra_packs,
+        data.supervisor_packs,
+        data.commercial_packs,
+    );
 
     const packCount = (value: string) =>
         Math.min(50, Math.max(0, Number(value) || 0));
@@ -146,6 +161,7 @@ export function RecordPaymentModal({
                                         e.target.value,
                                         d.extra_packs,
                                         d.supervisor_packs,
+                                        d.commercial_packs,
                                         months,
                                     ),
                                 }))
@@ -161,7 +177,7 @@ export function RecordPaymentModal({
                         </SelectInput>
                     </Field>
 
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid gap-4 sm:grid-cols-3">
                         <Field
                             label={`Packs hôtesses (+${packs.hostesses.hostesses} / +${packs.hostesses.sites})`}
                             htmlFor="p-packs"
@@ -183,6 +199,7 @@ export function RecordPaymentModal({
                                             d.plan,
                                             count,
                                             d.supervisor_packs,
+                                            d.commercial_packs,
                                             months,
                                         ),
                                     }));
@@ -220,11 +237,50 @@ export function RecordPaymentModal({
                                             d.plan,
                                             d.extra_packs,
                                             count,
+                                            d.commercial_packs,
                                             months,
                                         ),
                                     }));
                                 }}
                                 error={errors.supervisor_packs}
+                            />
+                        </Field>
+                        <Field
+                            label={`Packs commercial (+${packs.commercials.commercials})`}
+                            htmlFor="p-com-packs"
+                            hint={
+                                plan.accepts_commercial_packs
+                                    ? `${formatNumber(packs.commercials.price)} FCFA / mois chacun`
+                                    : 'Commerciaux illimités dans ce forfait'
+                            }
+                            error={errors.commercial_packs}
+                        >
+                            <TextInput
+                                id="p-com-packs"
+                                type="number"
+                                min={0}
+                                max={50}
+                                disabled={!plan.accepts_commercial_packs}
+                                value={
+                                    plan.accepts_commercial_packs
+                                        ? data.commercial_packs
+                                        : 0
+                                }
+                                onChange={(e) => {
+                                    const count = packCount(e.target.value);
+                                    setData((d) => ({
+                                        ...d,
+                                        commercial_packs: count,
+                                        amount: suggest(
+                                            d.plan,
+                                            d.extra_packs,
+                                            d.supervisor_packs,
+                                            count,
+                                            months,
+                                        ),
+                                    }));
+                                }}
+                                error={errors.commercial_packs}
                             />
                         </Field>
                     </div>
@@ -266,6 +322,7 @@ export function RecordPaymentModal({
                                                 d.plan,
                                                 d.extra_packs,
                                                 d.supervisor_packs,
+                                                d.commercial_packs,
                                                 m,
                                             ),
                                         }));

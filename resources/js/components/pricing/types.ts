@@ -32,6 +32,7 @@ export type Pricing = {
     packs: {
         hostesses: { price: number; hostesses: number; sites: number };
         supervisors: { price: number; supervisors: number };
+        commercials: { price: number; commercials: number };
     };
     features: PricingFeature[];
     annual_months: number;

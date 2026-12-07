@@ -28,6 +28,7 @@ type Visit = {
     status: 'in_progress' | 'completed' | 'incomplete';
     off_site: boolean;
     controls: Control[];
+    inventory: { products: number; gaps: number } | null;
 };
 
 type Totals = {
@@ -244,6 +245,22 @@ export default function CommercialVisits({
                                                 ) : (
                                                     <p className="mt-2 text-xs text-slate-400">
                                                         Aucune fiche remplie
+                                                    </p>
+                                                )}
+                                                {v.inventory && (
+                                                    <p className="mt-2 text-xs text-slate-500">
+                                                        Inventaire :{' '}
+                                                        {v.inventory.products}{' '}
+                                                        produit
+                                                        {v.inventory.products >
+                                                        1
+                                                            ? 's'
+                                                            : ''}
+                                                        , {v.inventory.gaps}{' '}
+                                                        écart
+                                                        {v.inventory.gaps > 1
+                                                            ? 's'
+                                                            : ''}
                                                     </p>
                                                 )}
                                             </div>

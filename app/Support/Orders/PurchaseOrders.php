@@ -197,10 +197,19 @@ class PurchaseOrders
         }
     }
 
-    /** Sans réponse de l'hôtesse : le bon part avec les quantités proposées. Null si plus rien ne manque. */
-    public static function sendAutomatically(PurchaseOrder $order): ?PurchaseOrder
+    /** Demande d'un commercial après son inventaire : le bon part aussitôt en son nom, avec les quantités proposées. */
+    public static function requestNow(Company $company, Site $site, User $by): ?PurchaseOrder
     {
-        return DB::transaction(function () use ($order) {
+        $order = self::request($company, $site, CarbonImmutable::now())
+            ?? PurchaseOrder::where('company_id', $company->id)->where('site_id', $site->id)->where('status', PurchaseOrder::PENDING)->first();
+
+        return $order ? self::sendAutomatically($order, $by, 'Demandé après l’inventaire.') : null;
+    }
+
+    /** Sans réponse de l'hôtesse : le bon part avec les quantités proposées. Null si plus rien ne manque. */
+    public static function sendAutomatically(PurchaseOrder $order, ?User $by = null, ?string $notes = null): ?PurchaseOrder
+    {
+        return DB::transaction(function () use ($order, $by, $notes) {
             $locked = PurchaseOrder::whereKey($order->id)->lockForUpdate()->first();
             if (! $locked || $locked->status !== PurchaseOrder::PENDING) {
                 return null;
@@ -224,7 +233,7 @@ class PurchaseOrders
                 return null;
             }
 
-            return self::send($locked, null, null);
+            return self::send($locked, $by, $notes);
         });
     }
 

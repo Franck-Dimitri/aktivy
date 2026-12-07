@@ -80,7 +80,11 @@ export default function CompanySubscription({
     paymentsCount = 0,
     client,
 }: Props) {
-    const activePacks = packSummary(plan.extra_packs, plan.supervisor_packs);
+    const activePacks = packSummary(
+        plan.extra_packs,
+        plan.supervisor_packs,
+        plan.commercial_packs,
+    );
     const [preview, setPreview] = useState<InvoiceItem | null>(null);
     const summary = plan.expired
         ? `Votre forfait ${plan.subscribed_label} a pris fin le ${plan.ends_on}. Votre entreprise est passée en Motriks Starter : vos données sont conservées.`
@@ -399,7 +403,7 @@ export default function CompanySubscription({
                         </div>
 
                         {/* Packs d'extension : à ajouter à un forfait payant, sans en changer */}
-                        <div className="mt-4 grid gap-px overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-200/80 sm:grid-cols-2">
+                        <div className="mt-4 grid gap-px overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-200/80 lg:grid-cols-3">
                             <div className="flex items-start gap-3 bg-slate-50/60 px-5 py-4 text-sm text-slate-600">
                                 <PackagePlus className="mt-0.5 size-5 shrink-0 text-motriks-deep" />
                                 <p>
@@ -425,6 +429,21 @@ export default function CompanySubscription({
                                     superviseur pour{' '}
                                     <span className="font-semibold text-ink tabular-nums">
                                         {formatNumber(packs.supervisors.price)}{' '}
+                                        FCFA
+                                    </span>{' '}
+                                    par mois, en Pro et Business.
+                                </p>
+                            </div>
+                            <div className="flex items-start gap-3 bg-slate-50/60 px-5 py-4 text-sm text-slate-600">
+                                <PackagePlus className="mt-0.5 size-5 shrink-0 text-motriks-deep" />
+                                <p>
+                                    <span className="font-semibold text-ink">
+                                        Pack commercial
+                                    </span>{' '}
+                                    : +{packs.commercials.commercials}{' '}
+                                    commercial pour{' '}
+                                    <span className="font-semibold text-ink tabular-nums">
+                                        {formatNumber(packs.commercials.price)}{' '}
                                         FCFA
                                     </span>{' '}
                                     par mois, en Pro et Business.

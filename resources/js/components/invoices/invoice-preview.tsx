@@ -32,6 +32,7 @@ export type InvoiceItem = {
     plan: string | null;
     extra_packs?: number;
     supervisor_packs?: number;
+    commercial_packs?: number;
     paid_at: string;
     period_start?: string | null;
     period_end: string | null;

@@ -28,6 +28,7 @@ use App\Http\Controllers\Company\SiteController;
 use App\Http\Controllers\Company\SiteInventoryController;
 use App\Http\Controllers\Company\SitePhotoController;
 use App\Http\Controllers\Company\StockAlertController;
+use App\Http\Controllers\Company\StockCountController;
 use App\Http\Controllers\Company\SubscriptionController;
 use App\Http\Controllers\Company\TicketController;
 use App\Http\Controllers\Company\WeeklyTargetController;
@@ -46,6 +47,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             // Contrôles des commerciaux : notes, absences, photos
             Route::get('controles', [HostessControlController::class, 'index'])->middleware(EnsureModuleIsActive::using(Module::Terrain))->name('controls.index');
 
+            Route::get('controles/inventaires', [StockCountController::class, 'index'])->middleware([EnsureModuleIsActive::using(Module::Terrain), EnsureModuleIsActive::using(Module::Stocks)])->name('controls.inventories');
             // Plans d'action hebdomadaires des commerciaux (gérant et superviseurs)
             Route::get('plans-action', [ActionPlanController::class, 'index'])
                 ->middleware([EnsureUserHasRole::using(Role::CompanyAdmin, Role::Supervisor), EnsureModuleIsActive::using(Module::Terrain)])

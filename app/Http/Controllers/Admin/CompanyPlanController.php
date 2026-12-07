@@ -44,6 +44,7 @@ class CompanyPlanController extends Controller
             'trial' => ['boolean'],
             'extra_packs' => ['nullable', 'integer', 'min:0', 'max:50'],
             'supervisor_packs' => ['nullable', 'integer', 'min:0', 'max:50'],
+            'commercial_packs' => ['nullable', 'integer', 'min:0', 'max:50'],
         ], ['ends_on.after_or_equal' => 'La date de fin doit être aujourd’hui ou plus tard.']);
 
         $plan = Plan::from($data['plan']);
@@ -59,6 +60,7 @@ class CompanyPlanController extends Controller
             'trial' => (bool) $company->plan_trial,
             'extra_packs' => (int) $company->plan_extra_packs,
             'supervisor_packs' => (int) $company->plan_supervisor_packs,
+            'commercial_packs' => (int) $company->plan_commercial_packs,
         ];
 
         $company->setPlan(
@@ -67,6 +69,7 @@ class CompanyPlanController extends Controller
             $trial,
             (int) ($data['extra_packs'] ?? 0),
             (int) ($data['supervisor_packs'] ?? 0),
+            (int) ($data['commercial_packs'] ?? 0),
         );
 
         AuditLog::record('plan.changed', $company, $old, [
@@ -75,6 +78,7 @@ class CompanyPlanController extends Controller
             'trial' => (bool) $company->plan_trial,
             'extra_packs' => (int) $company->plan_extra_packs,
             'supervisor_packs' => (int) $company->plan_supervisor_packs,
+            'commercial_packs' => (int) $company->plan_commercial_packs,
         ]);
 
         self::notifyManagers($company, LiveNotification::planChanged(
@@ -83,6 +87,7 @@ class CompanyPlanController extends Controller
             (bool) $company->plan_trial,
             (int) $company->plan_extra_packs,
             (int) $company->plan_supervisor_packs,
+            (int) $company->plan_commercial_packs,
         ));
 
         return back()->with('success', "« {$company->name} » est en {$plan->label()}.");

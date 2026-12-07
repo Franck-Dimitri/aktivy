@@ -83,6 +83,9 @@ final class InvoiceDocument
             $payment->supervisor_packs > 0
                 ? $payment->supervisor_packs.' pack'.($payment->supervisor_packs > 1 ? 's' : '').' superviseur (+'.Plan::supervisorPackSupervisors().' superviseur chacun)'
                 : null,
+            $payment->commercial_packs > 0
+                ? $payment->commercial_packs.' pack'.($payment->commercial_packs > 1 ? 's' : '').' commercial (+'.Plan::commercialPackCommercials().' commercial chacun)'
+                : null,
             $payment->notes,
         ]));
 

@@ -132,6 +132,7 @@ class CheckoutController extends Controller
             'billing' => $quote['billing'],
             'extra_packs' => $quote['extra_packs'],
             'supervisor_packs' => $quote['supervisor_packs'],
+            'commercial_packs' => $quote['commercial_packs'],
             'amount' => $quote['amount'],
             'currency' => 'XAF',
             'details' => ['kind' => $quote['kind'], 'lines' => $quote['lines'], 'credit' => $quote['credit']],

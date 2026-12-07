@@ -20,6 +20,8 @@ export type ReportLine = {
     pack_units: number;
     /** Unités livrées pendant le service : elles s'ajoutent au stock d'ouverture. */
     restocked: number;
+    /** Part de « restocked » due à l'inventaire d'un commercial (absent d'un rapport gardé sur le téléphone). */
+    inventory?: number;
     stock_gap: number;
     gap_reason: string | null;
     closing_stock: number;

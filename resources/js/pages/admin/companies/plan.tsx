@@ -36,6 +36,7 @@ export type CatalogPlan = {
     highlights: string[];
     accepts_packs: boolean;
     accepts_supervisor_packs: boolean;
+    accepts_commercial_packs: boolean;
 };
 
 type Props = {
@@ -76,6 +77,7 @@ const USAGE: { key: keyof PlanState['usage']; label: string }[] = [
     { key: 'hostesses', label: 'Hôtesses' },
     { key: 'sites', label: 'Points de vente' },
     { key: 'supervisors', label: 'Superviseurs' },
+    { key: 'commercials', label: 'Commerciaux' },
     { key: 'events_per_month', label: 'Événements ce mois-ci' },
 ];
 
@@ -181,6 +183,7 @@ export default function AdminCompanyPlan({
         trial: plan.trial,
         extra_packs: plan.extra_packs,
         supervisor_packs: plan.supervisor_packs,
+        commercial_packs: plan.commercial_packs,
     });
 
     const selected = plans.find((p) => p.key === data.plan) ?? plans[0];
@@ -190,10 +193,14 @@ export default function AdminCompanyPlan({
     const supervisorPacks = selected.accepts_supervisor_packs
         ? data.supervisor_packs
         : 0;
+    const commercialPacks = selected.accepts_commercial_packs
+        ? data.commercial_packs
+        : 0;
     const monthly =
         selected.price +
         hostessPacks * packs.hostesses.price +
-        supervisorPacks * packs.supervisors.price;
+        supervisorPacks * packs.supervisors.price +
+        commercialPacks * packs.commercials.price;
     const activePreset = PRESETS.find((p) => p.value() === data.ends_on)?.label;
 
     const unchanged =
@@ -201,13 +208,15 @@ export default function AdminCompanyPlan({
         data.ends_on === (plan.ends_on_iso ?? '') &&
         data.trial === plan.trial &&
         hostessPacks === plan.extra_packs &&
-        supervisorPacks === plan.supervisor_packs;
+        supervisorPacks === plan.supervisor_packs &&
+        commercialPacks === plan.commercial_packs;
 
     // Ce que les packs ajoutent aux limites du forfait choisi
     const extra: Partial<Record<keyof PlanState['usage'], number>> = {
         hostesses: hostessPacks * packs.hostesses.hostesses,
         sites: hostessPacks * packs.hostesses.sites,
         supervisors: supervisorPacks * packs.supervisors.supervisors,
+        commercials: commercialPacks * packs.commercials.commercials,
     };
 
     // Utilisation actuelle face aux limites du forfait choisi (packs compris)
@@ -230,6 +239,9 @@ export default function AdminCompanyPlan({
             trial: p.key === 'starter' ? false : d.trial,
             ends_on: p.key === 'starter' ? '' : d.ends_on,
             extra_packs: p.accepts_packs ? d.extra_packs : 0,
+            commercial_packs: p.accepts_commercial_packs
+                ? d.commercial_packs
+                : 0,
             supervisor_packs: p.accepts_supervisor_packs
                 ? d.supervisor_packs
                 : 0,
@@ -246,8 +258,12 @@ export default function AdminCompanyPlan({
     const currentText = plan.expired
         ? `${plan.subscribed_label} terminé le ${plan.ends_on} : l’entreprise est en Starter.`
         : `${plan.label}${plan.trial ? ' (essai)' : ''}${plan.ends_on ? ` jusqu’au ${plan.ends_on}` : ''}${
-              packSummary(plan.extra_packs, plan.supervisor_packs)
-                  ? ` · ${packSummary(plan.extra_packs, plan.supervisor_packs)}`
+              packSummary(
+                  plan.extra_packs,
+                  plan.supervisor_packs,
+                  plan.commercial_packs,
+              )
+                  ? ` · ${packSummary(plan.extra_packs, plan.supervisor_packs, plan.commercial_packs)}`
                   : ''
           }`;
 
@@ -487,6 +503,27 @@ export default function AdminCompanyPlan({
                                             forfait : pas de pack superviseur.
                                         </p>
                                     )}
+                                    {selected.accepts_commercial_packs && (
+                                        <div className="pt-4">
+                                            <PackCounter
+                                                label="Pack commercial"
+                                                price={packs.commercials.price}
+                                                value={data.commercial_packs}
+                                                onChange={(v) =>
+                                                    setData(
+                                                        'commercial_packs',
+                                                        v,
+                                                    )
+                                                }
+                                                effect={`+${commercialPacks * packs.commercials.commercials} commercia${commercialPacks * packs.commercials.commercials > 1 ? 'ux' : 'l'}`}
+                                            />
+                                            {errors.commercial_packs && (
+                                                <p className="mt-2 text-sm text-red-600">
+                                                    {errors.commercial_packs}
+                                                </p>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                             </Step>
                         )}
@@ -549,6 +586,16 @@ export default function AdminCompanyPlan({
                                         </dt>
                                         <dd className="text-ink tabular-nums">
                                             {supervisorPacks}
+                                        </dd>
+                                    </div>
+                                )}
+                                {selected.accepts_commercial_packs && (
+                                    <div className="flex justify-between gap-3">
+                                        <dt className="text-slate-500">
+                                            Packs commercial
+                                        </dt>
+                                        <dd className="text-ink tabular-nums">
+                                            {commercialPacks}
                                         </dd>
                                     </div>
                                 )}

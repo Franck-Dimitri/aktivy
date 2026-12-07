@@ -83,6 +83,7 @@ class SubscriptionController extends Controller
             'plan' => ['required', Rule::in(array_map(fn (Plan $p) => $p->value, array_filter(Plan::cases(), fn (Plan $p) => $p !== Plan::Starter)))],
             'extra_packs' => ['nullable', 'integer', 'min:0', 'max:50'],
             'supervisor_packs' => ['nullable', 'integer', 'min:0', 'max:50'],
+            'commercial_packs' => ['nullable', 'integer', 'min:0', 'max:50'],
             'period_end' => ['required', 'date', 'after_or_equal:paid_at', 'after_or_equal:today'],
             'notes' => ['nullable', 'string', 'max:500'],
         ], [
@@ -99,11 +100,12 @@ class SubscriptionController extends Controller
 
         $plan = Plan::from($data['plan']);
         $packs = $plan->acceptsPacks() ? (int) ($data['extra_packs'] ?? 0) : 0;
+        $commercialPacks = $plan->acceptsCommercialPacks() ? (int) ($data['commercial_packs'] ?? 0) : 0;
         $supervisorPacks = $plan->acceptsSupervisorPacks() ? (int) ($data['supervisor_packs'] ?? 0) : 0;
 
         // Double envoi du formulaire (double clic, réseau lent) : le même paiement n'est pas facturé deux fois.
         // Vérifié sous verrou, dans ActivateSubscription.
-        $payment = $activate->record($company, function () use ($company, $data, $plan, $packs, $supervisorPacks, $request) {
+        $payment = $activate->record($company, function () use ($company, $data, $plan, $packs, $supervisorPacks, $commercialPacks, $request) {
             $duplicate = SubscriptionPayment::where('company_id', $company->id)
                 ->where('amount', $data['amount'])
                 ->where('method', $data['method'])
@@ -118,6 +120,7 @@ class SubscriptionController extends Controller
                 'plan' => $plan,
                 'extra_packs' => $packs,
                 'supervisor_packs' => $supervisorPacks,
+                'commercial_packs' => $commercialPacks,
                 'reference' => $data['reference'] ?? null,
                 'paid_at' => $data['paid_at'],
                 'period_start' => $data['paid_at'],
@@ -164,7 +167,7 @@ class SubscriptionController extends Controller
 
     /**
      * @param  Collection<int, SubscriptionPayment>  $payments
-     * @return Collection<int, array{id: int, uuid: string, invoice_number: string, company_id: int, company_uuid: string|null, company: string|null, amount: int, currency: string, method: string, plan: string|null, extra_packs: int, supervisor_packs: int, reference: string|null, paid_at: string, period_start: string|null, period_end: string|null}>
+     * @return Collection<int, array{id: int, uuid: string, invoice_number: string, company_id: int, company_uuid: string|null, company: string|null, amount: int, currency: string, method: string, plan: string|null, extra_packs: int, supervisor_packs: int, commercial_packs: int, reference: string|null, paid_at: string, period_start: string|null, period_end: string|null}>
      */
     public static function payments(Collection $payments): Collection
     {
@@ -181,6 +184,7 @@ class SubscriptionController extends Controller
             'plan' => $p->plan?->label(),
             'extra_packs' => $p->extra_packs,
             'supervisor_packs' => $p->supervisor_packs,
+            'commercial_packs' => $p->commercial_packs,
             'reference' => $p->reference,
             'paid_at' => $p->paid_at->format('d/m/Y'),
             'period_start' => $p->period_start?->format('d/m/Y'),
@@ -188,7 +192,7 @@ class SubscriptionController extends Controller
         ]);
     }
 
-    /** @return list<array{key: string, label: string, price: int, accepts_packs: bool, accepts_supervisor_packs: bool}> */
+    /** @return list<array{key: string, label: string, price: int, accepts_packs: bool, accepts_supervisor_packs: bool, accepts_commercial_packs: bool}> */
     public static function planOptions(): array
     {
         return array_map(fn (Plan $p) => [
@@ -197,6 +201,7 @@ class SubscriptionController extends Controller
             'price' => $p->price(),
             'accepts_packs' => $p->acceptsPacks(),
             'accepts_supervisor_packs' => $p->acceptsSupervisorPacks(),
+            'accepts_commercial_packs' => $p->acceptsCommercialPacks(),
         ], Plan::cases());
     }
 
@@ -233,6 +238,7 @@ class SubscriptionController extends Controller
             'soon' => $state['days_left'] !== null && $state['days_left'] <= self::SOON_DAYS,
             'extra_packs' => $state['extra_packs'],
             'supervisor_packs' => $state['supervisor_packs'],
+            'commercial_packs' => $state['commercial_packs'],
             'monthly_price' => $state['monthly_price'],
             'can_remind' => $company->plan !== Plan::Starter && $company->plan_ends_on !== null,
             'last_paid' => $lastPaid ? Carbon::parse($lastPaid)->format('d/m/Y') : null,

@@ -52,9 +52,10 @@ class ActivateSubscription
                     'next_plan_months' => (int) $payment->period_start->diffInMonths($payment->period_end) ?: 1,
                     'next_extra_packs' => $payment->extra_packs,
                     'next_supervisor_packs' => $payment->supervisor_packs,
+                    'next_commercial_packs' => $payment->commercial_packs ?? 0,
                 ])->save();
             } else {
-                $company->setPlan($payment->plan, $payment->period_end, trial: false, extraPacks: $payment->extra_packs, supervisorPacks: $payment->supervisor_packs);
+                $company->setPlan($payment->plan, $payment->period_end, trial: false, extraPacks: $payment->extra_packs, supervisorPacks: $payment->supervisor_packs, commercialPacks: $payment->commercial_packs ?? 0);
             }
 
             AuditLog::record('subscription.payment_recorded', $company, new: [
@@ -64,6 +65,7 @@ class ActivateSubscription
                 'plan' => $payment->plan->value,
                 'extra_packs' => $payment->extra_packs,
                 'supervisor_packs' => $payment->supervisor_packs,
+                'commercial_packs' => $payment->commercial_packs ?? 0,
                 'period_end' => $payment->period_end->toDateString(),
             ]);
 
@@ -113,15 +115,15 @@ class ActivateSubscription
             $start = $recent ? CarbonImmutable::parse($company->plan_ends_on) : CarbonImmutable::today();
             $old = $company->plan;
             $company->setPlan($company->next_plan, $start->addMonthsNoOverflow($company->next_plan_months ?? 1), trial: false,
-                extraPacks: $company->next_extra_packs, supervisorPacks: $company->next_supervisor_packs);
-            $company->forceFill(['next_plan' => null, 'next_plan_months' => null, 'next_extra_packs' => 0, 'next_supervisor_packs' => 0])->save();
+                extraPacks: $company->next_extra_packs, supervisorPacks: $company->next_supervisor_packs, commercialPacks: $company->next_commercial_packs);
+            $company->forceFill(['next_plan' => null, 'next_plan_months' => null, 'next_extra_packs' => 0, 'next_supervisor_packs' => 0, 'next_commercial_packs' => 0])->save();
             AuditLog::record('plan.changed', $company, ['plan' => $old->value], ['plan' => $company->plan->value, 'ends_on' => $company->plan_ends_on->toDateString(), 'scheduled' => true]);
 
             return true;
         });
 
         if ($applied) {
-            CompanyPlanController::notifyManagers($company, LiveNotification::planChanged($company->plan->label(), $company->plan_ends_on->format('d/m/Y'), false, (int) $company->plan_extra_packs, (int) $company->plan_supervisor_packs));
+            CompanyPlanController::notifyManagers($company, LiveNotification::planChanged($company->plan->label(), $company->plan_ends_on->format('d/m/Y'), false, (int) $company->plan_extra_packs, (int) $company->plan_supervisor_packs, (int) $company->plan_commercial_packs));
         }
 
         return $applied;

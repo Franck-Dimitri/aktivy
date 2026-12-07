@@ -20,6 +20,8 @@ export type PlanState = {
     extra_packs: number;
     /** Packs superviseur (+1 superviseur) en vigueur. */
     supervisor_packs: number;
+    /** Packs commercial (+1 commercial) en vigueur. */
+    commercial_packs: number;
     monthly_price: number;
     limits: Record<string, number | null>;
     usage: {
@@ -36,12 +38,14 @@ export type PlanState = {
 export type PackCatalog = {
     hostesses: { price: number; hostesses: number; sites: number };
     supervisors: { price: number; supervisors: number };
+    commercials: { price: number; commercials: number };
 };
 
 /** « 2 packs hôtesses et 1 pack superviseur », ou null s'il n'y en a aucun. */
 export function packSummary(
     hostessPacks: number,
     supervisorPacks: number,
+    commercialPacks: number,
 ): string | null {
     const parts = [
         hostessPacks > 0
@@ -50,9 +54,14 @@ export function packSummary(
         supervisorPacks > 0
             ? `${supervisorPacks} pack${supervisorPacks > 1 ? 's' : ''} superviseur`
             : null,
+        commercialPacks > 0
+            ? `${commercialPacks} pack${commercialPacks > 1 ? 's' : ''} commercial`
+            : null,
     ].filter(Boolean);
 
-    return parts.length ? parts.join(' et ') : null;
+    return parts.length
+        ? parts.join(', ').replace(/, ([^,]*)$/, ' et $1')
+        : null;
 }
 
 /** Limites qui se comptent (le gérant est toujours inclus, les comptables ne sont pas limités). */

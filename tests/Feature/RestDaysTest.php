@@ -38,6 +38,8 @@ class RestDaysTest extends TestCase
 
         $this->manager = User::factory()->create();
         $this->hostess = User::factory()->fieldAgent()->create(['company_id' => $this->manager->company_id, 'name' => 'Awa']);
+        // Sans jour de repos au départ : chaque test fixe les siens (une nouvelle hôtesse a le lundi d'office)
+        $this->hostess->forceFill(['rest_days' => null])->saveQuietly();
 
         $this->site = $this->manager->company->sites()->create(['name' => 'Kalis Akwa', 'type' => 'autre', 'city' => 'Douala', 'created_by' => $this->manager->id]);
         $product = $this->manager->company->products()->create(['name' => 'Savon', 'unit' => 'pièce', 'price' => 500]);
@@ -209,6 +211,22 @@ class RestDaysTest extends TestCase
     public function test_the_deployment_command_refuses_an_unknown_company()
     {
         $this->artisan('motriks:repos-lundi', ['--entreprise' => 'Inconnue'])->assertFailed();
+    }
+
+    public function test_a_new_hostess_rests_on_monday()
+    {
+        $new = User::factory()->fieldAgent()->create(['company_id' => $this->manager->company_id]);
+        $this->assertSame([1], $new->restDays());
+
+        // Un superviseur qui redevient hôtesse aussi ; un choix du responsable n'est jamais écrasé
+        $promoted = User::factory()->create(['company_id' => $this->manager->company_id, 'role' => 'supervisor']);
+        $this->assertSame([], $promoted->restDays());
+        $promoted->update(['role' => 'field_agent']);
+        $this->assertSame([1], $promoted->fresh()->restDays());
+
+        $new->forceFill(['rest_days' => [3]])->save();
+        $new->update(['name' => 'Autre']);
+        $this->assertSame([3], $new->fresh()->restDays());
     }
 
     public function test_a_hostess_on_her_rest_day_is_not_listed_as_missing()

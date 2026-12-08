@@ -96,11 +96,22 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     private ?array $managedSiteIdsCache = null;
 
+    /** Jours de repos d'une nouvelle hôtesse : le lundi. */
+    public const DEFAULT_REST_DAYS = [1];
+
     /**
      * Bootstrap the model and its traits.
      */
     protected static function booted(): void
     {
+        // Le lundi est le jour de repos des hôtesses (semaine du mardi au lundi, décision du 8 décembre 2026) :
+        // une nouvelle hôtesse, ou un compte qui le devient, l'a d'office ; le responsable peut le changer.
+        static::saving(function (User $user) {
+            if ($user->role === Role::FieldAgent && $user->rest_days === null && (! $user->exists || $user->isDirty('role'))) {
+                $user->rest_days = self::DEFAULT_REST_DAYS;
+            }
+        });
+
         static::updated(function (User $user) {
             foreach (['role' => 'user.role_changed', 'status' => 'user.status_changed'] as $attribute => $action) {
                 if ($user->wasChanged($attribute)) {

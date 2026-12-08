@@ -17,6 +17,7 @@ export type StaffListItem = {
     status_label: string;
     visits_count: number;
     on_site_now: string | null;
+    password_help: boolean;
 };
 
 export type StaffMemberDetail = {
@@ -29,6 +30,8 @@ export type StaffMemberDetail = {
     email: string | null;
     status: AccountStatus;
     status_label: string;
+    password_help_at: string | null;
+    can_reset_password: boolean;
 };
 
 export type StaffStats = {

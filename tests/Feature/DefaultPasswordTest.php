@@ -75,4 +75,13 @@ class DefaultPasswordTest extends TestCase
         $member = User::factory()->create(['company_id' => $this->manager->company_id, 'role' => 'accountant', 'phone' => null]);
         $this->actingAs($this->manager)->post(route('personnel.password.reset', $member))->assertSessionHasErrors('password');
     }
+
+    public function test_the_personnel_pages_show_the_forgotten_password_and_the_reset_button()
+    {
+        $this->actingAs($this->manager)->get(route('personnel.index'))
+            ->assertInertia(fn ($page) => $page->where('staff.data.0.password_help', true));
+
+        $this->actingAs($this->manager)->get(route('personnel.show', $this->hostess))
+            ->assertInertia(fn ($page) => $page->where('member.can_reset_password', true)->whereType('member.password_help_at', 'string'));
+    }
 }

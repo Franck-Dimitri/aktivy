@@ -499,6 +499,11 @@ function MemberCard({
                                     {member.status_label}
                                 </StatusBadge>
                             )}
+                            {member.password_help && (
+                                <StatusBadge tone="danger">
+                                    Mot de passe oublié
+                                </StatusBadge>
+                            )}
                         </div>
                         <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px] text-slate-500">
                             <span

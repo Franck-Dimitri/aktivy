@@ -1,7 +1,8 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     CalendarRange,
     Clock,
+    KeyRound,
     Mail,
     MapPin,
     Pencil,
@@ -12,7 +13,10 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { ActionButton } from '@/components/page/buttons';
-import { useDeleteDialog } from '@/components/page/confirm-dialog';
+import {
+    ConfirmDialog,
+    useDeleteDialog,
+} from '@/components/page/confirm-dialog';
 import { EmptyState } from '@/components/page/empty-state';
 import { Page } from '@/components/page/page';
 import { StatusBadge, type StatusTone } from '@/components/page/status-badge';
@@ -21,6 +25,7 @@ import {
     index as personnelIndex,
     destroy as personnelDestroy,
 } from '@/routes/personnel';
+import { reset as passwordReset } from '@/routes/personnel/password';
 import { show as siteShow } from '@/routes/sites';
 import type {
     RoleOption,
@@ -135,6 +140,23 @@ export default function PersonnelShow({
         icon: Trash2,
     });
 
+    // Remettre le mot de passe par défaut : les 6 derniers chiffres du numéro
+    const [resetOpen, setResetOpen] = useState(false);
+    const [resetting, setResetting] = useState(false);
+    const resetPassword = () =>
+        router.post(
+            passwordReset({ personnel: member.uuid }).url,
+            {},
+            {
+                preserveScroll: true,
+                onStart: () => setResetting(true),
+                onFinish: () => {
+                    setResetting(false);
+                    setResetOpen(false);
+                },
+            },
+        );
+
     const completionRate =
         stats.total_visits > 0
             ? Math.round((stats.completed_visits / stats.total_visits) * 100)
@@ -162,6 +184,15 @@ export default function PersonnelShow({
                         >
                             Modifier
                         </ActionButton>
+                        {member.can_reset_password && (
+                            <ActionButton
+                                variant="secondary"
+                                icon={<KeyRound />}
+                                onClick={() => setResetOpen(true)}
+                            >
+                                Réinitialiser le mot de passe
+                            </ActionButton>
+                        )}
                         {manageCompany && (
                             <ActionButton
                                 variant="secondary"
@@ -192,6 +223,12 @@ export default function PersonnelShow({
                                 >
                                     {member.status_label}
                                 </StatusBadge>
+                                {member.password_help_at && (
+                                    <StatusBadge tone="danger">
+                                        Mot de passe oublié · demandé le{' '}
+                                        {member.password_help_at}
+                                    </StatusBadge>
+                                )}
                                 <span className="text-sm text-slate-500">
                                     {member.role_label}
                                 </span>
@@ -420,6 +457,17 @@ export default function PersonnelShow({
                 />
             )}
             {dialog}
+            <ConfirmDialog
+                open={resetOpen}
+                onOpenChange={setResetOpen}
+                tone="primary"
+                icon={KeyRound}
+                loading={resetting}
+                title={`Réinitialiser le mot de passe de ${member.name} ?`}
+                description="Son mot de passe redevient les 6 derniers chiffres de son numéro. À sa prochaine connexion, il devra en choisir un nouveau."
+                confirmLabel="Réinitialiser"
+                onConfirm={resetPassword}
+            />
         </>
     );
 }

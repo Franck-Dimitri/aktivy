@@ -75,6 +75,7 @@ class PersonnelController extends Controller
                 'status' => $u->status->value,
                 'status_label' => $u->status === AccountStatus::Active ? 'Actif' : 'Suspendu',
                 'visits_count' => $u->visits_count,
+                'password_help' => $u->password_help_requested_at !== null,
                 'on_site_now' => $u->activeVisit->first()?->site?->name,
             ]);
 
@@ -254,6 +255,8 @@ class PersonnelController extends Controller
                 'email' => $personnel->email,
                 'status' => $personnel->status->value,
                 'status_label' => $personnel->status === AccountStatus::Active ? 'Actif' : 'Suspendu',
+                'password_help_at' => $personnel->password_help_requested_at?->format('d/m/Y H:i'),
+                'can_reset_password' => $personnel->defaultPassword() !== null && $personnel->isManageableBy($request->user()),
             ],
             'stats' => $stats,
             'documents' => $personnel->documents()->with('uploader:id,name')->latest()->get()->map(fn (StaffDocument $d) => [

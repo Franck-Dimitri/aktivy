@@ -49,10 +49,12 @@ export function ConnectionPill() {
 /**
  * Bannière de connexion des responsables (gérant, superviseur, comptable, administrateur).
  *
- * Leurs écrans ne sont jamais gardés sur le téléphone : les données d'une équipe entière n'ont pas
- * à y rester. Sans réseau, la page affichée reste lisible et la bannière dit clairement que la personne
- * n'est pas connectée, et de quand datent les chiffres. Au retour du réseau, la page se met à jour
- * toute seule et « Connexion rétablie » s'affiche un instant.
+ * Sans réseau, consultation seule : les pages déjà ouvertes et les pages principales (téléchargées
+ * d'avance) restent lisibles depuis l'appareil (public/sw.js, App\Support\OfflineAccess). La bannière
+ * dit clairement que la personne n'est pas connectée, de quand datent les chiffres, et que les
+ * actions attendent le réseau (lib/offline.ts les arrête avant l'envoi). Au retour du réseau, la page
+ * se met à jour toute seule et « Connexion rétablie » s'affiche un instant.
+ * Le super administrateur n'a rien de gardé sur l'appareil : seule la page affichée reste lisible.
  * L'hôtesse a sa propre bannière (offline-sync.tsx), avec son travail hors ligne.
  */
 export function ConnectionStatus() {
@@ -148,8 +150,9 @@ export function ConnectionStatus() {
                         : 'Connexion trop faible'}
                 </p>
                 <p className="text-xs opacity-80">
-                    Données de {dataTime(updatedAt)} · mises à jour au retour du
-                    réseau.
+                    {offline
+                        ? `Consultation seule · données de ${dataTime(updatedAt)}. Vos actions reviennent avec le réseau.`
+                        : `Données de ${dataTime(updatedAt)} · mises à jour au retour du réseau.`}
                 </p>
             </div>
             <button

@@ -7,7 +7,6 @@ use App\Models\User;
 use App\Models\WeeklyTarget;
 use App\Notifications\WeeklyTargetSet;
 use App\Support\Notifications\Notify;
-use App\Support\Reports\SalesReport;
 use App\Support\Targets\WeeklyTargets;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -36,7 +35,7 @@ class WeeklyTargetController extends Controller
         $hostesses = WeeklyTargets::hostesses($user, $weekStart)
             ->with(['affectations' => fn ($a) => $a->scopes(['ongoing'])->with('site:id,name')])
             ->orderBy('name')
-            ->get(['id', 'name']);
+            ->get(['id', 'name', 'rest_days']);
         $ids = $hostesses->pluck('id');
 
         // Objectifs en vigueur : fixés cette semaine ou reconduits depuis une semaine précédente
@@ -45,10 +44,9 @@ class WeeklyTargetController extends Controller
 
         $siteIds = $user->managedSiteIds();
         $company = $user->company;
-        $lastActual = (new SalesReport($company, $lastStart, $lastStart->addDays(6)->endOfDay(), allowedSiteIds: $siteIds))->revenueByHostess();
-        $actual = $weekStart->lte($today)
-            ? (new SalesReport($company, $weekStart, $today->endOfDay(), allowedSiteIds: $siteIds))->revenueByHostess()
-            : [];
+        // Par semaine d'objectif : un lundi de repos travaillé compte pour la semaine qui s'achève
+        $lastActual = WeeklyTargets::actualByHostess($company, $lastStart, $siteIds, $ids);
+        $actual = $weekStart->lte($today) ? WeeklyTargets::actualByHostess($company, $weekStart, $siteIds, $ids) : [];
 
         return response()->json([
             'week' => $weekStart->equalTo($current) ? 'current' : 'next',
@@ -66,6 +64,7 @@ class WeeklyTargetController extends Controller
                 'actual' => (float) ($actual[$h->id] ?? 0),
                 'last_target' => $lastWeek->get($h->id)?->amount,
                 'last_actual' => (float) ($lastActual[$h->id] ?? 0),
+                'rest_days' => $h->restDays(),
             ]),
         ]);
     }
@@ -80,15 +79,19 @@ class WeeklyTargetController extends Controller
         $user = $request->user();
         $current = WeeklyTarget::weekOf(WeeklyTargets::today($user));
 
-        /** @var array{week_start: string, targets: array<int, array{user_id: int, amount?: int|null}>} $data */
+        /** @var array{week_start: string, targets: array<int, array{user_id: int, amount?: int|null, rest_days?: array<int>}>} $data */
         $data = $request->validate([
             'week_start' => ['required', 'date', Rule::in([$current->toDateString(), $current->addWeek()->toDateString()])],
             'targets' => ['present', 'array', 'max:500'],
             'targets.*.user_id' => ['required', 'integer', 'distinct'],
             'targets.*.amount' => ['nullable', 'integer', 'min:0', 'max:1000000000000'],
+            // Jours de repos (1 = lundi … 7 = dimanche), indépendants de la semaine ; absent = inchangé
+            'targets.*.rest_days' => ['sometimes', 'array', 'max:6'],
+            'targets.*.rest_days.*' => ['integer', 'between:1,7', 'distinct'],
         ], [
             'week_start.in' => 'Seuls les objectifs de cette semaine et de la suivante peuvent être fixés.',
             'targets.*.amount.integer' => 'Un objectif doit être un montant entier, sans décimales.',
+            'targets.*.rest_days.max' => 'Une hôtesse doit travailler au moins un jour par semaine.',
         ]);
 
         $weekStart = CarbonImmutable::parse($data['week_start']);
@@ -131,11 +134,20 @@ class WeeklyTargetController extends Controller
             }
         });
 
+        // Jours de repos : leurs rapports récents sont rangés à nouveau dans la bonne semaine d'objectif
+        $restChanged = 0;
+        $withRest = collect($data['targets'])->filter(fn (array $row) => array_key_exists('rest_days', $row));
+        foreach (User::whereIn('id', $withRest->pluck('user_id'))->get() as $hostess) {
+            $restChanged += (int) WeeklyTargets::setRestDays($hostess, $withRest->firstWhere('user_id', $hostess->id)['rest_days']);
+        }
+
         $currency = $user->company->currency ?: 'XAF';
         foreach (User::whereIn('id', array_keys($changed))->get() as $hostess) {
             Notify::send($hostess, new WeeklyTargetSet($changed[$hostess->id], $currency, $weekStart));
         }
 
-        return back()->with('success', 'Objectifs enregistrés. Ils restent en place les semaines suivantes.');
+        return back()->with('success', $changed || ! $restChanged
+            ? 'Objectifs enregistrés. Ils restent en place les semaines suivantes.'
+            : 'Jours de repos enregistrés.');
     }
 }

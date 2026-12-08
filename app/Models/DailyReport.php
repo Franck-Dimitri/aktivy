@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasPublicUuid;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +19,8 @@ use Illuminate\Support\Carbon;
  * @property int $user_id
  * @property int $visit_id
  * @property Carbon $report_date
+ * @property Carbon|null $target_week Lundi de la semaine d'objectif pour laquelle compte le rapport
+ * @property bool $on_rest_day Fait un jour de repos de l'hôtesse
  * @property string $status draft|submitted
  * @property string|null $notes
  * @property string|null $incident_notes
@@ -51,10 +55,71 @@ class DailyReport extends Model
     /** UUID dans les adresses à la place du numéro */
     use HasPublicUuid;
 
+    /**
+     * Semaine d'objectif du rapport, fixée à sa création (ou quand sa date change) d'après les jours
+     * de repos de l'hôtesse : un repos travaillé en début de semaine compte pour la semaine d'avant.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (DailyReport $report) {
+            if ($report->target_week !== null && ! $report->isDirty('report_date')) {
+                return;
+            }
+
+            $restDays = User::withTrashed()->whereKey($report->user_id)->first()?->restDays() ?? [];
+            $report->applyRestDays($restDays);
+        });
+    }
+
+    /**
+     * Range le rapport dans la semaine d'objectif que lui donnent ces jours de repos.
+     *
+     * @param  array<int>  $restDays
+     */
+    public function applyRestDays(array $restDays): void
+    {
+        if ($this->report_date === null) {
+            return;
+        }
+
+        $counts = WeeklyTarget::countsFor($restDays, $this->report_date);
+        $this->target_week = $counts['week'];
+        $this->on_rest_day = $counts['rest_day'];
+    }
+
+    /**
+     * Rapport fait un jour de repos, et semaine d'objectif pour laquelle il compte quand ce n'est
+     * pas celle du calendrier (repos du lundi : la semaine qui s'achève).
+     *
+     * @return array{on_rest_day: bool, counts_for_week: string|null}
+     */
+    public function restDaySummary(): array
+    {
+        $week = $this->target_week?->toDateString();
+
+        return [
+            'on_rest_day' => (bool) $this->on_rest_day,
+            'counts_for_week' => $week && $week !== WeeklyTarget::weekOf($this->report_date)->toDateString() ? $week : null,
+        ];
+    }
+
+    /**
+     * Toujours enregistrée « AAAA-MM-JJ », comme WeeklyTarget::week_start : la comparaison avec
+     * une date fonctionne alors à l'identique sous SQLite, PostgreSQL et MySQL.
+     *
+     * @return Attribute<Carbon|null, \DateTimeInterface|string|null>
+     */
+    protected function targetWeek(): Attribute
+    {
+        return Attribute::make(set: fn ($value) => $value === null ? null : CarbonImmutable::parse($value)->toDateString());
+    }
+
     protected function casts(): array
     {
         return [
             'report_date' => 'date',
+            'target_week' => 'date',
+            'on_rest_day' => 'boolean',
             'submitted_at' => 'datetime',
             'submit_synced_at' => 'datetime',
             'corrected_at' => 'datetime',

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Cache;
 /**
  * Prévient les responsables quand une hôtesse attendue aujourd'hui n'a pas pris son service :
  * 30 minutes après le début de son créneau, ou à 10 h si aucun créneau n'est fixé.
- * Chaque hôtesse n'est signalée qu'une fois par jour.
+ * Chaque hôtesse n'est signalée qu'une fois par jour, et jamais un de ses jours de repos.
  */
 class NotifyAttendanceCommand extends Command
 {
@@ -35,9 +35,14 @@ class NotifyAttendanceCommand extends Command
         $missing = Affectation::current()
             ->whereHas('agent', fn ($q) => $q->where('role', Role::FieldAgent)->where('status', AccountStatus::Active))
             ->whereDoesntHave('agent.visits', fn ($q) => $q->whereDate('checked_in_at', $today))
-            ->with(['agent:id,name', 'site:id,name'])
+            ->with(['agent:id,name,rest_days', 'site:id,name'])
             ->get()
             ->filter(function (Affectation $a) use ($now, $today) {
+                // Jour de repos : elle n'est pas attendue (si elle vient quand même, c'est un rattrapage)
+                if (in_array($now->dayOfWeekIso, $a->agent?->restDays() ?? [], true)) {
+                    return false;
+                }
+
                 $start = $now->copy()->setTimeFromTimeString($a->slot_start ?: self::DEFAULT_START);
 
                 return $now->gte($start->addMinutes(self::GRACE_MINUTES))

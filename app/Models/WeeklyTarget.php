@@ -13,6 +13,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Objectif hebdomadaire de chiffre d'affaires d'une hôtesse (du lundi au dimanche), facultatif.
+ * Le réalisé se lit dans daily_reports.target_week (cf. countsFor : un repos travaillé en début
+ * de semaine compte pour la semaine précédente).
  * Il s'applique à partir de sa semaine et reste en vigueur les semaines suivantes, jusqu'à un
  * nouvel objectif (ou un retrait, montant 0) : week_start est la semaine de départ.
  *
@@ -97,5 +99,28 @@ class WeeklyTarget extends Model
     public static function weekOf(CarbonInterface $date): CarbonImmutable
     {
         return CarbonImmutable::instance($date)->startOfWeek(CarbonInterface::MONDAY)->startOfDay();
+    }
+
+    /**
+     * Semaine d'objectif pour laquelle compte une journée de travail de l'hôtesse.
+     *
+     * D'ordinaire la semaine de calendrier. Mais un repos en début de semaine (le lundi, ou lundi et
+     * mardi…) termine en fait la semaine précédente : y travailler, c'est rattraper l'objectif de la
+     * semaine qui s'achève. Ces jours-là comptent donc pour la semaine d'avant. Un repos en milieu
+     * ou en fin de semaine reste dans sa semaine.
+     *
+     * @param  array<int>  $restDays  jours de repos, 1 = lundi … 7 = dimanche
+     * @return array{week: CarbonImmutable, rest_day: bool}
+     */
+    public static function countsFor(array $restDays, CarbonInterface $day): array
+    {
+        $week = self::weekOf($day);
+        $dow = CarbonImmutable::instance($day)->dayOfWeekIso;
+        $restDay = in_array($dow, $restDays, true);
+
+        // Repos en tête de semaine : tous les jours du lundi jusqu'à celui-ci sont des jours de repos
+        $leading = $restDay && collect(range(1, $dow))->every(fn (int $d) => in_array($d, $restDays, true));
+
+        return ['week' => $leading ? $week->subWeek() : $week, 'rest_day' => $restDay];
     }
 }

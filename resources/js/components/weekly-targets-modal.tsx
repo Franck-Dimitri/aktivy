@@ -1,5 +1,12 @@
 import { router } from '@inertiajs/react';
-import { CalendarRange, Eraser, Repeat, Target, Users } from 'lucide-react';
+import {
+    CalendarRange,
+    Coffee,
+    Eraser,
+    Repeat,
+    Target,
+    Users,
+} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { ActionButton } from '@/components/page/buttons';
@@ -26,6 +33,8 @@ type Row = {
     since: string | null;
     last_target: number | null;
     last_actual: number;
+    /** Jours de repos, 1 = lundi … 7 = dimanche. */
+    rest_days: number[];
 };
 
 type Payload = {
@@ -40,6 +49,61 @@ type Payload = {
 // Espaces ordinaires : le montant est aussi la valeur des champs de saisie, que l'on modifie au clavier
 const fmt = (n: number) => formatAmount(n).replace(/\u00a0/g, ' ');
 const unit = (c: string) => (c === 'XAF' || c === 'XOF' ? 'FCFA' : c);
+
+const DAYS = [
+    { n: 1, short: 'L', long: 'lundi' },
+    { n: 2, short: 'M', long: 'mardi' },
+    { n: 3, short: 'M', long: 'mercredi' },
+    { n: 4, short: 'J', long: 'jeudi' },
+    { n: 5, short: 'V', long: 'vendredi' },
+    { n: 6, short: 'S', long: 'samedi' },
+    { n: 7, short: 'D', long: 'dimanche' },
+];
+
+const sameDays = (a: number[], b: number[]) =>
+    a.length === b.length && a.every((d) => b.includes(d));
+
+/** Sept pastilles L M M J V S D : les jours allumés sont des jours de repos. */
+function RestDayPicker({
+    value,
+    onToggle,
+    label,
+    mixed = [],
+}: {
+    value: number[];
+    onToggle: (day: number) => void;
+    label: string;
+    /** Jours de repos d'une partie seulement des hôtesses (choix groupé). */
+    mixed?: number[];
+}) {
+    return (
+        <div role="group" aria-label={label} className="flex gap-1">
+            {DAYS.map((d) => {
+                const on = value.includes(d.n);
+                const some = !on && mixed.includes(d.n);
+                return (
+                    <button
+                        key={d.n}
+                        type="button"
+                        aria-pressed={on}
+                        title={`Repos le ${d.long}`}
+                        onClick={() => onToggle(d.n)}
+                        className={cn(
+                            'flex size-8 items-center justify-center rounded-md text-[11px] font-semibold transition-colors sm:size-6 sm:text-[10px]',
+                            on
+                                ? 'bg-sky-600 text-white'
+                                : some
+                                  ? 'bg-sky-50 text-sky-700 ring-1 ring-sky-200 ring-inset'
+                                  : 'text-slate-400 ring-1 ring-slate-200 ring-inset hover:bg-slate-50 hover:text-slate-600',
+                        )}
+                    >
+                        {d.short}
+                    </button>
+                );
+            })}
+        </div>
+    );
+}
 
 function dayMonth(iso: string, withMonth = true) {
     return new Date(`${iso}T00:00:00`).toLocaleDateString(
@@ -60,6 +124,7 @@ export function WeeklyTargetsModal({
     const [data, setData] = useState<Payload | null>(null);
     const [failed, setFailed] = useState(false);
     const [amounts, setAmounts] = useState<Record<number, string>>({});
+    const [rest, setRest] = useState<Record<number, number[]>>({});
     const [bulk, setBulk] = useState('');
     const [saving, setSaving] = useState(false);
 
@@ -87,6 +152,11 @@ export function WeeklyTargetsModal({
                         ]),
                     ),
                 );
+                setRest(
+                    Object.fromEntries(
+                        json.hostesses.map((h) => [h.user_id, h.rest_days]),
+                    ),
+                );
             })
             .catch(() => alive && setFailed(true));
         return () => {
@@ -104,13 +174,51 @@ export function WeeklyTargetsModal({
         (s, h) => s + (Number(amounts[h.user_id]) || 0),
         0,
     );
-    const dirty = useMemo(
+    const restOf = useCallback(
+        (h: Row) => rest[h.user_id] ?? h.rest_days,
+        [rest],
+    );
+    const restDirty = useMemo(
+        () => rows.filter((h) => !sameDays(restOf(h), h.rest_days)),
+        [rows, restOf],
+    );
+    const targetsDirty = useMemo(
         () =>
             rows.some(
                 (h) => (Number(amounts[h.user_id]) || 0) !== (h.target ?? 0),
             ),
         [rows, amounts],
     );
+    const dirty = targetsDirty || restDirty.length > 0;
+
+    const toggleRest = (id: number, day: number) =>
+        setRest((r) => {
+            const days = r[id] ?? [];
+            return {
+                ...r,
+                [id]: days.includes(day)
+                    ? days.filter((d) => d !== day)
+                    : [...days, day].sort(),
+            };
+        });
+    // Choix groupé : un jour allumé chez toutes s'éteint partout, sinon il s'allume partout
+    const restForAll = DAYS.filter((d) =>
+        rows.every((h) => restOf(h).includes(d.n)),
+    ).map((d) => d.n);
+    const restForSome = DAYS.filter((d) =>
+        rows.some((h) => restOf(h).includes(d.n)),
+    ).map((d) => d.n);
+    const toggleRestForAll = (day: number) => {
+        const off = restForAll.includes(day);
+        setRest(
+            Object.fromEntries(
+                rows.map((h) => {
+                    const days = restOf(h).filter((d) => d !== day);
+                    return [h.user_id, off ? days : [...days, day].sort()];
+                }),
+            ),
+        );
+    };
     const cur = unit(data?.currency ?? 'XAF');
 
     const set = (id: number, v: string) =>
@@ -131,17 +239,26 @@ export function WeeklyTargetsModal({
                 targets: rows.map((h) => ({
                     user_id: h.user_id,
                     amount: Number(amounts[h.user_id]) || null,
+                    // Jours de repos envoyés seulement s'ils changent
+                    ...(restDirty.includes(h) ? { rest_days: restOf(h) } : {}),
                 })),
             },
             {
                 preserveScroll: true,
                 onStart: () => setSaving(true),
                 onSuccess: () => {
-                    toast.success('Objectifs enregistrés', {
-                        description: filled
-                            ? 'Ils restent en place les semaines suivantes. Les hôtesses concernées par un changement sont prévenues.'
-                            : 'Plus aucun objectif à partir de cette semaine.',
-                    });
+                    if (!targetsDirty) {
+                        toast.success('Jours de repos enregistrés', {
+                            description:
+                                'Un jour de repos travaillé en début de semaine compte pour la semaine qui s’achève.',
+                        });
+                    } else {
+                        toast.success('Objectifs enregistrés', {
+                            description: filled
+                                ? 'Ils restent en place les semaines suivantes. Les hôtesses concernées par un changement sont prévenues.'
+                                : 'Plus aucun objectif à partir de cette semaine.',
+                        });
+                    }
                     onClose();
                 },
                 onError: toastFormError,
@@ -268,6 +385,33 @@ export function WeeklyTargetsModal({
                                     </button>
                                 )}
                             </div>
+                            <div className="flex flex-col gap-2 border-b border-slate-100 bg-sky-50/40 px-6 py-3 sm:flex-row sm:items-center sm:justify-between">
+                                <p className="flex min-w-0 items-start gap-2.5 text-xs leading-relaxed text-slate-500">
+                                    <Coffee className="mt-0.5 size-3.5 shrink-0 text-sky-600" />
+                                    <span>
+                                        <span className="font-semibold text-slate-700">
+                                            Jours de repos.
+                                        </span>{' '}
+                                        Une hôtesse qui travaille un jour de
+                                        repos en début de semaine (le lundi…)
+                                        rattrape la semaine qui s’achève : ses
+                                        ventes y comptent.
+                                    </span>
+                                </p>
+                                {rows.length > 1 && (
+                                    <div className="flex shrink-0 items-center gap-2">
+                                        <span className="text-[11px] font-medium text-slate-500">
+                                            Pour toutes
+                                        </span>
+                                        <RestDayPicker
+                                            label="Jours de repos de toutes les hôtesses"
+                                            value={restForAll}
+                                            mixed={restForSome}
+                                            onToggle={toggleRestForAll}
+                                        />
+                                    </div>
+                                )}
+                            </div>
                             <ul className="divide-y divide-slate-100">
                                 {rows.map((h) => {
                                     const value = amounts[h.user_id] ?? '';
@@ -365,6 +509,30 @@ export function WeeklyTargetsModal({
                                                             </span>
                                                         </div>
                                                     )}
+                                                <div className="mt-2 flex items-center gap-2">
+                                                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
+                                                        <Coffee className="size-3.5 sm:size-3" />
+                                                        {/* Sur téléphone, l'icône seule : les 7 jours tiennent sur la ligne */}
+                                                        <span className="max-sm:sr-only">
+                                                            Repos
+                                                        </span>
+                                                    </span>
+                                                    <RestDayPicker
+                                                        label={`Jours de repos de ${h.name}`}
+                                                        value={restOf(h)}
+                                                        onToggle={(d) =>
+                                                            toggleRest(
+                                                                h.user_id,
+                                                                d,
+                                                            )
+                                                        }
+                                                    />
+                                                    {restDirty.includes(h) && (
+                                                        <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
+                                                            modifié
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </div>
 
                                             <div className="relative col-span-2 sm:col-span-1">

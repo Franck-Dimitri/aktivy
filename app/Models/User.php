@@ -39,6 +39,7 @@ use NotificationChannels\WebPush\HasPushSubscriptions;
  * @property bool $must_change_password
  * @property AccountStatus $status
  * @property string $locale
+ * @property array<int>|null $rest_days Jours de repos d'une hôtesse, 1 = lundi … 7 = dimanche
  * @property Carbon|null $last_login_at
  * @property string|null $last_login_ip
  * @property string|null $two_factor_secret
@@ -125,6 +126,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'must_change_password' => 'boolean',
+            'rest_days' => 'array',
             'last_login_at' => 'datetime',
             /* @chisel-2fa */
             'two_factor_confirmed_at' => 'datetime',
@@ -200,6 +202,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             ->distinct()
             ->pluck('site_id')
             ->all();
+    }
+
+    /**
+     * Jours de repos (1 = lundi … 7 = dimanche), triés ; vide si aucun n'est fixé.
+     *
+     * @return array<int, int>
+     */
+    public function restDays(): array
+    {
+        return collect($this->rest_days ?? [])->map(fn ($d) => (int) $d)->filter(fn (int $d) => $d >= 1 && $d <= 7)->unique()->sort()->values()->all();
     }
 
     /**

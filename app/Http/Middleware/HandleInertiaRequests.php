@@ -8,6 +8,7 @@ use App\Enums\Role;
 use App\Http\Controllers\Admin\ImpersonationController;
 use App\Models\Affectation;
 use App\Models\User;
+use App\Support\OfflineAccess;
 use App\Support\Toast;
 use Closure;
 use Illuminate\Http\Request;
@@ -137,6 +138,11 @@ class HandleInertiaRequests extends Middleware
                 // Compteur de la cloche
                 'unreadNotifications' => fn () => $request->user()?->unreadNotifications()->count() ?? 0,
             ],
+            // Mode hors ligne de l'application installée : ce que l'appareil peut garder (cf. OfflineAccess)
+            'offline' => fn () => OfflineAccess::for(
+                $request->user(),
+                $request->hasSession() && $request->session()->has(ImpersonationController::SESSION_KEY),
+            ),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             // Clé publique VAPID : sans elle, le bouton « Activer les notifications » n'est pas proposé
             'push' => ['publicKey' => config('webpush.vapid.public_key') ?: null],

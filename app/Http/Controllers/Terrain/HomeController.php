@@ -74,15 +74,32 @@ class HomeController extends Controller
             ? null
             : SalesTarget::progress($myStats['revenue_this_month'], (int) $targetAmount, now());
 
-        // Objectif de la semaine (lundi → dimanche, reconduit d'une semaine sur l'autre), s'il y en a un
-        $weekStart = WeeklyTarget::weekOf(now());
+        // Objectif de la semaine (lundi → dimanche, reconduit d'une semaine sur l'autre), s'il y en a un.
+        // Un repos en début de semaine (le lundi…) termine la semaine d'avant : ce jour-là, la carte
+        // montre la semaine qu'elle achève, celle pour laquelle ses ventes du jour comptent.
+        $restDays = $user->restDays();
+        $counts = WeeklyTarget::countsFor($restDays, now());
+        $weekStart = $counts['week'];
+        $catchUp = $weekStart->lt(WeeklyTarget::weekOf(now()));
+        // Repos en tête de semaine : autant de jours de rattrapage possibles après le dimanche
+        $leadingRest = 0;
+        while ($leadingRest < 6 && in_array($leadingRest + 1, $restDays, true)) {
+            $leadingRest++;
+        }
         $weekAmount = WeeklyTarget::effective([$user->id], $weekStart)->get($user->id)?->amount;
         $myWeekTarget = $weekAmount === null ? null : [
             'target' => (int) $weekAmount,
-            'actual' => (float) $statsBase()->whereBetween('daily_reports.report_date', [$weekStart->toDateString(), $weekStart->addDays(6)->toDateString()])->sum('daily_report_lines.revenue'),
-            'day' => now()->dayOfWeekIso,
-            'days_left' => 7 - now()->dayOfWeekIso,
+            'actual' => (float) $statsBase()->where('daily_reports.target_week', $weekStart->toDateString())->sum('daily_report_lines.revenue'),
+            'day' => $catchUp ? 7 : now()->dayOfWeekIso,
+            'days_left' => $catchUp ? $leadingRest - now()->dayOfWeekIso : 7 - now()->dayOfWeekIso,
             'week_end' => $weekStart->addDays(6)->toDateString(),
+            'rest_day' => $counts['rest_day'],
+            // Jour de repos qui compte pour la semaine précédente (rattrapage)
+            'catch_up' => $catchUp,
+            // Jours de repos du début de la semaine suivante, qui compteraient encore pour celle-ci
+            'catch_up_days' => $catchUp ? 0 : $leadingRest,
+            // Repos en tête de semaine : hors ligne, la carte refait le calcul avec la date du téléphone
+            'leading_rest' => $leadingRest,
         ];
 
         // Tendance 7 derniers jours (2 requêtes)

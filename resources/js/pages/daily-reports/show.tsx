@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { RestDayBadge } from '@/components/rest-day-badge';
 import {
     CheckinPlaceLine,
     isElsewhere,
@@ -81,6 +82,8 @@ type Report = {
     duration_minutes: number | null;
     checkin_distance_m: number | null;
     off_site: boolean | null;
+    on_rest_day: boolean;
+    counts_for_week: string | null;
     checkin_place: CheckinPlace | null;
     /** Actions faites sans réseau par l'hôtesse : heure du téléphone, heure de réception */
     offline_trace: { label: string; at: string; received: string }[];
@@ -302,6 +305,12 @@ export default function DailyReportShow({
                                 {report.corrected_by &&
                                     ` par ${report.corrected_by}`}
                             </StatusBadge>
+                        )}
+                        {report.on_rest_day && (
+                            <RestDayBadge
+                                countsForWeek={report.counts_for_week}
+                                long
+                            />
                         )}
                         <CheckinPosition report={report} />
                         {report.agent_phone && (

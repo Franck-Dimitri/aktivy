@@ -1,6 +1,13 @@
 import { router } from '@inertiajs/react';
+import { toast } from 'sonner';
+import { connection } from '@/lib/connection';
+import type { OfflineAccess } from '@/types/global';
 
 const USER_KEY = 'motriks:utilisateur';
+/** Dernier téléchargement d'avance des pages principales (« id:horodatage »). */
+const WARM_KEY = 'motriks:prechargement';
+/** Pages principales des responsables : téléchargées de nouveau au plus tous les quarts d'heure. */
+const WARM_EVERY_MS = 15 * 60 * 1000;
 
 // Les actions faites sans réseau attendent dans lib/outbox.ts et partent avec lib/sync.ts
 
@@ -18,7 +25,7 @@ export function setupOffline() {
     }
 
     // Message au service worker, sans attendre : il le recevra dès qu'il sera prêt
-    const post = (message: { type: string; url?: string }) => {
+    const post = (message: { type: string; [key: string]: unknown }) => {
         void navigator.serviceWorker.ready.then((sw) =>
             sw.active?.postMessage(message),
         );
@@ -60,11 +67,41 @@ export function setupOffline() {
             });
     });
 
+    // Réglage hors ligne déjà transmis au Service Worker (« oui:/dashboard »), pour ne pas le répéter
+    let sentScope = '';
+    // Rôle du compte : hôtesse et commercial travaillent sans réseau (file d'attente), les autres consultent
+    let worksOffline = false;
+
+    /*
+     * Gérant, superviseur, comptable : sans réseau, la consultation seule. Un envoi (enregistrer, valider,
+     * supprimer…) est arrêté avant de partir, avec un message clair, au lieu d'une erreur réseau.
+     */
+    router.on('before', (event) => {
+        if (
+            worksOffline ||
+            event.detail.visit.method === 'get' ||
+            connection().status !== 'offline'
+        ) {
+            return;
+        }
+        toast.info('Vous êtes hors ligne', {
+            id: 'hors-ligne-action',
+            description:
+                'Vous pouvez consulter vos pages. Cette action sera possible au retour du réseau.',
+        });
+
+        return false;
+    });
+
     router.on('navigate', (event) => {
-        const props = event.detail.page.props as {
-            auth?: { user?: { id: number } | null };
+        const page = event.detail.page;
+        const props = page.props as {
+            auth?: { user?: { id: number; role?: string } | null };
+            offline?: OfflineAccess;
         };
         const userId = String(props.auth?.user?.id ?? '');
+        const role = props.auth?.user?.role;
+        worksOffline = role === 'field_agent' || role === 'commercial';
         const { pathname, search } = new URL(
             event.detail.page.url,
             window.location.origin,
@@ -79,11 +116,65 @@ export function setupOffline() {
             post({ type: 'clear-pages' });
         }
 
+        // Ce que le Service Worker peut garder pour ce compte (rien sans compte ni pour le super administrateur)
+        const offline = props.offline;
+        if (offline) {
+            const next = `${offline.enabled ? 'oui' : 'non'}:${offline.home ?? ''}`;
+            if (next !== sentScope) {
+                sentScope = next;
+                post({
+                    type: 'offline-scope',
+                    enabled: offline.enabled,
+                    home: offline.home,
+                });
+            }
+        }
+
         if (
             navigator.onLine &&
             /^\/(terrain|commercial)(\/|$)/.test(pathname)
         ) {
             post({ type: 'cache-page', url: `${pathname}${search}` });
         }
+
+        // Responsables : pages principales prêtes pour la prochaine coupure
+        if (
+            offline?.enabled &&
+            offline.warm.length > 0 &&
+            navigator.onLine &&
+            connection().status === 'online'
+        ) {
+            warm(userId, offline, page.version ?? null, post);
+        }
+    });
+}
+
+/** Télécharge d'avance les pages principales du responsable, au plus tous les quarts d'heure. */
+function warm(
+    userId: string,
+    offline: OfflineAccess,
+    version: string | null,
+    post: (message: { type: string; [key: string]: unknown }) => void,
+): void {
+    try {
+        const [lastUser, lastAt] = (
+            window.localStorage.getItem(WARM_KEY) ?? ''
+        ).split(':');
+        if (
+            lastUser === userId &&
+            Date.now() - Number(lastAt) < WARM_EVERY_MS
+        ) {
+            return;
+        }
+        window.localStorage.setItem(WARM_KEY, `${userId}:${Date.now()}`);
+    } catch {
+        // stockage indisponible (navigation privée) : on télécharge quand même
+    }
+
+    post({
+        type: 'warm-pages',
+        home: offline.home,
+        urls: offline.warm,
+        version,
     });
 }

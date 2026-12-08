@@ -1,20 +1,71 @@
 /*
- * Service Worker Motriks : l'espace hôtesse s'ouvre et reste utilisable sans réseau.
+ * Service Worker Motriks : l'application s'ouvre et reste utilisable sans réseau, pour chaque rôle
+ * de l'entreprise (cf. App\Support\OfflineAccess).
  *
  * - Fichiers de l'application (/build) : servis depuis le cache, ils portent une empreinte.
- * - Pages /terrain (hôtesse) et /commercial : réseau d'abord, dernière version connue si le réseau manque.
- * - Rien d'autre n'est conservé : les pages responsable et les envois restent en direct.
+ * - Pages /terrain (hôtesse) et /commercial : réseau d'abord, dernière version connue si le réseau manque ;
+ *   leurs actions sans réseau attendent dans la file de l'application (lib/outbox.ts).
+ * - Pages des responsables (gérant, superviseur, comptable) : de même, en consultation seule. Gardées
+ *   seulement quand l'application l'a permis (message « offline-scope ») : jamais pour le super
+ *   administrateur, ni pendant une connexion « en tant que ».
+ * - Le reste (espace admin, paramètres, abonnement, connexion, envois) reste en direct.
  *
  * Les pages contiennent des données personnelles : l'application demande leur effacement
  * à la déconnexion ou au changement de compte (message « clear-pages »).
  */
 const ASSETS = 'motriks-assets-v1';
 const PAGES = 'motriks-pages-v1';
-const KNOWN = [ASSETS, PAGES];
+const META = 'motriks-meta-v1';
+const KNOWN = [ASSETS, PAGES, META];
 const OFFLINE_PAGE = '/offline.html';
+/** Logo et icônes de l'en-tête : sans eux, l'application hors ligne s'ouvre sans son logo. */
+const BRAND = [
+    '/images/logos/motriks-logo.svg',
+    '/favicon.svg?v=2',
+    '/icon-192.png',
+];
+/** Réglage hors ligne du compte connecté, gardé d'un démarrage à l'autre du Service Worker. */
+const SCOPE_KEY = '/__motriks/hors-ligne';
 
 /** Au-delà de ce délai sur un réseau faible, on sert la dernière version connue. */
 const NETWORK_TIMEOUT_MS = 5000;
+/** Pages des responsables, plus lourdes (tableaux, chiffres) : on attend un peu plus le réseau. */
+const MANAGER_TIMEOUT_MS = 8000;
+
+/** Écrans des responsables consultables sans réseau. */
+const MANAGER_PAGES =
+    /^\/(dashboard|rapports|rapports-journaliers|personnel|sites|products|affectations|events|controles|plans-action|activite|stock|bons-de-commande|tickets|entreprise|notifications|aide)(\/|$)/;
+/** Réponses JSON de la cloche : jamais gardées. */
+const NEVER_KEPT = /^\/notifications\/(apercu|pouls)(\/|$)/;
+
+/** { enabled, home } : lu une fois, puis gardé en mémoire tant que le Service Worker vit. */
+let scope = null;
+
+async function readScope() {
+    if (scope) {
+        return scope;
+    }
+    const kept = await (await caches.open(META)).match(SCOPE_KEY);
+    scope = kept ? await kept.json() : { enabled: false, home: null };
+
+    return scope;
+}
+
+async function writeScope(next) {
+    scope = { enabled: Boolean(next.enabled), home: next.home || null };
+    await (
+        await caches.open(META)
+    ).put(
+        SCOPE_KEY,
+        new Response(JSON.stringify(scope), {
+            headers: { 'Content-Type': 'application/json' },
+        }),
+    );
+    // Déconnecté, super administrateur, connexion « en tant que » : rien ne reste sur l'appareil
+    if (!scope.enabled) {
+        await caches.delete(PAGES);
+    }
+}
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
@@ -22,7 +73,15 @@ self.addEventListener('install', (event) => {
             .open(ASSETS)
             // Toujours la dernière version de la page « hors ligne » (pas celle du cache HTTP du navigateur)
             .then((cache) =>
-                cache.add(new Request(OFFLINE_PAGE, { cache: 'reload' })),
+                Promise.all([
+                    cache.add(new Request(OFFLINE_PAGE, { cache: 'reload' })),
+                    // Le logo n'empêche pas l'installation s'il manque
+                    ...BRAND.map((path) =>
+                        cache
+                            .add(new Request(path, { cache: 'reload' }))
+                            .catch(() => {}),
+                    ),
+                ]),
             )
             .then(() => self.skipWaiting()),
     );
@@ -52,6 +111,12 @@ self.addEventListener('message', (event) => {
     }
     if (event.data?.type === 'sync-assets') {
         event.waitUntil(syncAssets());
+    }
+    if (event.data?.type === 'offline-scope') {
+        event.waitUntil(writeScope(event.data));
+    }
+    if (event.data?.type === 'warm-pages') {
+        event.waitUntil(warmPages(event.data));
     }
 });
 
@@ -198,6 +263,13 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
+    // Logo et icônes : tout de suite depuis l'appareil, remis à jour en arrière-plan
+    if (BRAND.includes(`${url.pathname}${url.search}`)) {
+        event.respondWith(fromCacheThenRefresh(event, request));
+
+        return;
+    }
+
     // Fichiers (PDF, exports Excel, photos…) : directement au réseau, sans passer par le Service Worker.
     // Traités comme une page, un PDF un peu long à produire dépassait le délai réseau et le téléchargement
     // recevait à la place l'accueil gardé en mémoire : rien ne s'enregistrait sur PC ni sur Android
@@ -208,14 +280,16 @@ self.addEventListener('fetch', (event) => {
 
     const isInertia = request.headers.has('X-Inertia');
     const isTerrain = /^\/(terrain|commercial)(\/|$)/.test(url.pathname);
+    const isManager =
+        MANAGER_PAGES.test(url.pathname) && !NEVER_KEPT.test(url.pathname);
 
     // Rechargement partiel : réponse incomplète, à ne pas garder comme page
     if (
-        isTerrain &&
+        (isTerrain || isManager) &&
         (request.mode === 'navigate' ||
             (isInertia && !request.headers.has('X-Inertia-Partial-Component')))
     ) {
-        event.respondWith(networkFirst(request, url, isInertia));
+        event.respondWith(networkFirst(event, url, isInertia, isManager));
 
         return;
     }
@@ -225,7 +299,7 @@ self.addEventListener('fetch', (event) => {
         request.mode === 'navigate' &&
         (url.pathname === '/app' || url.pathname === '/')
     ) {
-        event.respondWith(launch(request));
+        event.respondWith(launch(event));
 
         return;
     }
@@ -252,11 +326,9 @@ function isFileDownload(url) {
  * Démarrage de l'application : en ligne, le serveur dirige vers l'espace de l'utilisateur. Sans réseau
  * (ou réseau trop lent), l'espace hôtesse gardé en mémoire s'ouvre, comme une application mobile.
  */
-async function launch(request) {
-    const pages = await caches.open(PAGES);
-    // Les pages gardées sont effacées au changement de compte : une seule des deux existe
-    const kept =
-        (await pages.match('/terrain')) ?? (await pages.match('/commercial'));
+async function launch(event) {
+    const { request } = event;
+    const kept = await keptHome();
     const network = fetch(request).then(forgetIfSignedOut);
 
     if (!kept) {
@@ -273,10 +345,114 @@ async function launch(request) {
             ),
         ]);
 
-        return first === 'timeout' ? kept : first;
+        if (first !== 'timeout') {
+            return first;
+        }
     } catch {
-        return kept;
+        // pas de réseau : l'accueil gardé
     }
+    tellServedFromCache(event);
+
+    return kept;
+}
+
+/**
+ * Accueil du compte gardé sur l'appareil : celui du rôle (tableau de bord du responsable),
+ * sinon l'espace hôtesse ou commercial. Les pages sont effacées au changement de compte :
+ * il n'y en a qu'un.
+ */
+async function keptHome() {
+    const pages = await caches.open(PAGES);
+    const { home } = await readScope();
+
+    return (
+        (home ? await pages.match(home) : undefined) ??
+        (await pages.match('/terrain')) ??
+        (await pages.match('/commercial'))
+    );
+}
+
+/** Clé d'une page dans le cache : une même adresse existe en page complète et en réponse Inertia. */
+function pageKey(url, isInertia) {
+    return isInertia
+        ? `${url.pathname}${url.search}#inertia`.replace(
+              '#',
+              url.search ? '&_i=' : '?_i=',
+          )
+        : `${url.pathname}${url.search}`;
+}
+
+/**
+ * Prévient l'écran que la page vient du cache (pas de réseau, ou réseau trop lent) : il affiche
+ * « hors ligne » et l'heure des données. Pour une page complète, l'écran naît après la réponse :
+ * le message attend dans sa file jusqu'à ce qu'il écoute (lib/connection.ts).
+ */
+async function tellServedFromCache(event) {
+    const id = event.clientId || event.resultingClientId;
+    if (!id) {
+        return;
+    }
+
+    for (let attempt = 0; attempt < 20; attempt++) {
+        const client = await self.clients.get(id);
+        if (client) {
+            client.postMessage({ type: 'served-from-cache' });
+
+            return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+}
+
+/**
+ * Pages principales des responsables, téléchargées d'avance quand il y a du réseau (au plus tous les
+ * quarts d'heure, cf. lib/offline.ts) : en page complète (lancement, rechargement, lien de notification)
+ * et en réponse Inertia (navigation dans l'application).
+ */
+async function warmPages({ home, urls, version }) {
+    if (!(await readScope()).enabled) {
+        return;
+    }
+
+    // Pages complètes : le lancement, un rechargement ou un lien de notification sans réseau
+    await Promise.allSettled(
+        [...new Set([home, ...(urls ?? [])].filter(Boolean))].map((path) =>
+            cachePage(path),
+        ),
+    );
+
+    const cache = await caches.open(PAGES);
+    const components = [];
+    await Promise.allSettled(
+        (urls ?? []).map(async (path) => {
+            const url = new URL(path, self.location.origin);
+            if (url.origin !== self.location.origin) {
+                return;
+            }
+            const response = await fetch(url, {
+                credentials: 'same-origin',
+                headers: {
+                    Accept: 'text/html, application/xhtml+xml',
+                    'X-Inertia': 'true',
+                    'X-Inertia-Version': version ?? '',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+            if (
+                response.ok &&
+                !response.redirected &&
+                response.headers.has('X-Inertia')
+            ) {
+                await cache.put(pageKey(url, true), response.clone());
+                const page = await response.json().catch(() => null);
+                if (typeof page?.component === 'string') {
+                    components.push(page.component);
+                }
+            }
+        }),
+    );
+
+    await cachePageAssets(components);
 }
 
 /**
@@ -307,6 +483,26 @@ async function cachePage(path) {
     }
 }
 
+async function fromCacheThenRefresh(event, request) {
+    const cache = await caches.open(ASSETS);
+    const refresh = fetch(request).then((response) => {
+        if (response.ok) {
+            cache.put(request, response.clone());
+        }
+
+        return response;
+    });
+    const cached = await cache.match(request);
+
+    if (cached) {
+        event.waitUntil(refresh.catch(() => {}));
+
+        return cached;
+    }
+
+    return refresh;
+}
+
 async function cacheFirst(request) {
     const cached = await caches.match(request);
 
@@ -324,21 +520,19 @@ async function cacheFirst(request) {
     return response;
 }
 
-async function networkFirst(request, url, isInertia) {
+async function networkFirst(event, url, isInertia, isManager) {
+    const { request } = event;
     const cache = await caches.open(PAGES);
-    // Une même adresse existe en page complète et en réponse Inertia : deux entrées distinctes
-    const key = isInertia
-        ? `${url.pathname}${url.search}#inertia`.replace(
-              '#',
-              url.search ? '&_i=' : '?_i=',
-          )
-        : `${url.pathname}${url.search}`;
+    const key = pageKey(url, isInertia);
+    // Pages des responsables : seulement si le compte connecté y a droit
+    const keep = !isManager || (await readScope()).enabled;
 
     const network = fetch(request)
         .then(forgetIfSignedOut)
         .then((response) => {
             // Une redirection (session expirée vers la connexion) n'est pas la page demandée
             if (
+                keep &&
                 response.ok &&
                 !response.redirected &&
                 response.type === 'basic'
@@ -349,11 +543,21 @@ async function networkFirst(request, url, isInertia) {
             return response;
         });
 
+    const fromCache = (response) => {
+        tellServedFromCache(event);
+
+        return response;
+    };
+
     try {
         const first = await Promise.race([
             network,
             new Promise((resolve) =>
-                setTimeout(resolve, NETWORK_TIMEOUT_MS, 'timeout'),
+                setTimeout(
+                    resolve,
+                    isManager ? MANAGER_TIMEOUT_MS : NETWORK_TIMEOUT_MS,
+                    'timeout',
+                ),
             ),
         ]);
 
@@ -363,22 +567,22 @@ async function networkFirst(request, url, isInertia) {
 
         network.catch(() => {});
 
-        return (await cache.match(key)) ?? (await network);
+        const cached = await cache.match(key);
+
+        return cached ? fromCache(cached) : await network;
     } catch (error) {
         const cached = await cache.match(key);
 
         if (cached) {
-            return cached;
+            return fromCache(cached);
         }
 
         if (request.mode === 'navigate') {
             // Page jamais ouverte avec du réseau (ex. rapport d'une prise de service faite hors ligne) :
-            // l'accueil de l'hôtesse, qui reprend la journée gardée sur le téléphone
-            return (
-                (await cache.match('/terrain')) ??
-                (await cache.match('/commercial')) ??
-                caches.match(OFFLINE_PAGE)
-            );
+            // l'accueil du compte gardé sur l'appareil (l'hôtesse y reprend la journée gardée sur le téléphone)
+            const home = await keptHome();
+
+            return home ? fromCache(home) : caches.match(OFFLINE_PAGE);
         }
 
         throw error;
@@ -389,14 +593,8 @@ async function networkFirst(request, url, isInertia) {
  * Met en cache d'avance ce qu'il faut pour ouvrir l'espace hôtesse hors ligne, et retire
  * les fichiers des versions précédentes. La liste vient du manifeste de la compilation.
  */
-async function syncAssets() {
-    const response = await fetch('/build/manifest.json', { cache: 'reload' });
-
-    if (!response.ok) {
-        return;
-    }
-
-    const manifest = await response.json();
+/** Met en cache les fichiers de ces entrées du manifeste de compilation, et ceux qu'elles importent. */
+async function cacheAssets(manifest, keys) {
     const wanted = new Set();
     const collect = (key) => {
         const entry = manifest[key];
@@ -410,15 +608,7 @@ async function syncAssets() {
         (entry.assets ?? []).forEach((file) => wanted.add(`/build/${file}`));
         (entry.imports ?? []).forEach(collect);
     };
-
-    Object.keys(manifest)
-        .filter(
-            (key) =>
-                manifest[key].isEntry ||
-                key.includes('/pages/terrain/') ||
-                key.includes('/pages/commercial/'),
-        )
-        .forEach(collect);
+    keys.forEach(collect);
 
     const cache = await caches.open(ASSETS);
     await Promise.allSettled(
@@ -427,6 +617,53 @@ async function syncAssets() {
                 await cache.add(path);
             }
         }),
+    );
+}
+
+/**
+ * Code des écrans téléchargés d'avance (« reports/objectives »…) : sans lui, une page gardée
+ * s'ouvrirait blanche hors ligne si la personne ne l'a jamais affichée.
+ */
+async function cachePageAssets(components) {
+    if (components.length === 0) {
+        return;
+    }
+    const response = await fetch('/build/manifest.json', { cache: 'no-cache' });
+    if (!response.ok) {
+        return;
+    }
+    const manifest = await response.json();
+    const wanted = new Set(
+        components.flatMap((name) =>
+            ['tsx', 'jsx', 'ts', 'js'].map(
+                (ext) => `resources/js/pages/${name}.${ext}`,
+            ),
+        ),
+    );
+
+    await cacheAssets(
+        manifest,
+        Object.keys(manifest).filter((key) => wanted.has(key)),
+    );
+}
+
+async function syncAssets() {
+    const response = await fetch('/build/manifest.json', { cache: 'reload' });
+
+    if (!response.ok) {
+        return;
+    }
+
+    const manifest = await response.json();
+
+    await cacheAssets(
+        manifest,
+        Object.keys(manifest).filter(
+            (key) =>
+                manifest[key].isEntry ||
+                key.includes('/pages/terrain/') ||
+                key.includes('/pages/commercial/'),
+        ),
     );
 
     const current = new Set(

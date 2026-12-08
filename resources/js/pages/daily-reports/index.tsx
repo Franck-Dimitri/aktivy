@@ -11,6 +11,7 @@ import {
     UserX,
 } from 'lucide-react';
 import { EmptyState } from '@/components/page/empty-state';
+import { RestDayBadge } from '@/components/rest-day-badge';
 import { SelectInput, TextInput } from '@/components/page/form-fields';
 import { Page, Panel } from '@/components/page/page';
 import { StatusBadge } from '@/components/page/status-badge';
@@ -38,6 +39,8 @@ type ReportRow = {
     has_gap: boolean;
     checkin_distance_m: number | null;
     off_site: boolean;
+    on_rest_day: boolean;
+    counts_for_week: string | null;
 };
 
 type MissingRow = {
@@ -261,6 +264,13 @@ export default function DailyReportsIndex({
                                                                 Pointage hors
                                                                 site
                                                             </span>
+                                                        )}
+                                                        {r.on_rest_day && (
+                                                            <RestDayBadge
+                                                                countsForWeek={
+                                                                    r.counts_for_week
+                                                                }
+                                                            />
                                                         )}
                                                     </div>
                                                     <p className="mt-0.5 text-xs text-slate-500">

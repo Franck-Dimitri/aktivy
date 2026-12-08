@@ -37,7 +37,7 @@ class TargetOverview
 
         $hostesses = $this->hostesses($start);
         $ids = $hostesses->pluck('id')->all();
-        $actual = (new SalesReport($company, $start, $to, allowedSiteIds: $this->viewer->managedSiteIds()))->revenueByHostess();
+        $actual = $this->actual($start, $to, $isWeek);
 
         $targets = $this->targets($ids, $start, $isWeek);
         $history = $this->history($ids, $start, $isWeek);
@@ -96,6 +96,21 @@ class TargetOverview
             ],
             'rows' => $rows,
         ];
+    }
+
+    /**
+     * Réalisé par hôtesse. À la semaine, par semaine d'objectif : un repos travaillé le lundi suivant
+     * compte pour la semaine qui s'achève (cf. WeeklyTarget::countsFor). Au mois, jour par jour.
+     *
+     * @return array<int, float>
+     */
+    private function actual(CarbonImmutable $start, CarbonImmutable $to, bool $isWeek): array
+    {
+        $siteIds = $this->viewer->managedSiteIds();
+
+        return $isWeek
+            ? WeeklyTargets::actualByHostess($this->viewer->company, $start, $siteIds)
+            : (new SalesReport($this->viewer->company, $start, $to, allowedSiteIds: $siteIds))->revenueByHostess();
     }
 
     /** @return array{0: CarbonImmutable, 1: CarbonImmutable} */
@@ -206,14 +221,13 @@ class TargetOverview
     private function history(array $ids, CarbonImmutable $start, bool $isWeek): array
     {
         $out = [];
-        $company = $this->viewer->company;
 
         for ($i = self::HISTORY; $i >= 1; $i--) {
             $from = $isWeek ? $start->subWeeks($i) : $start->subMonthsNoOverflow($i)->startOfMonth();
             $to = $isWeek ? $from->addDays(6) : $from->endOfMonth();
             $label = $isWeek ? 'Sem. du '.$from->settings(['locale' => 'fr'])->translatedFormat('j M') : ucfirst($from->settings(['locale' => 'fr'])->translatedFormat('F'));
             $targets = $this->targets($ids, $from, $isWeek);
-            $actual = (new SalesReport($company, $from, $to->endOfDay(), allowedSiteIds: $this->viewer->managedSiteIds()))->revenueByHostess();
+            $actual = $this->actual($from, $to->endOfDay(), $isWeek);
 
             foreach ($ids as $id) {
                 $out[$id][] = [

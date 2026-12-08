@@ -3,7 +3,7 @@
     Page servie par le Service Worker (sw.js) quand une page ne peut pas s'ouvrir faute de réseau.
     Elle est servie à l'adresse demandée : « Réessayer » et le retour du réseau rouvrent donc la bonne page.
     Rien d'autre n'est gardé sur le téléphone pour les responsables (données d'équipe) ; l'hôtesse peut
-    rouvrir son espace gardé hors ligne (lien affiché seulement s'il existe).
+    rouvrir son espace gardé hors ligne, quel que soit son rôle (lien affiché seulement s'il existe).
     Autonome : aucun fichier externe (police, image, script), elle doit s'afficher sans réseau.
 -->
 <html lang="fr" style="color-scheme: light">
@@ -299,7 +299,7 @@
                     <span>Réessayer</span>
                 </button>
                 <a class="secondary" id="terrain" href="/terrain" hidden
-                    >Ouvrir mon espace hôtesse</a
+                    >Ouvrir mon espace</a
                 >
             </div>
 
@@ -315,17 +315,51 @@
                 var icon = retry.querySelector('svg');
                 var busy = false;
 
-                // Espace hôtesse gardé hors ligne sur ce téléphone : il peut s'ouvrir sans réseau
+                // Espace gardé hors ligne sur cet appareil (accueil du rôle, sinon hôtesse ou commercial) :
+                // il peut s'ouvrir sans réseau
                 if (window.caches) {
+                    var link = document.getElementById('terrain');
                     caches
-                        .open('motriks-pages-v1')
-                        .then(function (cache) {
-                            return cache.match('/terrain');
+                        .open('motriks-meta-v1')
+                        .then(function (meta) {
+                            return meta.match('/__motriks/hors-ligne');
                         })
-                        .then(function (page) {
-                            if (page)
-                                document.getElementById('terrain').hidden =
-                                    false;
+                        .then(function (kept) {
+                            return kept ? kept.json() : {};
+                        })
+                        .catch(function () {
+                            return {};
+                        })
+                        .then(function (scope) {
+                            return caches
+                                .open('motriks-pages-v1')
+                                .then(function (cache) {
+                                    var paths = [
+                                        scope.home,
+                                        '/terrain',
+                                        '/commercial',
+                                    ].filter(Boolean);
+                                    return paths.reduce(function (found, path) {
+                                        return found.then(function (hit) {
+                                            return (
+                                                hit ||
+                                                cache
+                                                    .match(path)
+                                                    .then(function (page) {
+                                                        return page
+                                                            ? path
+                                                            : null;
+                                                    })
+                                            );
+                                        });
+                                    }, Promise.resolve(null));
+                                });
+                        })
+                        .then(function (path) {
+                            if (path) {
+                                link.href = path;
+                                link.hidden = false;
+                            }
                         })
                         .catch(function () {});
                 }

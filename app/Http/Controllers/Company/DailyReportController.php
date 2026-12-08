@@ -71,8 +71,10 @@ class DailyReportController extends Controller
             ->where(fn ($q) => $q->whereNull('ends_on')->orWhereDate('ends_on', '>=', $date->toDateString()))
             ->whereHas('agent', fn ($q) => $q->where('role', Role::FieldAgent))
             ->whereNotIn('user_id', $reports->pluck('user_id'))
-            ->with(['agent:id,name,phone', 'site:id,name'])
+            ->with(['agent:id,name,phone,rest_days', 'site:id,name'])
             ->get()
+            // Jour de repos : son absence est normale
+            ->reject(fn (Affectation $a) => in_array($date->dayOfWeekIso, $a->agent?->restDays() ?? [], true))
             ->unique('user_id')
             ->map(fn (Affectation $a) => [
                 'user_id' => $a->user_id,
@@ -113,6 +115,7 @@ class DailyReportController extends Controller
                 'has_gap' => (bool) $r->has_gap,
                 'checkin_distance_m' => $r->visit?->checkin_distance_m,
                 'off_site' => $r->visit?->isOffSite() ?? false,
+                ...$r->restDaySummary(),
             ]),
             'missing' => $missing,
             // Aucune affectation en cours : on le dit plutôt que d'afficher une page vide
@@ -152,6 +155,7 @@ class DailyReportController extends Controller
                 'off_site' => $visit?->isOffSite(),
                 'checkin_place' => CheckinPlace::describe($visit, $dailyReport->site, $visit->isOffSite() ? CheckinPlace::companySites($dailyReport->company_id) : null),
                 'submitted_at' => $dailyReport->submitted_at?->format('H:i'),
+                ...$dailyReport->restDaySummary(),
                 // Actions faites sans réseau : heure du téléphone, et heure de réception
                 'offline_trace' => OfflineTrace::of($visit, $dailyReport),
                 'corrected_at' => $dailyReport->corrected_at?->format('d/m/Y H:i'),

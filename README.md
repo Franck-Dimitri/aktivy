@@ -94,6 +94,7 @@ Une entreprise ne peut jamais voir ni modifier les données d'une autre.
 - Tickets : demandes envoyées au responsable
 - Photos jointes au rapport (6 maximum), réduites sur le téléphone avant l'envoi
 - Hors ligne (Service Worker `public/sw.js`) : l'espace hôtesse déjà visité se rouvre sans réseau, la saisie reste sur le téléphone, et un rapport soumis part seul au retour du réseau. La prise de service, la fin de service et les photos demandent du réseau
+- Hors ligne des responsables (gérant, superviseur, comptable) : consultation seule. Les pages déjà ouvertes et les pages principales (tableau de bord, rapports du jour, objectifs, personnel), téléchargées d'avance au plus tous les quarts d'heure, se rouvrent sans réseau ; les actions sont arrêtées avant l'envoi avec un message. Jamais pour le super administrateur ni pendant une connexion « en tant que » (`App\Support\OfflineAccess`)
 - Objectif de chiffre d'affaires du mois, s'il a été fixé, avec sa progression
 - Sans point de vente, un bandeau le lui indique sur toutes les pages
 
@@ -272,6 +273,13 @@ php artisan queue:restart                          # les workers reprennent le n
 php artisan inertia:stop-ssr
 php artisan up
 ```
+
+**Étapes ponctuelles** : certaines versions demandent une étape en plus, une seule fois. Elles sont
+décrites dans `docs/deploiements/`, une fiche par version (quoi faire, dans quel ordre, comment vérifier) :
+
+- [`2026-12-jours-de-repos.md`](docs/deploiements/2026-12-jours-de-repos.md) : après `migrate`,
+  `php artisan motriks:repos-lundi --depuis=2026-12-07` (simulation d'abord avec `--simulation`)
+  met toutes les hôtesses au repos le lundi et range leurs ventes du lundi 7 décembre dans la semaine précédente.
 
 **Retour arrière** : `git checkout <tag précédent>` puis la même procédure. Une migration se défait avec
 `php artisan migrate:rollback --step=1` ; vérifier d'abord son `down()` (certaines anciennes migrations

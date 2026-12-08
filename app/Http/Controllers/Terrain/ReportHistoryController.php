@@ -39,6 +39,7 @@ class ReportHistoryController extends Controller
                     'total_revenue' => $r->totalRevenue(),
                     'total_units_sold' => $r->totalUnitsSold(),
                     'submitted_at' => $r->submitted_at?->format('H:i'),
+                    ...$r->restDaySummary(),
                     'has_incident' => $incident !== null,
                     'notes' => $r->notes,
                     'incident_notes' => $incident,

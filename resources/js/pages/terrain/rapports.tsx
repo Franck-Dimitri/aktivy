@@ -20,6 +20,7 @@ import {
 } from '@/components/external-sales';
 import { ActionLink, buttonClass } from '@/components/page/buttons';
 import { EmptyState } from '@/components/page/empty-state';
+import { RestDayBadge } from '@/components/rest-day-badge';
 import { Modal } from '@/components/page/modal';
 import { Page } from '@/components/page/page';
 import { ProductImage } from '@/components/page/product-image';
@@ -58,6 +59,8 @@ type Report = {
     total_revenue: number;
     total_units_sold: number;
     submitted_at: string | null;
+    on_rest_day: boolean;
+    counts_for_week: string | null;
     has_incident: boolean;
     notes: string | null;
     incident_notes: string | null;
@@ -387,6 +390,13 @@ function FeaturedReport({ report, pdf }: { report: Report; pdf: PdfAccess }) {
                                 </span>
                             )}
                         </p>
+                        {report.on_rest_day && (
+                            <RestDayBadge
+                                countsForWeek={report.counts_for_week}
+                                long
+                                className="mt-1.5"
+                            />
+                        )}
                     </div>
                 </div>
 
@@ -566,6 +576,12 @@ function ReportRow({
                         <AlertTriangle
                             className="size-3.5 shrink-0 text-amber-500"
                             aria-label="Incident signalé"
+                        />
+                    )}
+                    {report.on_rest_day && (
+                        <RestDayBadge
+                            countsForWeek={report.counts_for_week}
+                            className="shrink-0"
                         />
                     )}
                     {!submitted && (

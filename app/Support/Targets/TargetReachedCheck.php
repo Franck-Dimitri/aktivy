@@ -22,7 +22,8 @@ class TargetReachedCheck
         $hostess = $report->agent;
 
         $day = CarbonImmutable::parse($report->report_date);
-        $weekStart = WeeklyTarget::weekOf($day);
+        // Semaine d'objectif du rapport : un lundi de repos travaillé compte pour la semaine d'avant
+        $weekStart = $report->target_week ? CarbonImmutable::parse($report->target_week) : WeeklyTarget::weekOf($day);
         $monthStart = $day->startOfMonth();
 
         $checks = [
@@ -41,7 +42,9 @@ class TargetReachedCheck
                 ->join('daily_reports as r', 'r.id', '=', 'l.daily_report_id')
                 ->where('r.user_id', $hostess->id)
                 ->where('r.status', 'submitted')
-                ->whereBetween('r.report_date', [$from->toDateString(), $to->toDateString()])
+                ->when($scale === 'week',
+                    fn ($q) => $q->where('r.target_week', $from->toDateString()),
+                    fn ($q) => $q->whereBetween('r.report_date', [$from->toDateString(), $to->toDateString()]))
                 ->sum('l.revenue');
 
             // Franchi par ce rapport : avant lui on était en dessous, avec lui on y est

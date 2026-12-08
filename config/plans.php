@@ -77,7 +77,7 @@ return [
             ],
             // Résumé (site public)
             'summary' => [
-                '7 hôtesses, 7 points de vente et 2 superviseurs',
+                '10 hôtesses, 10 points de vente et 2 superviseurs',
                 'Stocks, rappels et notifications push',
                 'Ventes et objectifs par hôtesse',
                 'PDF à vos couleurs et exports Excel',
@@ -99,7 +99,7 @@ return [
             ],
             // Résumé (site public)
             'summary' => [
-                '35 hôtesses, 35 points de vente et 6 superviseurs',
+                '20 hôtesses, 20 points de vente et 4 superviseurs',
                 '3 événements et 10 packs par mois',
                 '6 photos par rapport',
                 'Historique illimité',
@@ -121,7 +121,7 @@ return [
             ],
             // Résumé (site public)
             'summary' => [
-                '120 hôtesses et 120 points de vente',
+                '50 hôtesses et 50 points de vente',
                 'Superviseurs illimités',
                 'Événements et packs illimités',
                 'PDF et exports illimités',

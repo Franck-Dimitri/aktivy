@@ -19,6 +19,7 @@ import {
     Send,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { CompanyReminderModal } from '@/components/admin/company-reminder-modal';
 import type { PaymentRow } from '@/components/admin/payments-panel';
 import {
     documentsCount,
@@ -780,6 +781,7 @@ export default function AdminCompanyShow({
     const [editingManager, setEditingManager] = useState<Manager | null>(null);
     const [editing, setEditing] = useState(false);
     const [paying, setPaying] = useState(false);
+    const [reminding, setReminding] = useState(false);
     const [confirming, setConfirming] = useState(false);
     const [toggling, setToggling] = useState(false);
     const [preview, setPreview] = useState<Payment | null>(null);
@@ -921,6 +923,15 @@ export default function AdminCompanyShow({
                         >
                             Modifier
                         </ActionButton>
+                        {manageable && (
+                            <ActionButton
+                                variant="secondary"
+                                icon={<BellRing />}
+                                onClick={() => setReminding(true)}
+                            >
+                                Rappeler
+                            </ActionButton>
+                        )}
                         {manageable && (
                             <ActionButton
                                 icon={<Banknote />}
@@ -1380,6 +1391,12 @@ export default function AdminCompanyShow({
                 />
             )}
 
+            {reminding && (
+                <CompanyReminderModal
+                    company={company}
+                    onClose={() => setReminding(false)}
+                />
+            )}
             {editing && (
                 <EditCompanyModal
                     company={company}

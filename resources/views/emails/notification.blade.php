@@ -12,7 +12,7 @@
         <x-email.text>Bonjour {{ $name }},</x-email.text>
     @endif
 
-    <x-email.text>{{ $intro }}</x-email.text>
+    <x-email.text>{!! nl2br(e($intro)) !!}</x-email.text>
 
     @if ($items)
         <x-email.items :items="$items" />

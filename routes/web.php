@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
 use App\Http\Controllers\Admin\CompanyDocumentController as AdminCompanyDocumentController;
 use App\Http\Controllers\Admin\CompanyManagerController;
 use App\Http\Controllers\Admin\CompanyPlanController;
+use App\Http\Controllers\Admin\CompanyReminderController;
 use App\Http\Controllers\Admin\CompanyRequestController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DocumentController;
@@ -197,6 +198,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('abonnements', [AdminSubscriptionController::class, 'index'])->name('subscriptions.index');
             Route::post('entreprises/{company}/paiements', [AdminSubscriptionController::class, 'store'])->name('subscriptions.payments.store');
             Route::post('entreprises/{company}/relance', [AdminSubscriptionController::class, 'remind'])->name('subscriptions.remind');
+            Route::post('entreprises/{company}/rappel', [CompanyReminderController::class, 'store'])->middleware('throttle:20,1')->name('companies.reminder');
             Route::get('factures/{payment}', [AdminSubscriptionController::class, 'invoice'])->name('subscriptions.invoice');
 
             // Paiements en ligne (Mercy Pay) : commandes, événements, vérification

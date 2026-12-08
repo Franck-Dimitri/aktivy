@@ -15,6 +15,7 @@ export const AUDIT_ACTIONS: Record<string, string> = {
     'module.deactivated': 'Module désactivé',
     'subscription.payment_recorded': 'Paiement enregistré',
     'subscription.reminder_sent': 'Relance d’abonnement envoyée',
+    'company.reminder_sent': 'Rappel envoyé à l’entreprise',
     'reports.exported': 'Export des ventes',
     'daily_report.corrected': 'Rapport corrigé',
     'user.password_changed': 'Mot de passe changé',

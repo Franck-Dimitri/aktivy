@@ -7,6 +7,7 @@ use App\Enums\AffectationStatus;
 use App\Enums\Role;
 use App\Http\Controllers\Company\Concerns\PaginatesLists;
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\StaffDocument;
 use App\Models\User;
@@ -353,6 +354,24 @@ class PersonnelController extends Controller
 
         return redirect()->route('personnel.show', $personnel)
             ->with('success', 'Profil mis à jour.');
+    }
+
+    /**
+     * Mot de passe oublié : remis par défaut (6 derniers chiffres du numéro). Le membre se connecte avec,
+     * puis en choisit un nouveau.
+     */
+    public function resetPassword(Request $request, User $personnel): RedirectResponse
+    {
+        $this->authorizeCompany($request, $personnel);
+
+        if ($personnel->defaultPassword() === null) {
+            return back()->withErrors(['password' => 'Ce compte n’a pas de numéro de téléphone : modifiez son profil pour lui donner un mot de passe provisoire.']);
+        }
+
+        $personnel->resetToDefaultPassword();
+        AuditLog::record('user.password_reset_default', $personnel);
+
+        return back()->with('success', "Mot de passe remis par défaut : {$personnel->name} se connecte avec son numéro et les 6 derniers chiffres de ce numéro, puis en choisit un nouveau.");
     }
 
     /**

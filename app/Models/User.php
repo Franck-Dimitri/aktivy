@@ -8,6 +8,7 @@ use App\Models\Concerns\HasPublicUuid;
 use App\Notifications\Auth\QueuedResetPassword;
 use App\Notifications\Auth\QueuedVerifyEmail;
 use App\Support\PhoneNumber;
+use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -37,6 +38,7 @@ use NotificationChannels\WebPush\HasPushSubscriptions;
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property bool $must_change_password
+ * @property CarbonImmutable|null $password_help_requested_at Mot de passe oublié signalé par numéro, pas encore remis
  * @property AccountStatus $status
  * @property string $locale
  * @property array<int>|null $rest_days Jours de repos d'une hôtesse, 1 = lundi … 7 = dimanche
@@ -137,6 +139,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'must_change_password' => 'boolean',
+            'password_help_requested_at' => 'immutable_datetime',
             'rest_days' => 'array',
             'last_login_at' => 'datetime',
             /* @chisel-2fa */
@@ -296,6 +299,27 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     /**
      * Ce membre peut-il être géré par $viewer (fiche, documents, modification) ?
      */
+    /**
+     * Mot de passe par défaut, donné par le responsable quand le mot de passe est oublié : les 6 derniers
+     * chiffres du numéro de téléphone. Null sans numéro.
+     */
+    public function defaultPassword(): ?string
+    {
+        $digits = preg_replace('/\D/', '', (string) $this->phone);
+
+        return strlen($digits) >= 6 ? substr($digits, -6) : null;
+    }
+
+    /** Remet le mot de passe par défaut ; la personne en choisit un nouveau à sa prochaine connexion. */
+    public function resetToDefaultPassword(): void
+    {
+        $this->forceFill([
+            'password' => $this->defaultPassword(),
+            'must_change_password' => true,
+            'password_help_requested_at' => null,
+        ])->save();
+    }
+
     public function isManageableBy(User $viewer): bool
     {
         if ($this->company_id !== $viewer->company_id

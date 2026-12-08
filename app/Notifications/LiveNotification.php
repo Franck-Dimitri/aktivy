@@ -114,6 +114,15 @@ class LiveNotification extends TextNotification
             'controls.inventories');
     }
 
+    /** Pour les responsables : un membre a oublié son mot de passe et l'a signalé avec son numéro. */
+    public static function passwordHelp(User $member): self
+    {
+        return new self('password_help', 'ticket',
+            "Mot de passe oublié · {$member->name}",
+            'Remettez son mot de passe par défaut depuis sa fiche : il se connectera avec les 6 derniers chiffres de son numéro.',
+            'personnel.show', ['personnel' => $member->getRouteKey()]);
+    }
+
     public static function purchaseOrderPhoto(PurchaseOrder $order, User $hostess): self
     {
         return new self('purchase_order_photo', 'order',

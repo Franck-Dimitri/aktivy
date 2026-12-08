@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AppLaunchController;
 use App\Http\Controllers\Auth\ChangePasswordController;
 use App\Http\Controllers\Auth\InvitationController;
+use App\Http\Controllers\Auth\PhonePasswordHelpController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\HealthController;
@@ -51,6 +52,10 @@ $paymentLogos = fn (): array => config('plans.operators');
 Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
     ->middleware(['guest:'.config('fortify.guard'), 'throttle:public-forms'])
     ->name('password.email');
+// Mot de passe oublié par numéro : le responsable est prévenu (Auth\PhonePasswordHelpController)
+Route::post('mot-de-passe-oublie/numero', [PhonePasswordHelpController::class, 'store'])
+    ->middleware(['guest:'.config('fortify.guard'), 'throttle:public-forms'])
+    ->name('password.phone');
 Route::post('register', [RegisteredUserController::class, 'store'])
     ->middleware(['guest:'.config('fortify.guard'), 'throttle:public-forms'])
     ->name('register.store');

@@ -4,6 +4,9 @@
  * Forfaits Motriks : la seule source des prix, quotas et textes. Le site, la page Tarifs, le tableau de bord,
  * les factures et les contrôles de limites lisent tous ce fichier (App\Enums\Plan, PlanPresenter).
  * Prix mensuels en FCFA. Une limite à null = illimitée.
+ *
+ * Grille du 8 décembre 2026 : 1 000 FCFA par hôtesse au-delà de 10 (Pro 15 000 pour 10, Business 25 000
+ * pour 20, Entreprise 55 000 pour 50) ; le pack hôtesses suit la même règle (5 000 FCFA pour 5).
  */
 return [
 
@@ -32,7 +35,7 @@ return [
     'countries' => 13,
 
     'packs' => [
-        'hostesses' => ['price' => 11500, 'hostesses' => 5, 'sites' => 5],
+        'hostesses' => ['price' => 5000, 'hostesses' => 5, 'sites' => 5],
         'supervisors' => ['price' => 1500, 'supervisors' => 1],
         'commercials' => ['price' => 1500, 'commercials' => 1],
     ],
@@ -60,9 +63,9 @@ return [
         ],
         'pro' => [
             'label' => 'Pro',
-            'price' => 14500,
+            'price' => 15000,
             'audience' => 'Pour la PME qui pilote son réseau de vente : stocks, rappels et documents à son nom.',
-            'limits' => ['hostesses' => 7, 'sites' => 7, 'supervisors' => 2, 'commercials' => 1, 'events_per_month' => 1, 'packs_per_month' => 3, 'photos_per_report' => 2, 'history_days' => 730, 'pdf_per_month' => 30, 'excel_per_month' => 10, 'exports_per_month' => 1],
+            'limits' => ['hostesses' => 10, 'sites' => 10, 'supervisors' => 2, 'commercials' => 1, 'events_per_month' => 1, 'packs_per_month' => 3, 'photos_per_report' => 2, 'history_days' => 730, 'pdf_per_month' => 30, 'excel_per_month' => 10, 'exports_per_month' => 1],
             // Points forts (espace client)
             'highlights' => [
                 'Gestion des stocks et alertes de stock bas',
@@ -83,9 +86,9 @@ return [
         ],
         'business' => [
             'label' => 'Business',
-            'price' => 48000,
+            'price' => 25000,
             'audience' => 'Pour les agences et les marques qui mènent des campagnes en point de vente.',
-            'limits' => ['hostesses' => 35, 'sites' => 35, 'supervisors' => 6, 'commercials' => 3, 'events_per_month' => 3, 'packs_per_month' => 10, 'photos_per_report' => 6, 'history_days' => null, 'pdf_per_month' => 150, 'excel_per_month' => 50, 'exports_per_month' => 2],
+            'limits' => ['hostesses' => 20, 'sites' => 20, 'supervisors' => 4, 'commercials' => 3, 'events_per_month' => 3, 'packs_per_month' => 10, 'photos_per_report' => 6, 'history_days' => null, 'pdf_per_month' => 150, 'excel_per_month' => 50, 'exports_per_month' => 2],
             // Points forts (espace client)
             'highlights' => [
                 'Tout Pro, plus 3 événements et 10 packs par mois',
@@ -105,9 +108,9 @@ return [
         ],
         'entreprise' => [
             'label' => 'Entreprise',
-            'price' => 88000,
+            'price' => 55000,
             'audience' => 'Pour les grands réseaux et les groupes, avec un interlocuteur dédié.',
-            'limits' => ['hostesses' => 120, 'sites' => 120, 'supervisors' => null, 'commercials' => null, 'events_per_month' => null, 'packs_per_month' => null, 'photos_per_report' => 6, 'history_days' => null, 'pdf_per_month' => null, 'excel_per_month' => null, 'exports_per_month' => null],
+            'limits' => ['hostesses' => 50, 'sites' => 50, 'supervisors' => null, 'commercials' => null, 'events_per_month' => null, 'packs_per_month' => null, 'photos_per_report' => 6, 'history_days' => null, 'pdf_per_month' => null, 'excel_per_month' => null, 'exports_per_month' => null],
             // Points forts (espace client)
             'highlights' => [
                 'Tout Business, sans limite d’événements ni de packs',

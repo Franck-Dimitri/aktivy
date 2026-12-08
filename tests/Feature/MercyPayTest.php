@@ -42,7 +42,7 @@ class MercyPayTest extends TestCase
         User::factory()->create(['company_id' => $company->id, 'role' => 'company_admin']);
 
         return SubscriptionOrder::create([
-            'company_id' => $company->id, 'plan' => Plan::Pro, 'billing' => 'monthly', 'amount' => 14500,
+            'company_id' => $company->id, 'plan' => Plan::Pro, 'billing' => 'monthly', 'amount' => 15000,
             'currency' => 'XAF', 'livemode' => false, 'checkout_session' => 'cs_1', ...$with,
         ]);
     }
@@ -50,10 +50,10 @@ class MercyPayTest extends TestCase
     private function remote(array $with = [], array $session = []): void
     {
         Http::fake(['mercy-pay.com/api/v1/checkout_sessions/cs_1' => Http::response(['data' => [
-            'id' => 'cs_1', 'status' => 'completed', 'amount' => 14500, 'currency' => 'XAF', 'livemode' => false,
+            'id' => 'cs_1', 'status' => 'completed', 'amount' => 15000, 'currency' => 'XAF', 'livemode' => false,
             'payment' => ['id' => 'pay_1'], ...$session,
         ]]), 'mercy-pay.com/api/v1/payments/pay_1' => Http::response(['data' => [
-            'id' => 'pay_1', 'status' => 'succeeded', 'checkout_session' => 'cs_1', 'amount' => 14500, 'currency' => 'XAF',
+            'id' => 'pay_1', 'status' => 'succeeded', 'checkout_session' => 'cs_1', 'amount' => 15000, 'currency' => 'XAF',
             'livemode' => false, 'mobile_money_provider' => 'MTN_MOMO_CMR', ...$with,
         ]])]);
     }
@@ -104,7 +104,7 @@ class MercyPayTest extends TestCase
         $this->assertSame(Plan::Pro, $company->currentPlan());
         $this->assertFalse($company->plan_trial);
         $this->assertSame(today()->addMonthNoOverflow()->toDateString(), $company->plan_ends_on->toDateString());
-        $this->assertSame([14500, 'mtn_momo', 'pay_1'], [$payment->amount, $payment->method, $payment->reference]);
+        $this->assertSame([15000, 'mtn_momo', 'pay_1'], [$payment->amount, $payment->method, $payment->reference]);
         $this->assertSame(SubscriptionOrder::PAID, $order->fresh()->status);
 
         // Même événement, puis l'autre événement du même paiement : rien de plus
@@ -137,7 +137,7 @@ class MercyPayTest extends TestCase
         $this->hook($this->event())->assertOk();
 
         $payment = SubscriptionPayment::sole();
-        $this->assertSame([14500, 'XAF', 'mobile_money'], [$payment->amount, $payment->currency, $payment->method]);
+        $this->assertSame([15000, 'XAF', 'mobile_money'], [$payment->amount, $payment->currency, $payment->method]);
         $this->assertSame('CDF', $order->fresh()->details['charged']['currency']);
     }
 
@@ -255,7 +255,7 @@ class MercyPayTest extends TestCase
 
         $this->assertSame('cs_9', (new MercyPay)->createSession($order, 'https://motriks.com/ok', 'https://motriks.com/non')['id']);
         Http::assertSent(fn ($r) => $r['payment_method_types'] === ['mobile_money'] && ! isset($r['allowed_countries'])
-            && $r['amount'] === 14500 && $r['metadata']['order'] === $order->uuid && $r->hasHeader('Idempotency-Key') && $r->hasHeader('Authorization', 'Bearer mp_sandbox_test'));
+            && $r['amount'] === 15000 && $r['metadata']['order'] === $order->uuid && $r->hasHeader('Idempotency-Key') && $r->hasHeader('Authorization', 'Bearer mp_sandbox_test'));
 
         try {
             (new MercyPay)->createSession($order, 'https://motriks.com/ok', 'https://motriks.com/non');

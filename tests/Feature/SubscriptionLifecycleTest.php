@@ -50,7 +50,7 @@ class SubscriptionLifecycleTest extends TestCase
     {
         $this->company->setPlan(Plan::Pro, today()->subDays(2));
         $this->assertTrue($this->company->inGrace());
-        $this->assertSame('paid', $this->pay(Plan::Pro, 14500));
+        $this->assertSame('paid', $this->pay(Plan::Pro, 15000));
         $this->assertSame(today()->subDays(2)->addMonthNoOverflow()->toDateString(), $this->company->fresh()->plan_ends_on->toDateString());
     }
 
@@ -72,7 +72,7 @@ class SubscriptionLifecycleTest extends TestCase
     {
         $this->company->setPlan(Plan::Business, today()->addDays(10));
         $end = today()->addDays(10);
-        $this->assertSame('paid', $this->pay(Plan::Pro, 14500));
+        $this->assertSame('paid', $this->pay(Plan::Pro, 15000));
 
         $company = $this->company->fresh();
         $this->assertSame([Plan::Business, Plan::Pro], [$company->currentPlan(), $company->next_plan]);
@@ -81,7 +81,7 @@ class SubscriptionLifecycleTest extends TestCase
 
         // Déjà payé : pas de second achat, ni de second paiement activé
         $this->assertNotNull(SubscriptionQuote::for($company, Plan::Business, 'monthly')['refusal']);
-        $this->assertSame('review', $this->pay(Plan::Business, 48000, '2'));
+        $this->assertSame('review', $this->pay(Plan::Business, 25000, '2'));
 
         $this->artisan('subscriptions:apply-scheduled');
         $this->assertSame(Plan::Business, $this->company->fresh()->plan, 'pas avant la date');
@@ -98,7 +98,7 @@ class SubscriptionLifecycleTest extends TestCase
     {
         $this->company->setPlan(Plan::Business, today()->addDays(10));
         SubscriptionOrder::creating(fn ($o) => $o->billing = 'annual');
-        $this->pay(Plan::Pro, 145000);
+        $this->pay(Plan::Pro, 150000);
         SubscriptionOrder::flushEventListeners();
         $this->assertSame(12, $this->company->fresh()->next_plan_months);
     }
@@ -123,7 +123,7 @@ class SubscriptionLifecycleTest extends TestCase
     {
         $admin = User::factory()->superAdmin()->create();
         $this->company->setPlan(Plan::Starter);
-        $this->pay(Plan::Pro, 14500);
+        $this->pay(Plan::Pro, 15000);
 
         Notification::assertSentTo($this->manager, LiveNotification::class, fn ($n, $channels) => $n->type === 'payment_received' && in_array('mail', $channels, true));
         Notification::assertSentTo($admin, LiveNotification::class, fn ($n) => $n->type === 'online_payment');

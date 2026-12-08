@@ -50,7 +50,7 @@ class AdminOperationsTest extends TestCase
     private function pay(array $overrides = []): TestResponse
     {
         return $this->actingAs($this->admin)->post(route('admin.subscriptions.payments.store', $this->manager->company), [
-            'amount' => 48000 + Plan::packPrice(),
+            'amount' => 25000 + Plan::packPrice(),
             'method' => 'orange_money',
             'reference' => 'OM-123456',
             'paid_at' => today()->toDateString(),
@@ -77,7 +77,7 @@ class AdminOperationsTest extends TestCase
         $this->startTrial();
 
         $this->pay()->assertSessionHasNoErrors();
-        $this->pay(['amount' => 14500, 'plan' => Plan::Pro->value, 'extra_packs' => 0])->assertSessionHasNoErrors();
+        $this->pay(['amount' => 15000, 'plan' => Plan::Pro->value, 'extra_packs' => 0])->assertSessionHasNoErrors();
 
         $payments = SubscriptionPayment::orderBy('id')->get();
         $year = now()->format('Y');
@@ -98,7 +98,7 @@ class AdminOperationsTest extends TestCase
     {
         Notification::fake();
 
-        $this->pay(['amount' => 14500 + 2 * Plan::supervisorPackPrice(), 'plan' => Plan::Pro->value, 'extra_packs' => 0, 'supervisor_packs' => 2])
+        $this->pay(['amount' => 15000 + 2 * Plan::supervisorPackPrice(), 'plan' => Plan::Pro->value, 'extra_packs' => 0, 'supervisor_packs' => 2])
             ->assertSessionHasNoErrors();
 
         $payment = SubscriptionPayment::firstOrFail();
@@ -110,7 +110,7 @@ class AdminOperationsTest extends TestCase
         $this->assertContains('2 packs superviseur (+1 superviseur chacun)', InvoiceDocument::data($payment)['lines'][0]['details']);
 
         // Entreprise : superviseurs illimités, le pack superviseur n'est pas retenu
-        $this->pay(['amount' => 88000, 'plan' => Plan::Entreprise->value, 'extra_packs' => 0, 'supervisor_packs' => 2])->assertSessionHasNoErrors();
+        $this->pay(['amount' => 55000, 'plan' => Plan::Entreprise->value, 'extra_packs' => 0, 'supervisor_packs' => 2])->assertSessionHasNoErrors();
         $this->assertSame(0, SubscriptionPayment::latest('id')->firstOrFail()->supervisor_packs);
         $this->assertSame(0, $this->manager->company->fresh()->plan_supervisor_packs);
     }

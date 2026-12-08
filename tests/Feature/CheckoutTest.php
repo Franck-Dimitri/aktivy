@@ -64,8 +64,8 @@ class CheckoutTest extends TestCase
         $order = SubscriptionOrder::sole();
         // Heure donnée en UTC, gardée à l'heure de l'application
         $this->assertEqualsWithDelta(30, now()->diffInMinutes($order->expires_at), 1);
-        $this->assertSame([145000, 'annual', 'pending', 'cs_1', false], [$order->amount, $order->billing, $order->status, $order->checkout_session, $order->livemode]);
-        Http::assertSent(fn ($r) => $r['amount'] === 145000);
+        $this->assertSame([150000, 'annual', 'pending', 'cs_1', false], [$order->amount, $order->billing, $order->status, $order->checkout_session, $order->livemode]);
+        Http::assertSent(fn ($r) => $r['amount'] === 150000);
         // Rien n'est actif avant la confirmation
         $this->assertSame(Plan::Starter, $this->company->fresh()->currentPlan());
     }
@@ -73,7 +73,7 @@ class CheckoutTest extends TestCase
     public function test_a_test_price_only_applies_to_the_chosen_company()
     {
         config(['mercypay.test_price' => 'ekotto-distribution:105']);
-        $this->assertSame(14500, SubscriptionQuote::for($this->company, Plan::Pro, 'monthly')['amount']);
+        $this->assertSame(15000, SubscriptionQuote::for($this->company, Plan::Pro, 'monthly')['amount']);
 
         $this->company->forceFill(['slug' => 'ekotto-distribution'])->save();
         $this->assertSame(105, SubscriptionQuote::for($this->company, Plan::Pro, 'monthly')['amount']);
@@ -81,7 +81,7 @@ class CheckoutTest extends TestCase
 
         foreach (['', 'ekotto-distribution', 'ekotto-distribution:0', 'ekotto-distribution:abc', ':105'] as $bad) {
             config(['mercypay.test_price' => $bad]);
-            $this->assertSame(14500, SubscriptionQuote::for($this->company, Plan::Pro, 'monthly')['amount'], $bad);
+            $this->assertSame(15000, SubscriptionQuote::for($this->company, Plan::Pro, 'monthly')['amount'], $bad);
         }
     }
 
@@ -96,9 +96,9 @@ class CheckoutTest extends TestCase
 
     public function test_an_upgrade_deducts_the_unused_time()
     {
-        $this->paidUntil(Plan::Pro, 15, 30, 14500);
+        $this->paidUntil(Plan::Pro, 15, 30, 15000);
         $quote = SubscriptionQuote::for($this->company->fresh(), Plan::Business, 'monthly');
-        $this->assertSame(['upgrade', 7250, 40750, null], [$quote['kind'], $quote['credit'], $quote['amount'], $quote['refusal']]);
+        $this->assertSame(['upgrade', 7500, 17500, null], [$quote['kind'], $quote['credit'], $quote['amount'], $quote['refusal']]);
     }
 
     public function test_refused_orders_never_reach_mercy_pay()
@@ -119,7 +119,7 @@ class CheckoutTest extends TestCase
     private function paidUntilAnnualPro(): void
     {
         SubscriptionPayment::query()->delete();
-        $this->paidUntil(Plan::Pro, 5, 365, 145000);
+        $this->paidUntil(Plan::Pro, 5, 365, 150000);
     }
 
     public function test_an_api_failure_or_a_foreign_address_is_reported_and_nothing_is_open()
@@ -184,8 +184,8 @@ class CheckoutTest extends TestCase
         $this->assertSame(Plan::Starter, $this->company->fresh()->currentPlan());
 
         Http::fake([
-            'mercy-pay.com/api/v1/checkout_sessions/cs_1' => Http::response(['data' => ['id' => 'cs_1', 'status' => 'completed', 'amount' => 14500, 'currency' => 'XAF', 'livemode' => false, 'payment' => ['id' => 'pay_1']]]),
-            'mercy-pay.com/api/v1/payments/pay_1' => Http::response(['data' => ['id' => 'pay_1', 'status' => 'succeeded', 'checkout_session' => 'cs_1', 'amount' => 14500, 'currency' => 'XAF', 'livemode' => false, 'mobile_money_provider' => 'ORANGE_CMR']]),
+            'mercy-pay.com/api/v1/checkout_sessions/cs_1' => Http::response(['data' => ['id' => 'cs_1', 'status' => 'completed', 'amount' => 15000, 'currency' => 'XAF', 'livemode' => false, 'payment' => ['id' => 'pay_1']]]),
+            'mercy-pay.com/api/v1/payments/pay_1' => Http::response(['data' => ['id' => 'pay_1', 'status' => 'succeeded', 'checkout_session' => 'cs_1', 'amount' => 15000, 'currency' => 'XAF', 'livemode' => false, 'mobile_money_provider' => 'ORANGE_CMR']]),
         ]);
         $this->post("/abonnement/paiement/{$order->uuid}/verifier")->assertRedirect();
         $this->get("/abonnement/paiement/{$order->uuid}")->assertInertia(fn ($p) => $p->where('order.status', 'paid')->whereNot('order.invoice', null));

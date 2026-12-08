@@ -37,15 +37,15 @@ class AdminOnlinePaymentsTest extends TestCase
         $company = Company::factory()->create();
         $company->setPlan(Plan::Starter);
 
-        return SubscriptionOrder::create(['company_id' => $company->id, 'plan' => Plan::Pro, 'billing' => 'monthly', 'amount' => 14500,
+        return SubscriptionOrder::create(['company_id' => $company->id, 'plan' => Plan::Pro, 'billing' => 'monthly', 'amount' => 15000,
             'livemode' => false, 'checkout_session' => 'cs_'.uniqid(), 'status' => $status, ...$with]);
     }
 
     private function paidRemotely(SubscriptionOrder $order): void
     {
         Http::fake([
-            '*/checkout_sessions/*' => Http::response(['data' => ['status' => 'completed', 'amount' => 14500, 'currency' => 'XAF', 'livemode' => false, 'payment' => ['id' => 'pay_1']]]),
-            '*/payments/pay_1' => Http::response(['data' => ['id' => 'pay_1', 'status' => 'succeeded', 'checkout_session' => $order->checkout_session, 'amount' => 14500, 'currency' => 'XAF', 'livemode' => false, 'mobile_money_provider' => 'ORANGE_CMR']]),
+            '*/checkout_sessions/*' => Http::response(['data' => ['status' => 'completed', 'amount' => 15000, 'currency' => 'XAF', 'livemode' => false, 'payment' => ['id' => 'pay_1']]]),
+            '*/payments/pay_1' => Http::response(['data' => ['id' => 'pay_1', 'status' => 'succeeded', 'checkout_session' => $order->checkout_session, 'amount' => 15000, 'currency' => 'XAF', 'livemode' => false, 'mobile_money_provider' => 'ORANGE_CMR']]),
         ]);
     }
 

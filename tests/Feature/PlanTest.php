@@ -83,8 +83,8 @@ class PlanTest extends TestCase
 
         $company = $manager->company->fresh();
         $this->assertSame(Plan::Business, $company->currentPlan());
-        $this->assertSame(35 + 2 * Plan::packHostesses(), $company->planLimits()['hostesses']);
-        $this->assertSame(48000 + 2 * Plan::packPrice(), $company->monthlyPrice());
+        $this->assertSame(20 + 2 * Plan::packHostesses(), $company->planLimits()['hostesses']);
+        $this->assertSame(25000 + 2 * Plan::packPrice(), $company->monthlyPrice());
         $this->assertDatabaseHas('audit_logs', ['action' => 'plan.changed', 'company_id' => $company->id]);
 
         // Un essai a toujours une date de fin, et Starter n'a ni date ni pack
@@ -130,19 +130,19 @@ class PlanTest extends TestCase
         ];
     }
 
-    public function test_the_plans_follow_the_price_list_of_november_2026()
+    public function test_the_plans_follow_the_price_list_of_december_2026()
     {
-        $this->assertSame([0, 14500, 48000, 88000], array_map(fn (Plan $p) => $p->price(), Plan::cases()));
+        $this->assertSame([0, 15000, 25000, 55000], array_map(fn (Plan $p) => $p->price(), Plan::cases()));
 
         $grid = array_map(fn (Plan $p) => array_intersect_key($p->limits(), array_flip(['hostesses', 'sites', 'supervisors'])), Plan::cases());
         $this->assertSame([
             ['hostesses' => 1, 'sites' => 1, 'supervisors' => 0],
-            ['hostesses' => 7, 'sites' => 7, 'supervisors' => 2],
-            ['hostesses' => 35, 'sites' => 35, 'supervisors' => 6],
-            ['hostesses' => 120, 'sites' => 120, 'supervisors' => null],
+            ['hostesses' => 10, 'sites' => 10, 'supervisors' => 2],
+            ['hostesses' => 20, 'sites' => 20, 'supervisors' => 4],
+            ['hostesses' => 50, 'sites' => 50, 'supervisors' => null],
         ], $grid);
 
-        $this->assertSame(11500, Plan::packPrice());
+        $this->assertSame(5000, Plan::packPrice());
         $this->assertSame(1500, Plan::supervisorPackPrice());
     }
 
@@ -180,7 +180,7 @@ class PlanTest extends TestCase
 
         $company->setPlan(Plan::Pro, today()->addMonth(), supervisorPacks: 1);
         $this->assertSame(3, $company->fresh()->planLimits()['supervisors']);
-        $this->assertSame(14500 + Plan::supervisorPackPrice(), $company->fresh()->monthlyPrice());
+        $this->assertSame(15000 + Plan::supervisorPackPrice(), $company->fresh()->monthlyPrice());
         $this->actingAs($manager->fresh())->post(route('personnel.store'), $this->member(Role::Supervisor->value, '690002003'))->assertSessionHasNoErrors();
     }
 
@@ -204,7 +204,7 @@ class PlanTest extends TestCase
         $company = $manager->company->fresh();
         $this->assertNull($company->planLimits()['supervisors']);
         $this->assertSame(0, $company->plan_supervisor_packs);
-        $this->assertSame(88000, $company->monthlyPrice());
+        $this->assertSame(55000, $company->monthlyPrice());
     }
 
     public function test_a_hostess_pack_adds_five_hostesses_and_five_sites_to_a_paid_plan()
@@ -212,8 +212,8 @@ class PlanTest extends TestCase
         $manager = $this->managerOn(Plan::Pro, today()->addMonth()->toDateString());
         $manager->company->update(['plan_extra_packs' => 1]);
 
-        $this->assertSame(12, $manager->company->fresh()->planLimits()['hostesses']);
-        $this->assertSame(12, $manager->company->fresh()->planLimits()['sites']);
+        $this->assertSame(15, $manager->company->fresh()->planLimits()['hostesses']);
+        $this->assertSame(15, $manager->company->fresh()->planLimits()['sites']);
         $this->assertSame(2, $manager->company->fresh()->planLimits()['supervisors']);
     }
 

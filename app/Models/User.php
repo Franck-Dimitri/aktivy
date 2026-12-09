@@ -297,6 +297,25 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * « Ce membre a-t-il une fiche que $viewer peut ouvrir ? », calculé une fois par membre : pour les
+     * listes (affectations, équipe d'un site), où un nom n'est un lien que vers une fiche autorisée.
+     *
+     * @return \Closure(User|null): bool
+     */
+    public static function profileOpener(User $viewer): \Closure
+    {
+        $known = [];
+
+        return function (?User $member) use ($viewer, &$known): bool {
+            if ($member === null) {
+                return false;
+            }
+
+            return $known[$member->id] ??= $member->isManageableBy($viewer);
+        };
+    }
+
+    /**
      * Ce membre peut-il être géré par $viewer (fiche, documents, modification) ?
      */
     /**

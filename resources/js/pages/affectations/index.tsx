@@ -128,7 +128,9 @@ function AffectationCard({
     onEdit: () => void;
     onDelete: () => void;
 }) {
-    const memberUrl = personnelShow({ personnel: a.agent_uuid }).url;
+    const memberUrl = a.agent_can_open
+        ? personnelShow({ personnel: a.agent_uuid }).url
+        : null;
     const siteUrl = siteShow({ site: a.site_uuid }).url;
     const ended = a.status !== 'active';
     const slot =
@@ -158,12 +160,18 @@ function AffectationCard({
                 </span>
                 <div className="min-w-0 flex-1">
                     <div className="flex min-w-0 items-center gap-2">
-                        <Link
-                            href={memberUrl}
-                            className="truncate text-[15px] font-semibold text-ink transition-colors hover:text-motriks-deep focus-visible:underline focus-visible:outline-none"
-                        >
-                            {a.agent_name}
-                        </Link>
+                        {memberUrl ? (
+                            <Link
+                                href={memberUrl}
+                                className="truncate text-[15px] font-semibold text-ink transition-colors hover:text-motriks-deep focus-visible:underline focus-visible:outline-none"
+                            >
+                                {a.agent_name}
+                            </Link>
+                        ) : (
+                            <span className="truncate text-[15px] font-semibold text-ink">
+                                {a.agent_name}
+                            </span>
+                        )}
                         {ended && (
                             <StatusBadge
                                 tone={statusTone[a.status] ?? 'neutral'}
@@ -252,22 +260,26 @@ function AffectationCard({
                         align="end"
                         className="w-52 rounded-xl p-1"
                     >
-                        <DropdownMenuItem
-                            onSelect={onEdit}
-                            className="cursor-pointer rounded-lg"
-                        >
-                            <Pencil className="size-4" />
-                            Modifier
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                            asChild
-                            className="cursor-pointer rounded-lg"
-                        >
-                            <Link href={memberUrl}>
-                                <User className="size-4" />
-                                Voir le membre
-                            </Link>
-                        </DropdownMenuItem>
+                        {a.can_edit && (
+                            <DropdownMenuItem
+                                onSelect={onEdit}
+                                className="cursor-pointer rounded-lg"
+                            >
+                                <Pencil className="size-4" />
+                                Modifier
+                            </DropdownMenuItem>
+                        )}
+                        {memberUrl && (
+                            <DropdownMenuItem
+                                asChild
+                                className="cursor-pointer rounded-lg"
+                            >
+                                <Link href={memberUrl}>
+                                    <User className="size-4" />
+                                    Voir le membre
+                                </Link>
+                            </DropdownMenuItem>
+                        )}
                         <DropdownMenuItem
                             asChild
                             className="cursor-pointer rounded-lg"
@@ -277,14 +289,18 @@ function AffectationCard({
                                 Voir le point de vente
                             </Link>
                         </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                            onSelect={onDelete}
-                            className="cursor-pointer rounded-lg text-red-600 focus:bg-red-50 focus:text-red-600 [&_svg]:text-red-500"
-                        >
-                            <Trash2 className="size-4" />
-                            Supprimer
-                        </DropdownMenuItem>
+                        {a.can_edit && (
+                            <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                    onSelect={onDelete}
+                                    className="cursor-pointer rounded-lg text-red-600 focus:bg-red-50 focus:text-red-600 [&_svg]:text-red-500"
+                                >
+                                    <Trash2 className="size-4" />
+                                    Supprimer
+                                </DropdownMenuItem>
+                            </>
+                        )}
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div>

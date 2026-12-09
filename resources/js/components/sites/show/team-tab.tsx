@@ -13,6 +13,28 @@ import { Section, Avatar } from '@/components/sites/show/ui';
 
 /* ───────────── Onglet Équipe ───────────── */
 
+/** Ligne d'un membre : un lien vers sa fiche seulement si l'utilisateur peut l'ouvrir. */
+function MemberRow({
+    href,
+    children,
+}: {
+    href: string | null;
+    children: React.ReactNode;
+}) {
+    const base = 'group flex items-center gap-3 px-4 py-3.5 sm:gap-4 sm:px-5';
+
+    return href ? (
+        <Link
+            href={href}
+            className={`${base} transition-colors hover:bg-green-50/40`}
+        >
+            {children}
+        </Link>
+    ) : (
+        <div className={base}>{children}</div>
+    );
+}
+
 type TeamTabProps = {
     affectations: SiteAffectation[];
     hostess_history: HostessRecord[];
@@ -54,16 +76,22 @@ export function TeamTab({
                                 <Avatar name={a.agent_name} />
                                 <div className="min-w-0 flex-1">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <Link
-                                            href={
-                                                personnelShow({
-                                                    personnel: a.agent_uuid,
-                                                }).url
-                                            }
-                                            className="min-w-0 text-sm font-semibold wrap-anywhere text-ink hover:text-motriks-deep"
-                                        >
-                                            {a.agent_name}
-                                        </Link>
+                                        {a.agent_can_open ? (
+                                            <Link
+                                                href={
+                                                    personnelShow({
+                                                        personnel: a.agent_uuid,
+                                                    }).url
+                                                }
+                                                className="min-w-0 text-sm font-semibold wrap-anywhere text-ink hover:text-motriks-deep"
+                                            >
+                                                {a.agent_name}
+                                            </Link>
+                                        ) : (
+                                            <span className="min-w-0 text-sm font-semibold wrap-anywhere text-ink">
+                                                {a.agent_name}
+                                            </span>
+                                        )}
                                         {a.is_current && (
                                             <StatusBadge tone="success">
                                                 En poste
@@ -83,7 +111,7 @@ export function TeamTab({
                                         </p>
                                     )}
                                 </div>
-                                {!readOnly && (
+                                {!readOnly && a.can_edit && (
                                     <div className="flex shrink-0 gap-1">
                                         <ActionButton
                                             variant="secondary"
@@ -138,13 +166,14 @@ export function TeamTab({
                     <ul className="divide-y divide-slate-100">
                         {hostess_history.map((h) => (
                             <li key={h.agent_id}>
-                                <Link
+                                <MemberRow
                                     href={
-                                        personnelShow({
-                                            personnel: h.agent_uuid,
-                                        }).url
+                                        h.agent_can_open
+                                            ? personnelShow({
+                                                  personnel: h.agent_uuid,
+                                              }).url
+                                            : null
                                     }
-                                    className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-green-50/40 sm:gap-4 sm:px-5"
                                 >
                                     <Avatar name={h.agent_name} />
                                     <div className="min-w-0 flex-1">
@@ -176,7 +205,7 @@ export function TeamTab({
                                             {h.visit_count !== 1 ? 's' : ''}
                                         </p>
                                     </div>
-                                </Link>
+                                </MemberRow>
                             </li>
                         ))}
                     </ul>

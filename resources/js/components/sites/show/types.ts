@@ -37,6 +37,8 @@ export type HostessRecord = {
     agent_uuid: string;
     agent_name: string;
     agent_phone: string | null;
+    /** La fiche du membre est ouverte à l'utilisateur connecté */
+    agent_can_open: boolean;
     role_label: string;
     visit_count: number;
     first_date: string;

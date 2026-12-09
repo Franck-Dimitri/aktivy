@@ -41,6 +41,10 @@ class AffectationController extends Controller
         $scoped = fn () => $company->affectations()
             ->when($siteIds !== null, fn ($q) => $q->whereIn('site_id', $siteIds));
 
+        // Membres que l'utilisateur gère (le superviseur : ses hôtesses) : seules leurs affectations se modifient
+        $manageable = $this->staff($request)->pluck('users.id')->flip();
+        $canOpen = User::profileOpener($request->user());
+
         $affectations = $scoped()
             ->when($status, fn ($q) => $q->where('status', $status))
             ->when($currentOnly, fn ($q) => $q->current())
@@ -49,7 +53,7 @@ class AffectationController extends Controller
                 ->orWhereHas('site', fn ($s) => $s->where(fn ($n) => $n
                     ->whereLike('name', "%{$search}%")
                     ->orWhereLike('city', "%{$search}%")))))
-            ->with(['agent:id,uuid,name,role,phone', 'site:id,uuid,name,city,type'])
+            ->with(['agent:id,uuid,company_id,name,role,phone', 'site:id,uuid,name,city,type'])
             ->orderByRaw("CASE status WHEN 'active' THEN 0 ELSE 1 END")
             ->orderByDesc('starts_on')
             // Ordre stable d'une page à l'autre (plusieurs affectations commencent le même jour)
@@ -77,6 +81,9 @@ class AffectationController extends Controller
                 'status_label' => $a->status->label(),
                 'is_current' => $a->isCurrentlyActive(),
                 'notes' => $a->notes,
+                // Fiche du membre et boutons Modifier / Supprimer : seulement si l'utilisateur y a droit
+                'agent_can_open' => $canOpen($a->agent),
+                'can_edit' => $manageable->has($a->user_id),
             ]);
 
         if ($redirect = $this->beyondLastPage($affectations)) {

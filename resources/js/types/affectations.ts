@@ -20,6 +20,11 @@ export type AffectationListItem = {
     status: AffectationStatus;
     status_label: string;
     is_current: boolean;
+    notes?: string | null;
+    /** La fiche du membre est ouverte à l'utilisateur connecté */
+    agent_can_open: boolean;
+    /** L'utilisateur peut modifier ou supprimer cette affectation */
+    can_edit: boolean;
 };
 
 export type AffectationStats = {

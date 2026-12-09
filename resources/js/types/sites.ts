@@ -79,6 +79,10 @@ export type SiteAffectation = {
     agent_uuid: string;
     agent_name: string;
     agent_phone: string | null;
+    /** La fiche du membre est ouverte à l'utilisateur connecté */
+    agent_can_open: boolean;
+    /** L'utilisateur peut permuter ou retirer cette affectation */
+    can_edit: boolean;
     starts_on: string;
     ends_on: string | null;
     slot_start: string | null;

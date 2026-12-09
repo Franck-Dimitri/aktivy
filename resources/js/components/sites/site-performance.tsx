@@ -39,6 +39,8 @@ export type SitePerformanceData = {
         revenue: number;
         units: number;
         days: number;
+        /** La fiche de l'hôtesse est ouverte à l'utilisateur connecté */
+        can_open: boolean;
     }[];
 };
 
@@ -276,8 +278,8 @@ export function SitePerformance({
                                             >
                                                 {i + 1}
                                             </span>
-                                            {/* Fiche du personnel : gérant et superviseur seulement */}
-                                            {linkHostesses ? (
+                                            {/* Fiche du personnel : seulement si l'utilisateur peut l'ouvrir */}
+                                            {linkHostesses && h.can_open ? (
                                                 <Link
                                                     href={
                                                         personnelShow({

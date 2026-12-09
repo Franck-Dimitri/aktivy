@@ -10,6 +10,7 @@ use App\Http\Controllers\Company\Concerns\PaginatesLists;
 use App\Http\Controllers\Controller;
 use App\Models\Site;
 use App\Models\StockMovement;
+use App\Models\User;
 use App\Support\Plans\PlanUsage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -152,9 +153,14 @@ class SiteController extends Controller
     {
         $this->authorizeCompany($request, $site);
 
+        // Un nom de membre n'est un lien que vers une fiche que l'utilisateur peut ouvrir
+        $canOpen = User::profileOpener($request->user());
+        // Le superviseur ne déplace ni ne retire que des hôtesses (pas un collègue superviseur du site)
+        $supervisor = $request->user()->hasRole(Role::Supervisor);
+
         // ── Affectations actives ──────────────────────────────────────────────
         $affectations = $site->affectations()
-            ->with('agent:id,uuid,name,phone,role')
+            ->with('agent:id,uuid,company_id,name,phone,role')
             ->where('status', 'active')
             ->orderBy('starts_on')
             ->get()
@@ -165,6 +171,8 @@ class SiteController extends Controller
                 'agent_uuid' => $a->agent->uuid,
                 'agent_name' => $a->agent->name,
                 'agent_phone' => $a->agent->phone,
+                'agent_can_open' => $canOpen($a->agent),
+                'can_edit' => ! $supervisor || $a->agent->hasRole(Role::FieldAgent),
                 'starts_on' => $a->starts_on->format('d/m/Y'),
                 'ends_on' => $a->ends_on?->format('d/m/Y'),
                 'slot_start' => $a->slot_start,
@@ -253,7 +261,7 @@ class SiteController extends Controller
 
         // ── Historique des hôtesses (toutes affectations) ────────────────────
         $allAffectations = $site->affectations()
-            ->with('agent:id,uuid,name,phone,role')
+            ->with('agent:id,uuid,company_id,name,phone,role')
             ->orderByDesc('starts_on')
             ->get();
 
@@ -265,7 +273,7 @@ class SiteController extends Controller
 
         $hostessHistory = $allAffectations
             ->groupBy('user_id')
-            ->map(function ($aff) use ($visitCounts) {
+            ->map(function ($aff) use ($visitCounts, $canOpen) {
                 $agent = $aff->first()->agent;
                 $visitCount = (int) ($visitCounts[$agent->id] ?? 0);
                 $firstDate = $aff->min(fn ($a) => $a->starts_on->toDateString());
@@ -277,6 +285,7 @@ class SiteController extends Controller
                     'agent_uuid' => $agent->uuid,
                     'agent_name' => $agent->name,
                     'agent_phone' => $agent->phone,
+                    'agent_can_open' => $canOpen($agent),
                     'role_label' => $agent->role?->label() ?? '',
                     'visit_count' => $visitCount,
                     'first_date' => Carbon::parse($firstDate)->format('d/m/Y'),
@@ -377,7 +386,7 @@ class SiteController extends Controller
                 'year' => $yearData,
             ],
             // Chiffres du site : ce mois face au mois dernier, meilleurs produits et hôtesses sur 30 jours
-            'performance' => $this->performance($site),
+            'performance' => $this->performance($site, $canOpen),
             'affectations' => $affectations,
             'recent_visits' => $recentVisits,
             'hostess_history' => $hostessHistory,
@@ -422,9 +431,10 @@ class SiteController extends Controller
      * Chiffres de vente du site (rapports soumis, boutiques extérieures comprises) : ce mois-ci face au
      * même nombre de jours du mois dernier, et les classements des 30 derniers jours.
      *
+     * @param  \Closure(User|null): bool  $canOpen
      * @return array<string, mixed>
      */
-    private function performance(Site $site): array
+    private function performance(Site $site, \Closure $canOpen): array
     {
         $today = now()->startOfDay();
         $monthStart = $today->copy()->startOfMonth();
@@ -480,15 +490,17 @@ class SiteController extends Controller
             ->groupBy('u.id', 'u.uuid', 'u.name')
             ->orderByDesc('revenue')
             ->limit(5)
-            ->get()
-            ->map(fn ($h) => [
-                'id' => (int) $h->id,
-                'uuid' => $h->uuid,
-                'name' => $h->name,
-                'revenue' => (float) $h->revenue,
-                'units' => (int) $h->units,
-                'days' => (int) $h->days,
-            ]);
+            ->get();
+        $members = User::whereKey($hostesses->pluck('id'))->get()->keyBy('id');
+        $hostesses = $hostesses->map(fn ($h) => [
+            'id' => (int) $h->id,
+            'uuid' => $h->uuid,
+            'name' => $h->name,
+            'revenue' => (float) $h->revenue,
+            'units' => (int) $h->units,
+            'days' => (int) $h->days,
+            'can_open' => $canOpen($members->get((int) $h->id)),
+        ]);
 
         return [
             'this_month' => $period($monthStart, $today),

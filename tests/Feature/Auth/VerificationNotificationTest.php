@@ -57,7 +57,8 @@ class VerificationNotificationTest extends TestCase
         $this->assertSame(['emails.verify-email', 'emails.text.verify-email'], $mail->view);
         $this->assertStringContainsString('Confirmez votre adresse e-mail', $mail->subject);
         $this->assertStringContainsString('Bonjour Awa Diop', $html);
-        $this->assertStringContainsString(e($user->company->name), $html);
+        // Le nom de l’entreprise, saisi librement à l’inscription, n’est pas repris (spam, 14/12/2026)
+        $this->assertStringNotContainsString(e($user->company->name), $html);
         $this->assertStringContainsString(e($mail->viewData['url']), $html);
         $this->assertStringContainsString('/email/verify/'.$user->id.'/', $mail->viewData['url']);
     }

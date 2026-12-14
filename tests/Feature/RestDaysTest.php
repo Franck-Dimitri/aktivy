@@ -215,7 +215,8 @@ class RestDaysTest extends TestCase
 
     public function test_a_new_hostess_rests_on_monday()
     {
-        $new = User::factory()->fieldAgent()->create(['company_id' => $this->manager->company_id]);
+        // Sans jour de repos fourni (la fabrique de test en donne aucun, d'où le null)
+        $new = User::factory()->fieldAgent()->create(['company_id' => $this->manager->company_id, 'rest_days' => null]);
         $this->assertSame([1], $new->restDays());
 
         // Un superviseur qui redevient hôtesse aussi ; un choix du responsable n'est jamais écrasé

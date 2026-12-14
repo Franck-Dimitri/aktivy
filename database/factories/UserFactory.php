@@ -79,6 +79,9 @@ class UserFactory extends Factory
             'email' => null,
             'email_verified_at' => null,
             'phone' => '+2376'.fake()->unique()->numerify('########'),
+            // Aucun jour de repos par défaut dans les tests : sinon, un lundi, l'hôtesse est au repos
+            // et les tests de présence échouent selon le jour où ils tournent
+            'rest_days' => [],
         ]);
     }
 

@@ -1,11 +1,12 @@
 import { useForm } from '@inertiajs/react';
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { CsrfField } from '@/components/auth/csrf-field';
 import { passwordHint } from '@/lib/password-hint';
 import { conditions, confidentialite } from '@/routes';
 import { store } from '@/routes/register';
 import { StaggerItem } from './auth-card';
 import { AuthButton, AuthInput, AuthPasswordInput, authLink } from './fields';
+import { Turnstile } from './turnstile';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -17,6 +18,8 @@ type Fields = {
     password_confirmation: string;
     /** Champ piège : invisible, un humain le laisse vide (voir CreateNewUser) */
     website: string;
+    /** Jeton Cloudflare Turnstile (vide tant que la case n'est pas validée) */
+    'cf-turnstile-response': string;
 };
 
 function validate(
@@ -41,7 +44,13 @@ function validate(
     return e;
 }
 
-export function SignupForm({ passwordRules }: { passwordRules: string }) {
+export function SignupForm({
+    passwordRules,
+    turnstileSiteKey = null,
+}: {
+    passwordRules: string;
+    turnstileSiteKey?: string | null;
+}) {
     const form = useForm<Fields>({
         company_name: '',
         name: '',
@@ -49,7 +58,10 @@ export function SignupForm({ passwordRules }: { passwordRules: string }) {
         password: '',
         password_confirmation: '',
         website: '',
+        'cf-turnstile-response': '',
     });
+    // Un jeton Turnstile ne sert qu'une fois : nouvelle vérification après chaque envoi refusé
+    const [attempt, setAttempt] = useState(0);
     const { data, setData, errors, processing } = form;
     const minLength = Number(
         /minlength:\s*(\d+)/.exec(passwordRules)?.[1] ?? 8,
@@ -62,7 +74,13 @@ export function SignupForm({ passwordRules }: { passwordRules: string }) {
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
-        const invalid = validate(data, minLength);
+        const invalid: Partial<Record<keyof Fields, string>> = validate(
+            data,
+            minLength,
+        );
+        if (turnstileSiteKey && !data['cf-turnstile-response'])
+            invalid['cf-turnstile-response'] =
+                'Cochez la case « Je ne suis pas un robot ».';
         form.clearErrors();
         if (Object.keys(invalid).length) {
             form.setError(invalid);
@@ -75,6 +93,7 @@ export function SignupForm({ passwordRules }: { passwordRules: string }) {
             email: d.email.trim(),
         }));
         form.post(store.url(), {
+            onError: () => setAttempt((n) => n + 1),
             onFinish: () => form.reset('password', 'password_confirmation'),
         });
     };
@@ -177,6 +196,23 @@ export function SignupForm({ passwordRules }: { passwordRules: string }) {
                     {passwordHint(passwordRules)}
                 </p>
             </StaggerItem>
+
+            {turnstileSiteKey && (
+                <StaggerItem>
+                    <Turnstile
+                        siteKey={turnstileSiteKey}
+                        resetKey={attempt}
+                        onToken={(token) =>
+                            change('cf-turnstile-response', token)
+                        }
+                    />
+                    {errors['cf-turnstile-response'] && (
+                        <p className="mt-1 text-center text-xs text-red-600">
+                            {errors['cf-turnstile-response']}
+                        </p>
+                    )}
+                </StaggerItem>
+            )}
 
             <StaggerItem>
                 <AuthButton

@@ -11,6 +11,7 @@ use App\Models\Company;
 use App\Models\User;
 use App\Notifications\LiveNotification;
 use App\Rules\NoLinks;
+use App\Rules\Turnstile;
 use App\Support\Notifications\Notify;
 use App\Support\PhoneNumber;
 use Illuminate\Support\Facades\DB;
@@ -47,7 +48,9 @@ class CreateNewUser implements CreatesNewUsers
             'name' => [...$this->nameRules(), 'max:120', new NoLinks],
             'phone' => ['nullable', 'string', 'max:20', Rule::unique(User::class)],
             'password' => $this->passwordRules(),
-        ])->validate();
+            // Vérification Cloudflare « pas un robot », dès que les clés sont configurées
+            ...(Turnstile::enabled() ? ['cf-turnstile-response' => ['required', 'string', new Turnstile(request()->ip())]] : []),
+        ], ['cf-turnstile-response.required' => 'Confirmez que vous n’êtes pas un robot, puis réessayez.'])->validate();
 
         return DB::transaction(function () use ($input) {
             $company = Company::create([

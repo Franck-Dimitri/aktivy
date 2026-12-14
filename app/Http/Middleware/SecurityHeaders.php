@@ -74,16 +74,16 @@ class SecurityHeaders
 
         $directives = [
             "default-src 'self'",
-            "script-src 'self' 'nonce-{$nonce}'{$hot}",
+            "script-src 'self' 'nonce-{$nonce}' https://challenges.cloudflare.com{$hot}",
             // Styles en ligne : attributs style de React (positions des menus, graphiques, notifications)
             "style-src 'self' 'unsafe-inline'{$hot}",
             "img-src 'self' data: blob:",
             "font-src 'self' data:",
-            "connect-src 'self'{$hot}",
+            "connect-src 'self' https://challenges.cloudflare.com{$hot}",
             // Service Worker (hors ligne) et lecteur PDF des factures
             "worker-src 'self' blob:",
-            // Aperçu des documents (même origine) dans l'administration
-            "frame-src 'self' blob:",
+            // Aperçu des documents (même origine) dans l'administration ; Cloudflare Turnstile (inscription)
+            "frame-src 'self' blob: https://challenges.cloudflare.com",
             "media-src 'self' blob:",
             "manifest-src 'self'",
             "object-src 'none'",

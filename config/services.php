@@ -50,4 +50,11 @@ return [
         'allowed_ids' => env('TELEGRAM_ALLOWED_IDS', ''),
     ],
 
+    // Cloudflare Turnstile (vérification « pas un robot ») sur le formulaire d'inscription.
+    // Clés à créer sur dash.cloudflare.com > Turnstile ; sans elles, la vérification est désactivée.
+    'turnstile' => [
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+    ],
+
 ];

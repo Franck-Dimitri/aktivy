@@ -13,6 +13,7 @@ use App\Http\Responses\LoginResponse;
 use App\Http\Responses\PasskeyLoginResponse;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Rules\Turnstile;
 use App\Support\Demo\DemoAccounts;
 use App\Support\PhoneNumber;
 use App\Support\Seo\PublicPages;
@@ -179,6 +180,8 @@ class FortifyServiceProvider extends ServiceProvider
         // Page publique indexable : balises de référencement dans PublicPages
         Fortify::registerView(fn () => PublicPages::render('register', [
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
+            // Case Cloudflare Turnstile : seulement si les clés sont configurées
+            'turnstileSiteKey' => Turnstile::enabled() ? config('services.turnstile.site_key') : null,
         ]));
         /* @end-chisel-registration */
 

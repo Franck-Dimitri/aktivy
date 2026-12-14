@@ -58,7 +58,7 @@ Route::post('mot-de-passe-oublie/numero', [PhonePasswordHelpController::class, '
     ->middleware(['guest:'.config('fortify.guard'), 'throttle:public-forms'])
     ->name('password.phone');
 Route::post('register', [RegisteredUserController::class, 'store'])
-    ->middleware(['guest:'.config('fortify.guard'), 'throttle:public-forms'])
+    ->middleware(['guest:'.config('fortify.guard'), 'throttle:public-forms', 'throttle:register'])
     ->name('register.store');
 
 // Santé réelle (base, file d'attente, planificateur, stockage) pour la surveillance externe

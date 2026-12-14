@@ -10,12 +10,14 @@ use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\User;
 use App\Notifications\LiveNotification;
+use App\Rules\NoLinks;
 use App\Support\Notifications\Notify;
 use App\Support\PhoneNumber;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 class CreateNewUser implements CreatesNewUsers
@@ -33,9 +35,16 @@ class CreateNewUser implements CreatesNewUsers
         // Normalisé avant validation, pour comparer le numéro tel qu'il est enregistré
         $input['phone'] = PhoneNumber::normalize($input['phone'] ?? null);
 
+        // Champ piège invisible : un humain le laisse vide, un robot qui remplit tout le formulaire non
+        if (filled($input['website'] ?? null)) {
+            throw ValidationException::withMessages(['email' => 'L’inscription n’a pas pu être enregistrée. Réessayez.']);
+        }
+
         Validator::make($input, [
-            'company_name' => ['required', 'string', 'max:255'],
+            // Pas de lien : des robots y glissent une publicité que l'e-mail de confirmation diffuserait
+            'company_name' => ['required', 'string', 'max:120', new NoLinks],
             ...$this->profileRules(),
+            'name' => [...$this->nameRules(), 'max:120', new NoLinks],
             'phone' => ['nullable', 'string', 'max:20', Rule::unique(User::class)],
             'password' => $this->passwordRules(),
         ])->validate();

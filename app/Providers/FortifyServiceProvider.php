@@ -218,6 +218,13 @@ class FortifyServiceProvider extends ServiceProvider
         // Formulaires publics qui envoient un e-mail ou créent un compte : pas d'envois en masse
         RateLimiter::for('public-forms', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
 
+        // Création d'un compte entreprise : quelques essais par adresse IP, et un plafond pour tout le site
+        // (les robots changent d'adresse IP à chaque envoi)
+        RateLimiter::for('register', fn (Request $request) => [
+            Limit::perHour(10)->by('register|'.$request->ip()),
+            Limit::perHour(60)->by('register|all'),
+        ]);
+
         /* @chisel-passkeys */
         RateLimiter::for('passkeys', function (Request $request) {
             return Limit::perMinute(10)->by(

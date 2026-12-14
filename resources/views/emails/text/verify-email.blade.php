@@ -1,6 +1,6 @@
 Bonjour {!! $user->name !!},
 
-Merci d’avoir créé votre compte{!! $user->company ? ' pour '.$user->company->name : '' !!}.
+Merci d’avoir créé votre compte.
 Confirmez que {!! $user->email !!} est bien votre adresse pour accéder à votre espace :
 
 {!! $url !!}

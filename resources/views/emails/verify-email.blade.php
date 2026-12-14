@@ -9,7 +9,7 @@
 
     <x-email.text>Bonjour {{ $user->name }},</x-email.text>
     <x-email.text>
-        Merci d’avoir créé votre compte{{ $user->company ? ' pour '.$user->company->name : '' }}.
+        Merci d’avoir créé votre compte.
         Confirmez que <strong style="color:#0f172a;">{{ $user->email }}</strong> est bien votre adresse pour accéder à votre espace.
     </x-email.text>
 

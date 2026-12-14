@@ -15,6 +15,8 @@ type Fields = {
     email: string;
     password: string;
     password_confirmation: string;
+    /** Champ piège : invisible, un humain le laisse vide (voir CreateNewUser) */
+    website: string;
 };
 
 function validate(
@@ -46,6 +48,7 @@ export function SignupForm({ passwordRules }: { passwordRules: string }) {
         email: '',
         password: '',
         password_confirmation: '',
+        website: '',
     });
     const { data, setData, errors, processing } = form;
     const minLength = Number(
@@ -85,6 +88,22 @@ export function SignupForm({ passwordRules }: { passwordRules: string }) {
             className="flex flex-col gap-4"
         >
             <CsrfField />
+            {/* Piège à robots : hors de l'écran, ignoré au clavier et par les lecteurs d'écran */}
+            <div
+                aria-hidden="true"
+                className="absolute -left-[9999px] h-px w-px overflow-hidden"
+            >
+                <label htmlFor="website">Site web</label>
+                <input
+                    id="website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={data.website}
+                    onChange={(e) => setData('website', e.target.value)}
+                />
+            </div>
             <StaggerItem className="grid gap-4 sm:grid-cols-2 sm:gap-3">
                 <AuthInput
                     id="company_name"
@@ -93,7 +112,7 @@ export function SignupForm({ passwordRules }: { passwordRules: string }) {
                     autoFocus
                     autoComplete="organization"
                     placeholder="Promo Services SARL"
-                    maxLength={255}
+                    maxLength={120}
                     value={data.company_name}
                     onChange={(e) => change('company_name', e.target.value)}
                     error={errors.company_name}
@@ -104,7 +123,7 @@ export function SignupForm({ passwordRules }: { passwordRules: string }) {
                     label="Nom complet"
                     autoComplete="name"
                     placeholder="Jean Mbarga"
-                    maxLength={255}
+                    maxLength={120}
                     value={data.name}
                     onChange={(e) => change('name', e.target.value)}
                     error={errors.name}

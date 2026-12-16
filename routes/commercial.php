@@ -7,6 +7,7 @@ use App\Http\Controllers\Commercial\ControlVisitController;
 use App\Http\Controllers\Commercial\DashboardController;
 use App\Http\Controllers\Commercial\StockController;
 use App\Http\Controllers\Commercial\TourController;
+use App\Http\Controllers\Stock\FieldStockController;
 use App\Http\Middleware\EnsureModuleIsActive;
 use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Support\Facades\Route;
@@ -26,9 +27,11 @@ Route::middleware(['auth', 'verified', EnsureUserHasRole::using(Role::Commercial
         Route::get('plan', [ActionPlanController::class, 'show'])->name('plan');
         Route::post('plan', [ActionPlanController::class, 'store'])->name('plan.store');
 
-        // Stock des magasins du portefeuille : consultation et réassort
-        Route::middleware(EnsureModuleIsActive::using(Module::Stocks))->group(function () {
-            Route::get('stock', [StockController::class, 'index'])->name('stock');
-            Route::post('stock/{inventory}/reassort', [StockController::class, 'restock'])->name('stock.restock');
-        });
+        // Stock des magasins du portefeuille : consultation, ajout de produits, corrections, retraits, réassort
+        Route::get('stock', [StockController::class, 'index'])->name('stock');
+        Route::post('stock/magasins/{site}/produits', [FieldStockController::class, 'store'])->name('stock.store');
+        Route::patch('stock/{inventory}', [FieldStockController::class, 'update'])->name('stock.update');
+        Route::delete('stock/{inventory}', [FieldStockController::class, 'destroy'])->name('stock.destroy');
+        Route::post('stock/{inventory}/reassort', [FieldStockController::class, 'restock'])
+            ->middleware(EnsureModuleIsActive::using(Module::Stocks))->name('stock.restock');
     });

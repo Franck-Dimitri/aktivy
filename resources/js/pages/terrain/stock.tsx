@@ -5,14 +5,30 @@ import { EmptyState } from '@/components/page/empty-state';
 import { Page } from '@/components/page/page';
 import { ProductImage } from '@/components/page/product-image';
 import { StatStrip } from '@/components/page/stat-strip';
+import {
+    AddProductButton,
+    StockItemActions,
+    type CatalogueProduct,
+    type StockEndpoints,
+} from '@/components/stock/field-stock';
 import { cn } from '@/lib/utils';
 import { stock as terrainStock } from '@/routes/terrain';
+import { destroy, restock, store, update } from '@/routes/terrain/stock';
 import { formatAmount } from '@/lib/format';
 
 type StockStatus = 'normal' | 'warning' | 'critical';
 
+const endpoints: StockEndpoints = {
+    store: (site) => store(site).url,
+    update: (item) => update(item).url,
+    destroy: (item) => destroy(item).url,
+    restock: (item) => restock(item).url,
+};
+
 type StockProduct = {
     id: number;
+    uuid: string;
+    product_id: number;
     name: string;
     unit: string;
     price: number;
@@ -25,6 +41,7 @@ type StockProduct = {
 
 type SiteStock = {
     id: number;
+    uuid: string;
     name: string | null;
     city: string | null;
     updated_at: string | null;
@@ -76,7 +93,13 @@ const ORDER: Record<StockStatus, number> = {
     normal: 2,
 };
 
-function ProductRow({ p }: { p: StockProduct }) {
+function ProductRow({
+    p,
+    canRestock,
+}: {
+    p: StockProduct;
+    canRestock: boolean;
+}) {
     const s = STATUS[p.status];
     // Jauge : le seuil d'alerte est au tiers, pour voir d'un coup d'œil la marge restante
     const reference = Math.max(p.alert_threshold * 3, p.stock, 1);
@@ -129,16 +152,28 @@ function ProductRow({ p }: { p: StockProduct }) {
                 </p>
                 <p className="text-xs text-slate-500">{p.unit}</p>
             </div>
+            <StockItemActions
+                item={p}
+                endpoints={endpoints}
+                canRestock={canRestock}
+            />
         </li>
     );
 }
 
-/** Stock des points de vente de l'hôtesse, maintenant : en lecture seule. */
+/**
+ * Stock des points de vente de l'hôtesse, maintenant, et sa gestion : ajouter un produit, corriger une
+ * quantité, réassort, retirer. Les changements d'un responsable ou d'un commercial arrivent en direct.
+ */
 export default function TerrainStock({
     sites,
+    catalogue,
+    can_restock,
 }: {
     sites: SiteStock[];
     currency: string;
+    catalogue: CatalogueProduct[];
+    can_restock: boolean;
 }) {
     const [search, setSearch] = useState('');
     const [filter, setFilter] = useState<Filter>('all');
@@ -173,7 +208,10 @@ export default function TerrainStock({
         }));
     }, [sites, search, filter]);
 
-    const nothing = shown.every((s) => s.products.length === 0);
+    // Sans recherche ni filtre, les magasins vides restent affichés (pour y ajouter un produit)
+    const nothing =
+        (search.trim() !== '' || filter !== 'all') &&
+        shown.every((s) => s.products.length === 0);
 
     return (
         <>
@@ -339,7 +377,13 @@ export default function TerrainStock({
                             </div>
                         ) : (
                             shown
-                                .filter((site) => site.products.length > 0)
+                                // Sans recherche ni filtre, un magasin vide reste visible : on peut y ajouter un produit
+                                .filter(
+                                    (site) =>
+                                        site.products.length > 0 ||
+                                        (search.trim() === '' &&
+                                            filter === 'all'),
+                                )
                                 .map((site) => (
                                     <section
                                         key={site.id}
@@ -367,18 +411,45 @@ export default function TerrainStock({
                                                     </p>
                                                 </div>
                                             </div>
-                                            {site.updated_at && (
-                                                <p className="text-xs text-slate-500">
-                                                    Mis à jour le{' '}
-                                                    {site.updated_at}
-                                                </p>
-                                            )}
+                                            <div className="flex w-full items-center justify-between gap-3 sm:w-auto">
+                                                {site.updated_at && (
+                                                    <p className="text-xs text-slate-500">
+                                                        Mis à jour le{' '}
+                                                        {site.updated_at}
+                                                    </p>
+                                                )}
+                                                <AddProductButton
+                                                    siteUuid={site.uuid}
+                                                    siteName={site.name ?? ''}
+                                                    catalogue={catalogue}
+                                                    present={(
+                                                        sites.find(
+                                                            (s) =>
+                                                                s.id ===
+                                                                site.id,
+                                                        )?.products ?? []
+                                                    ).map((p) => p.product_id)}
+                                                    endpoints={endpoints}
+                                                    className="ml-auto shrink-0"
+                                                />
+                                            </div>
                                         </header>
-                                        <ul className="divide-y divide-slate-100">
-                                            {site.products.map((p) => (
-                                                <ProductRow key={p.id} p={p} />
-                                            ))}
-                                        </ul>
+                                        {site.products.length === 0 ? (
+                                            <p className="px-5 py-6 text-center text-sm text-slate-500">
+                                                Aucun produit dans ce magasin.
+                                                Ajoutez-en un.
+                                            </p>
+                                        ) : (
+                                            <ul className="divide-y divide-slate-100">
+                                                {site.products.map((p) => (
+                                                    <ProductRow
+                                                        key={p.id}
+                                                        p={p}
+                                                        canRestock={can_restock}
+                                                    />
+                                                ))}
+                                            </ul>
+                                        )}
                                     </section>
                                 ))
                         )}

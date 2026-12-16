@@ -150,6 +150,8 @@ class ReportSales
 
     /**
      * Unités livrées sur le site pendant le service, par id de ligne : elles s'ajoutent au stock d'ouverture.
+     * (Les corrections de quantité et les produits ajoutés pendant le service sont reportés directement sur
+     * les lignes ouvertes par Support\Stock\SiteInventory : ils ne dépendent pas de l'heure du mouvement.)
      *
      * @param  Collection<int, DailyReportLine>|null  $lines
      * @return array<int, int>
@@ -175,12 +177,15 @@ class ReportSales
      * @param  Collection<int, DailyReportLine>|null  $lines
      * @return array<int, int>
      */
-    private static function moved(DailyReport $report, string $type, ?Collection $lines): array
+    /**
+     * @param  string|array<int, string>  $types
+     */
+    private static function moved(DailyReport $report, string|array $types, ?Collection $lines): array
     {
         $lines ??= $report->lines()->get();
         $since = $report->visit?->checked_in_at;
 
-        $bySiteProduct = StockMovement::where('type', $type)
+        $bySiteProduct = StockMovement::whereIn('type', (array) $types)
             ->whereIn('site_product_id', $lines->pluck('site_product_id'))
             ->where('created_at', '>=', $since)
             ->when($report->submitted_at, fn ($q) => $q->where('created_at', '<=', $report->submitted_at))

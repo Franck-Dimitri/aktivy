@@ -3,15 +3,12 @@
 namespace App\Http\Controllers\Company;
 
 use App\Http\Controllers\Controller;
-use App\Models\DailyReportLine;
 use App\Models\Site;
 use App\Models\SiteProduct;
-use App\Models\StockMovement;
 use App\Support\Stock\Restock;
-use App\Support\Stock\StockLedger;
+use App\Support\Stock\SiteInventory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class SiteInventoryController extends Controller
 {
@@ -36,14 +33,15 @@ class SiteInventoryController extends Controller
             return back()->withErrors(['product_id' => 'Ce produit est déjà dans l\'inventaire de ce site.']);
         }
 
-        $stock = SiteProduct::create([
-            ...$validated,
-            'current_stock' => 0,
-            'company_id' => $company->id,
-            'site_id' => $site->id,
-            'updated_by' => $request->user()->id,
-        ]);
-        StockLedger::set($stock, $validated['current_stock'], StockMovement::INITIAL, $request->user());
+        // Le produit entre aussi dans les rapports ouverts du site, et ses hôtesses sont prévenues
+        SiteInventory::add(
+            $site,
+            $company->products()->findOrFail($validated['product_id']),
+            $validated['current_stock'],
+            $validated['alert_threshold'],
+            $validated['critical_threshold'],
+            $request->user(),
+        );
 
         return back()->with('success', 'Produit ajouté à l\'inventaire.');
     }
@@ -61,15 +59,16 @@ class SiteInventoryController extends Controller
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
 
-        DB::transaction(function () use ($inventory, $validated, $request) {
-            $inventory->update([
-                'alert_threshold' => $validated['alert_threshold'],
-                'critical_threshold' => $validated['critical_threshold'],
-            ]);
-
-            // Un stock saisi à la main est un inventaire : l'écart est tracé dans le journal
-            StockLedger::set($inventory, $validated['current_stock'], StockMovement::ADJUSTMENT, $request->user(), $validated['notes'] ?? null);
-        });
+        // Un stock saisi à la main est un inventaire : l'écart est tracé dans le journal, compté dans les
+        // rapports ouverts du site, et ses hôtesses sont prévenues
+        SiteInventory::adjust(
+            $inventory,
+            $validated['current_stock'],
+            $validated['alert_threshold'],
+            $validated['critical_threshold'],
+            $validated['notes'] ?? null,
+            $request->user(),
+        );
 
         return back()->with('success', 'Stock mis à jour.');
     }
@@ -99,12 +98,10 @@ class SiteInventoryController extends Controller
         $this->authorizeSite($request, $site);
         abort_if($inventory->site_id !== $site->id, 404);
 
-        // Les rapports journaliers référencent la ligne d'inventaire (clé étrangère restrictive)
-        if (DailyReportLine::where('site_product_id', $inventory->id)->exists()) {
-            return back()->withErrors(['inventory' => 'Ce produit figure dans des rapports de vente : il ne peut pas être retiré. Mettez son stock à 0.']);
+        // Refusé s'il figure dans des ventes enregistrées (les rapports référencent la ligne d'inventaire)
+        if ($error = SiteInventory::remove($inventory, $request->user())) {
+            return back()->withErrors(['inventory' => $error]);
         }
-
-        $inventory->delete();
 
         return back()->with('success', 'Produit retiré de l\'inventaire.');
     }

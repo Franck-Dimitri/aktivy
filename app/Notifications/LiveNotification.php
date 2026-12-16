@@ -44,6 +44,19 @@ class LiveNotification extends TextNotification
             'stock-alerts.index');
     }
 
+    /**
+     * Produit ajouté, corrigé ou retiré du stock d'un site. Les hôtesses vont à leur stock ; les
+     * responsables (prévenus quand l'auteur est sur le terrain) à la fiche du site.
+     */
+    public static function stockUpdated(SiteProduct $stock, string $text, User $by, bool $forManagers = false): self
+    {
+        return new self('stock_updated', 'stock',
+            "Stock mis à jour · {$stock->site?->name}",
+            "{$text} Par {$by->name}.",
+            $forManagers ? 'sites.show' : 'terrain.stock',
+            $forManagers && $stock->site ? ['site' => $stock->site->uuid] : []);
+    }
+
     /** Pour les hôtesses du site : la livraison est arrivée. */
     public static function restocked(SiteProduct $stock, int $quantity): self
     {

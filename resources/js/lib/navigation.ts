@@ -142,7 +142,6 @@ function baseMenu(role: Role): MenuGroup[] {
                         title: 'Stock des magasins',
                         icon: Package,
                         href: commercialStock().url,
-                        module: 'stocks',
                     },
                 ],
             },

@@ -106,6 +106,64 @@ export function useReportState(visit: VisitInfo, report: Report) {
     const [step, setStep] = useState<Step>('edit');
     const [confirmCheckout, setConfirmCheckout] = useState(false);
 
+    /*
+     * Stock modifié pendant le service (réassort, correction, produit ajouté ou retiré par un responsable,
+     * un commercial ou une collègue) : la page est rechargée en direct (lib/live-refresh.ts) avec les lignes
+     * du serveur. Les chiffres de stock et la liste des produits suivent ; la saisie de l'hôtesse (ventes,
+     * notes) reste telle quelle. Sans changement de stock, rien ne bouge.
+     */
+    const fromServer = useRef(false);
+    const serverLines = report.lines;
+    const firstServerLines = useRef(true);
+    useEffect(() => {
+        if (firstServerLines.current) {
+            firstServerLines.current = false;
+
+            return;
+        }
+        if (isSubmitted) return;
+
+        setLines((prev) => {
+            const same = (a: ReportLine) =>
+                serverLines.find(
+                    (s) =>
+                        s.id === a.id ||
+                        (s.site_product_id !== undefined &&
+                            s.site_product_id === a.site_product_id),
+                );
+            const merged = serverLines.map((s) => {
+                const mine = prev.find(
+                    (l) =>
+                        l.id === s.id ||
+                        (s.site_product_id !== undefined &&
+                            l.site_product_id === s.site_product_id),
+                );
+
+                return mine
+                    ? { ...s, units_sold: mine.units_sold, notes: mine.notes }
+                    : s;
+            });
+            const changed =
+                merged.length !== prev.length ||
+                prev.some((l) => {
+                    const s = same(l);
+
+                    return (
+                        !s ||
+                        s.id !== l.id ||
+                        s.opening_stock !== l.opening_stock ||
+                        s.restocked !== l.restocked ||
+                        (s.inventory ?? 0) !== (l.inventory ?? 0)
+                    );
+                });
+
+            if (!changed) return prev;
+            fromServer.current = true;
+
+            return merged;
+        });
+    }, [serverLines, isSubmitted]);
+
     // Chaque changement est gardé sur le téléphone jusqu'à son enregistrement sur le serveur
     const firstRender = useRef(true);
     useEffect(() => {
@@ -115,6 +173,12 @@ export function useReportState(visit: VisitInfo, report: Report) {
             return;
         }
         if (isSubmitted) return;
+        // Mise à jour venue du serveur (stock) : rien de nouveau à garder sur le téléphone
+        if (fromServer.current) {
+            fromServer.current = false;
+
+            return;
+        }
 
         writeDraft(visit.uuid, {
             lines: lines.map((l) => ({
@@ -190,7 +254,11 @@ export function useReportState(visit: VisitInfo, report: Report) {
                     ? {
                           ...l,
                           units_sold: sold,
-                          closing_stock: Math.max(0, l.opening_stock - sold),
+                          // Stock arrivé ou corrigé pendant le service compris
+                          closing_stock: Math.max(
+                              0,
+                              l.opening_stock + l.restocked - sold,
+                          ),
                           revenue: sold * l.unit_price,
                       }
                     : l,

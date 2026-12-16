@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers\Terrain;
 
+use App\Enums\Module;
 use App\Http\Controllers\Controller;
 use App\Models\Affectation;
 use App\Models\SiteProduct;
+use App\Support\Stock\SiteInventory;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
  * Le stock des points de vente de l'hôtesse, tel qu'il est maintenant : ce qu'il reste de chaque
- * produit, et ce qui arrive bientôt à épuisement. En lecture seule : le stock bouge avec les rapports
- * et les réassorts du responsable.
+ * produit, et ce qui arrive bientôt à épuisement. Elle le gère aussi (Stock\FieldStockController) :
+ * ajouter un produit du catalogue ou un nouveau, corriger une quantité, réassort, retirer un produit.
  */
 class StockController extends Controller
 {
@@ -22,7 +24,7 @@ class StockController extends Controller
 
         $affectations = Affectation::current()
             ->where('user_id', $user->id)
-            ->with('site:id,name,city')
+            ->with('site:id,uuid,name,city')
             ->get()
             ->unique('site_id');
 
@@ -35,6 +37,7 @@ class StockController extends Controller
 
             return [
                 'id' => $a->site_id,
+                'uuid' => $a->site?->uuid,
                 'name' => $a->site?->name,
                 'city' => $a->site?->city,
                 'updated_at' => $stocks->max('updated_at')?->locale('fr')->isoFormat('D MMM à HH:mm'),
@@ -47,6 +50,8 @@ class StockController extends Controller
                 ],
                 'products' => $stocks->map(fn (SiteProduct $s) => [
                     'id' => $s->id,
+                    'uuid' => $s->uuid,
+                    'product_id' => $s->product_id,
                     'name' => $s->product->name,
                     'unit' => $s->product->unit,
                     'price' => (float) $s->product->price,
@@ -62,6 +67,8 @@ class StockController extends Controller
         return Inertia::render('terrain/stock', [
             'sites' => $sites,
             'currency' => $user->company->currency ?: 'XAF',
+            'catalogue' => SiteInventory::catalogue($user->company),
+            'can_restock' => $user->company->hasModule(Module::Stocks),
         ]);
     }
 }

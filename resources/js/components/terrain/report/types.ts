@@ -22,6 +22,8 @@ export type ReportLine = {
     restocked: number;
     /** Part de « restocked » due à l'inventaire d'un commercial (absent d'un rapport gardé sur le téléphone). */
     inventory?: number;
+    /** Baisse (0 ou négative) corrigée pendant le service, déjà dans le stock d'ouverture. */
+    lowered?: number;
     stock_gap: number;
     gap_reason: string | null;
     closing_stock: number;

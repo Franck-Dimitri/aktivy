@@ -53,10 +53,8 @@ Route::middleware(['auth', 'verified', EnsureUserHasRole::using(Role::FieldAgent
 
         // Stock de ses points de vente, en lecture seule
         Route::get('stock', StockController::class)->name('stock');
-        // Gestion du stock de ses points de vente : ajouter un produit, corriger, retirer, réassort
-        Route::post('stock/magasins/{site}/produits', [FieldStockController::class, 'store'])->name('stock.store');
+        // Stock de ses points de vente : corriger et réassort (ajouter ou retirer un produit : gérant et commercial)
         Route::patch('stock/{inventory}', [FieldStockController::class, 'update'])->name('stock.update');
-        Route::delete('stock/{inventory}', [FieldStockController::class, 'destroy'])->name('stock.destroy');
         Route::post('stock/{inventory}/reassort', [FieldStockController::class, 'restock'])
             ->middleware(EnsureModuleIsActive::using(Module::Stocks))->name('stock.restock');
 

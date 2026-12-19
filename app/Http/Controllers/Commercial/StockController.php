@@ -24,6 +24,8 @@ class StockController extends Controller
         $user = $request->user();
         $siteIds = $user->managedSiteIds() ?? [];
 
+        $unsent = SiteInventory::unsentUnits($siteIds);
+
         $sites = Site::whereIn('id', $siteIds)->orderBy('name')
             ->with(['siteProducts' => fn ($q) => $q->with('product:id,name,unit,price,image')->orderBy('current_stock')])
             ->get(['id', 'uuid', 'name', 'city', 'type'])
@@ -42,6 +44,7 @@ class StockController extends Controller
                         'unit' => $i->product->unit,
                         'price' => (float) $i->product->price,
                         'stock' => (int) $i->current_stock,
+                        'unsent' => $unsent[$i->id] ?? null,
                         'alert_threshold' => (int) $i->alert_threshold,
                         'critical_threshold' => (int) $i->critical_threshold,
                         'status' => $i->stockStatus(),

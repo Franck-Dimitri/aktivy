@@ -12,6 +12,7 @@ use App\Models\Site;
 use App\Models\StockMovement;
 use App\Models\User;
 use App\Support\Plans\PlanUsage;
+use App\Support\Stock\SiteInventory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -300,6 +301,7 @@ class SiteController extends Controller
         $photos = collect($site->photos ?? [])->map(fn ($p) => asset("storage/{$p}"))->all();
 
         // ── Inventaire du site ────────────────────────────────────────────────
+        $unsent = SiteInventory::unsentUnits([$site->id]);
         $inventory = $site->siteProducts()
             ->with('product:id,name,sku,unit,price,image,is_active')
             ->orderBy('created_at')
@@ -314,6 +316,7 @@ class SiteController extends Controller
                 'product_price' => $sp->product->price,
                 'product_image_url' => $sp->product->image ? asset("storage/{$sp->product->image}") : null,
                 'current_stock' => $sp->current_stock,
+                'unsent_units' => $unsent[$sp->id] ?? null,
                 'alert_threshold' => $sp->alert_threshold,
                 'critical_threshold' => $sp->critical_threshold,
                 'stock_status' => $sp->stockStatus(),

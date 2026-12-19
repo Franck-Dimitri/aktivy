@@ -14,8 +14,8 @@ use Illuminate\Validation\Rule;
 
 /**
  * Gestion du stock depuis le terrain, pour l'hôtesse (ses points de vente du moment) et le commercial
- * (les magasins de son portefeuille) : ajouter un produit du catalogue ou un nouveau produit, corriger
- * une quantité, réassort, retirer un produit. Mêmes règles que le gérant (cf. SiteInventory) : les
+ * (les magasins de son portefeuille) : corriger une quantité et réassort pour les deux ; ajouter un produit
+ * (du catalogue ou nouveau) et en retirer un, pour le commercial seulement (cf. routes/terrain.php). Mêmes règles que le gérant (cf. SiteInventory) : les
  * rapports ouverts restent justes et les hôtesses du site voient le changement aussitôt.
  */
 class FieldStockController extends Controller
@@ -62,10 +62,12 @@ class FieldStockController extends Controller
 
         $validated = $request->validate([
             'current_stock' => ['required', 'integer', 'min:0', 'max:1000000'],
+            // Déjà vendu aujourd'hui, pas encore envoyé dans un rapport
+            'unsent_units' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
 
-        SiteInventory::adjust($inventory, $validated['current_stock'], null, null, $validated['notes'] ?? null, $request->user());
+        SiteInventory::adjust($inventory, $validated['current_stock'], null, null, $validated['notes'] ?? null, $request->user(), (int) ($validated['unsent_units'] ?? 0));
 
         return back()->with('success', 'Stock corrigé.');
     }

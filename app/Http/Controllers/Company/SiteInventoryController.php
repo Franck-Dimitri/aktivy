@@ -57,6 +57,8 @@ class SiteInventoryController extends Controller
             'alert_threshold' => ['required', 'integer', 'min:0'],
             'critical_threshold' => ['required', 'integer', 'min:0', 'lte:alert_threshold'],
             'notes' => ['nullable', 'string', 'max:500'],
+            // Déjà vendu aujourd'hui, pas encore envoyé dans un rapport
+            'unsent_units' => ['nullable', 'integer', 'min:0', 'max:1000000'],
         ]);
 
         // Un stock saisi à la main est un inventaire : l'écart est tracé dans le journal, compté dans les
@@ -68,6 +70,7 @@ class SiteInventoryController extends Controller
             $validated['critical_threshold'],
             $validated['notes'] ?? null,
             $request->user(),
+            (int) ($validated['unsent_units'] ?? 0),
         );
 
         return back()->with('success', 'Stock mis à jour.');

@@ -30,8 +30,11 @@ export function ProductRow({
     const available = line.opening_stock + line.restocked;
     const inventory = line.inventory ?? 0;
     const delivered = line.restocked - inventory;
-    // Un inventaire à la baisse ne limite pas les ventes : elles ont pu avoir lieu avant lui
-    const max = Math.max(0, available - Math.min(0, inventory) - reserved);
+    // Un inventaire ou une correction à la baisse ne limite pas les ventes : elles ont pu avoir lieu avant lui
+    const max = Math.max(
+        0,
+        available - Math.min(0, inventory) - (line.lowered ?? 0) - reserved,
+    );
     const remaining = Math.max(0, available - reserved - line.units_sold);
     const soldOut = line.opening_stock + line.restocked > 0 && remaining === 0;
     const lowStock =

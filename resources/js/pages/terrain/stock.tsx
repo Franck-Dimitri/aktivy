@@ -6,22 +6,19 @@ import { Page } from '@/components/page/page';
 import { ProductImage } from '@/components/page/product-image';
 import { StatStrip } from '@/components/page/stat-strip';
 import {
-    AddProductButton,
     StockItemActions,
-    type CatalogueProduct,
     type StockEndpoints,
 } from '@/components/stock/field-stock';
+import { readDraft } from '@/components/terrain/report/local-draft';
 import { cn } from '@/lib/utils';
 import { stock as terrainStock } from '@/routes/terrain';
-import { destroy, restock, store, update } from '@/routes/terrain/stock';
+import { restock, update } from '@/routes/terrain/stock';
 import { formatAmount } from '@/lib/format';
 
 type StockStatus = 'normal' | 'warning' | 'critical';
 
 const endpoints: StockEndpoints = {
-    store: (site) => store(site).url,
     update: (item) => update(item).url,
-    destroy: (item) => destroy(item).url,
     restock: (item) => restock(item).url,
 };
 
@@ -33,6 +30,9 @@ type StockProduct = {
     unit: string;
     price: number;
     stock: number;
+    unsent: number | null;
+    /** Sa ligne dans son rapport ouvert, pour retrouver la saisie gardée sur ce téléphone. */
+    own_line: { id: number; visit: string | null; units_sold: number } | null;
     alert_threshold: number;
     critical_threshold: number;
     status: StockStatus;
@@ -85,6 +85,22 @@ const normalize = (text: string) =>
         .normalize('NFD')
         .replace(/[̀-ͯ]/g, '')
         .toLowerCase();
+
+/**
+ * Ventes du jour pas encore envoyées : celles connues du serveur, les siennes remplacées par la saisie en
+ * cours sur ce téléphone, plus récente.
+ */
+function unsentUnits(p: StockProduct): number | null {
+    if (p.unsent === null || typeof window === 'undefined') return p.unsent;
+    const own = p.own_line;
+    const typed = own?.visit
+        ? readDraft(own.visit)?.lines.find((l) => l.id === own.id)
+        : undefined;
+
+    return own && typed
+        ? Math.max(0, p.unsent - own.units_sold + typed.units_sold)
+        : p.unsent;
+}
 
 /** Ce qui demande attention d'abord : critique, puis bas, puis le reste par ordre alphabétique. */
 const ORDER: Record<StockStatus, number> = {
@@ -153,7 +169,7 @@ function ProductRow({
                 <p className="text-xs text-slate-500">{p.unit}</p>
             </div>
             <StockItemActions
-                item={p}
+                item={{ ...p, unsent: unsentUnits(p) }}
                 endpoints={endpoints}
                 canRestock={canRestock}
             />
@@ -162,17 +178,15 @@ function ProductRow({
 }
 
 /**
- * Stock des points de vente de l'hôtesse, maintenant, et sa gestion : ajouter un produit, corriger une
- * quantité, réassort, retirer. Les changements d'un responsable ou d'un commercial arrivent en direct.
+ * Stock des points de vente de l'hôtesse, maintenant, avec correction d'une quantité et
+ * réassort. Les changements d'un responsable ou d'un commercial arrivent en direct.
  */
 export default function TerrainStock({
     sites,
-    catalogue,
     can_restock,
 }: {
     sites: SiteStock[];
     currency: string;
-    catalogue: CatalogueProduct[];
     can_restock: boolean;
 }) {
     const [search, setSearch] = useState('');
@@ -208,7 +222,7 @@ export default function TerrainStock({
         }));
     }, [sites, search, filter]);
 
-    // Sans recherche ni filtre, les magasins vides restent affichés (pour y ajouter un produit)
+    // Sans recherche ni filtre, les magasins vides restent affichés
     const nothing =
         (search.trim() !== '' || filter !== 'all') &&
         shown.every((s) => s.products.length === 0);
@@ -377,7 +391,7 @@ export default function TerrainStock({
                             </div>
                         ) : (
                             shown
-                                // Sans recherche ni filtre, un magasin vide reste visible : on peut y ajouter un produit
+                                // Sans recherche ni filtre, un magasin vide reste visible
                                 .filter(
                                     (site) =>
                                         site.products.length > 0 ||
@@ -418,26 +432,13 @@ export default function TerrainStock({
                                                         {site.updated_at}
                                                     </p>
                                                 )}
-                                                <AddProductButton
-                                                    siteUuid={site.uuid}
-                                                    siteName={site.name ?? ''}
-                                                    catalogue={catalogue}
-                                                    present={(
-                                                        sites.find(
-                                                            (s) =>
-                                                                s.id ===
-                                                                site.id,
-                                                        )?.products ?? []
-                                                    ).map((p) => p.product_id)}
-                                                    endpoints={endpoints}
-                                                    className="ml-auto shrink-0"
-                                                />
                                             </div>
                                         </header>
                                         {site.products.length === 0 ? (
                                             <p className="px-5 py-6 text-center text-sm text-slate-500">
                                                 Aucun produit dans ce magasin.
-                                                Ajoutez-en un.
+                                                Votre responsable peut en
+                                                ajouter.
                                             </p>
                                         ) : (
                                             <ul className="divide-y divide-slate-100">

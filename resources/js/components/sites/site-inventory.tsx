@@ -28,6 +28,8 @@ export type InventoryItem = {
     product_price: string | number | null;
     product_image_url: string | null;
     current_stock: number;
+    /** Ventes du jour pas encore envoyées ; null si aucun rapport n'est ouvert pour ce produit. */
+    unsent_units: number | null;
     alert_threshold: number;
     critical_threshold: number;
     stock_status: 'normal' | 'warning' | 'critical';

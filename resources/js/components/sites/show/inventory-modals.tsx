@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { type InventoryItem } from '@/components/sites/site-inventory';
 import { Field, SelectInput, TextInput } from '@/components/page/form-fields';
 import { Modal } from '@/components/page/modal';
+import { useStockCount } from '@/components/stock/use-stock-count';
 import { toastFormError } from '@/lib/form-toast';
 import {
     store as inventoryStore,
@@ -146,7 +147,7 @@ export function StockModal({
     item: InventoryItem;
     onClose: () => void;
 }) {
-    const [current, setCurrent] = useState(String(item.current_stock));
+    const stockCount = useStockCount(item.current_stock, item.unsent_units);
     const [alert, setAlert] = useState(String(item.alert_threshold));
     const [critical, setCritical] = useState(String(item.critical_threshold));
     const [notes, setNotes] = useState('');
@@ -157,7 +158,8 @@ export function StockModal({
         router.put(
             inventoryUpdate({ site: siteUuid, inventory: item.uuid }).url,
             {
-                current_stock: Number(current),
+                current_stock: Number(stockCount.count),
+                unsent_units: stockCount.soldUnits,
                 alert_threshold: Number(alert),
                 critical_threshold: Number(critical),
                 notes: notes || null,
@@ -194,13 +196,40 @@ export function StockModal({
                             id="stk_current"
                             type="number"
                             min="0"
-                            value={current}
-                            onChange={(e) => setCurrent(e.target.value)}
+                            value={stockCount.count}
+                            onChange={(e) =>
+                                stockCount.setCount(e.target.value)
+                            }
                             required
                             autoFocus
                         />
                     </Field>
-                    {Number(current) !== item.current_stock && (
+                    {stockCount.onShift && (
+                        <Field
+                            label="Déjà vendu aujourd'hui"
+                            htmlFor="stk_unsent"
+                            hint="rapport pas encore envoyé : demandez à l'hôtesse"
+                        >
+                            <TextInput
+                                id="stk_unsent"
+                                type="number"
+                                min="0"
+                                value={stockCount.sold}
+                                onChange={(e) =>
+                                    stockCount.setSold(e.target.value)
+                                }
+                                required
+                            />
+                            <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                                Ces ventes sortiront du stock à l'envoi du
+                                rapport. Stock enregistré : {stockCount.total}
+                                {stockCount.soldUnits > 0 &&
+                                    `, puis ${stockCount.count} à l'envoi`}
+                                .
+                            </p>
+                        </Field>
+                    )}
+                    {stockCount.total !== item.current_stock && (
                         <Field label="Motif de l'écart" htmlFor="stk_notes">
                             <TextInput
                                 id="stk_notes"

@@ -20,18 +20,19 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useStockCount } from '@/components/stock/use-stock-count';
 import { cn } from '@/lib/utils';
 
 /*
- * Gestion du stock depuis le terrain (hôtesse, commercial) : ajouter un produit du catalogue ou un nouveau,
- * corriger une quantité, réassort, retirer. Les adresses viennent de la page (routes terrain ou commercial) ;
+ * Gestion du stock depuis le terrain : corriger une quantité et réassort (hôtesse, commercial) ; ajouter un
+ * produit du catalogue ou un nouveau, retirer (commercial). Les adresses viennent de la page (routes terrain ou commercial) ;
  * le serveur vérifie les droits et prévient les hôtesses du site, dont l'écran se met à jour aussitôt.
  */
 
 export type StockEndpoints = {
-    store: (siteUuid: string) => string;
     update: (inventoryUuid: string) => string;
-    destroy: (inventoryUuid: string) => string;
+    /** Absent : pas de retrait possible (hôtesse). */
+    destroy?: (inventoryUuid: string) => string;
     restock: (inventoryUuid: string) => string;
 };
 
@@ -41,6 +42,8 @@ export type StockItem = {
     name: string;
     unit: string | null;
     stock: number;
+    /** Ventes du jour pas encore envoyées ; null si aucun rapport n'est ouvert pour ce produit. */
+    unsent: number | null;
 };
 
 export type CatalogueProduct = {
@@ -121,14 +124,14 @@ function AddProductModal({
     siteName,
     catalogue,
     present,
-    endpoints,
+    storeUrl,
     onClose,
 }: {
     siteUuid: string;
     siteName: string;
     catalogue: CatalogueProduct[];
     present: number[];
-    endpoints: StockEndpoints;
+    storeUrl: (siteUuid: string) => string;
     onClose: () => void;
 }) {
     const available = catalogue.filter((p) => !present.includes(p.id));
@@ -147,7 +150,7 @@ function AddProductModal({
         e.preventDefault();
         send(
             'post',
-            endpoints.store(siteUuid),
+            storeUrl(siteUuid),
             {
                 mode,
                 product_id: mode === 'existing' ? productId : null,
@@ -308,14 +311,14 @@ export function AddProductButton({
     siteName,
     catalogue,
     present,
-    endpoints,
+    storeUrl,
     className,
 }: {
     siteUuid: string;
     siteName: string;
     catalogue: CatalogueProduct[];
     present: number[];
-    endpoints: StockEndpoints;
+    storeUrl: (siteUuid: string) => string;
     className?: string;
 }) {
     const [open, setOpen] = useState(false);
@@ -336,7 +339,7 @@ export function AddProductButton({
                     siteName={siteName}
                     catalogue={catalogue}
                     present={present}
-                    endpoints={endpoints}
+                    storeUrl={storeUrl}
                     onClose={() => setOpen(false)}
                 />
             )}
@@ -358,12 +361,17 @@ function QuantityModal({
     onClose: () => void;
 }) {
     const restock = kind === 'restock';
-    const [value, setValue] = useState(restock ? '' : String(item.stock));
+    const [quantity, setQuantity] = useState('');
+    const stockCount = useStockCount(item.stock, item.unsent);
+    const value = restock ? quantity : stockCount.count;
+    const setValue = restock ? setQuantity : stockCount.setCount;
     const [notes, setNotes] = useState('');
     const [saving, setSaving] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const n = Number(value);
-    const after = restock ? item.stock + (Number.isFinite(n) ? n : 0) : n;
+    const after = restock
+        ? item.stock + (Number.isFinite(n) ? n : 0)
+        : stockCount.total;
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -374,7 +382,11 @@ function QuantityModal({
                 : endpoints.update(item.uuid),
             restock
                 ? { quantity: value, notes: notes || null }
-                : { current_stock: value, notes: notes || null },
+                : {
+                      current_stock: value,
+                      unsent_units: stockCount.soldUnits,
+                      notes: notes || null,
+                  },
             setSaving,
             setErrors,
             () => {
@@ -399,7 +411,7 @@ function QuantityModal({
                         label={
                             restock
                                 ? 'Quantité reçue'
-                                : 'Quantité réellement en stock'
+                                : 'Quantité comptée en rayon'
                         }
                         error={errors.quantity ?? errors.current_stock}
                     >
@@ -414,13 +426,31 @@ function QuantityModal({
                             required
                         />
                     </Field>
-                    {!restock && (
-                        <p className="rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800 ring-1 ring-amber-600/15">
-                            Les ventes du jour pas encore envoyées dans un
-                            rapport ne sont pas déduites de ce stock. Pour
-                            compter ce qui reste en fin de journée, utilisez
-                            plutôt la clôture du rapport.
-                        </p>
+                    {!restock && stockCount.onShift && (
+                        <>
+                            <Field
+                                label="Déjà vendu aujourd’hui"
+                                hint="(rapport pas encore envoyé, packs compris)"
+                                error={errors.unsent_units}
+                            >
+                                <input
+                                    type="number"
+                                    inputMode="numeric"
+                                    min={0}
+                                    value={stockCount.sold}
+                                    onChange={(e) =>
+                                        stockCount.setSold(e.target.value)
+                                    }
+                                    className={fieldClass}
+                                    required
+                                />
+                            </Field>
+                            <p className="rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800 ring-1 ring-amber-600/15">
+                                Vérifiez ce nombre : ces ventes sortiront du
+                                stock à l’envoi du rapport. Si vous en oubliez,
+                                elles seront comptées deux fois.
+                            </p>
+                        </>
                     )}
                     {value !== '' && Number.isFinite(after) && (
                         <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600 ring-1 ring-slate-100">
@@ -428,6 +458,9 @@ function QuantityModal({
                             <span className="font-semibold text-ink tabular-nums">
                                 {after} {item.unit}
                             </span>
+                            {!restock && stockCount.soldUnits > 0 && (
+                                <>, puis {value} à l’envoi du rapport</>
+                            )}
                         </p>
                     )}
                     <Field
@@ -471,7 +504,7 @@ export function StockItemActions({
 }) {
     const [modal, setModal] = useState<'adjust' | 'restock' | null>(null);
     const { ask, dialog } = useDeleteDialog<StockItem>({
-        getUrl: (i) => endpoints.destroy(i.uuid),
+        getUrl: (i) => endpoints.destroy?.(i.uuid) ?? '',
         getTitle: (i) => `Retirer ${i.name} ?`,
         getDescription: () =>
             'Le produit quitte le stock de ce magasin. Impossible s’il figure déjà dans un rapport (en cours ou envoyé) : mettez alors son stock à 0.',
@@ -512,14 +545,18 @@ export function StockItemActions({
                         <PencilLine className="mr-2 size-4" />
                         Corriger la quantité
                     </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                        className="cursor-pointer rounded-lg text-red-600 focus:bg-red-50 focus:text-red-600"
-                        onSelect={() => ask(item)}
-                    >
-                        <Trash2 className="mr-2 size-4" />
-                        Retirer du magasin
-                    </DropdownMenuItem>
+                    {endpoints.destroy && (
+                        <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                                className="cursor-pointer rounded-lg text-red-600 focus:bg-red-50 focus:text-red-600"
+                                onSelect={() => ask(item)}
+                            >
+                                <Trash2 className="mr-2 size-4" />
+                                Retirer du magasin
+                            </DropdownMenuItem>
+                        </>
+                    )}
                 </DropdownMenuContent>
             </DropdownMenu>
             {modal && (

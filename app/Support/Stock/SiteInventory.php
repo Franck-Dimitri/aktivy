@@ -66,9 +66,17 @@ final class SiteInventory
         return $inventory;
     }
 
-    /** Corrige la quantité en stock (et les seuils, s'ils sont donnés). */
-    public static function adjust(SiteProduct $inventory, int $stock, ?int $alert, ?int $critical, ?string $notes, User $by): void
+    /**
+     * Corrige la quantité en stock (et les seuils, s'ils sont donnés).
+     *
+     * $counted est ce qui se trouve vraiment en rayon. Les ventes du jour ne sortent du stock qu'à l'envoi du
+     * rapport : celles déjà faites et pas encore envoyées ($unsent) s'y ajoutent, sinon elles seraient
+     * déduites deux fois. Sans rapport ouvert (il vient d'être envoyé), elles sont déjà déduites : ignorées.
+     */
+    public static function adjust(SiteProduct $inventory, int $counted, ?int $alert, ?int $critical, ?string $notes, User $by, int $unsent = 0): void
     {
+        $stock = $counted + ($unsent > 0 && array_key_exists($inventory->id, self::unsentUnits([$inventory->site_id])) ? $unsent : 0);
+
         if ($alert !== null && $critical !== null) {
             $inventory->update(['alert_threshold' => $alert, 'critical_threshold' => min($critical, $alert), 'updated_by' => $by->id]);
         }
@@ -156,6 +164,25 @@ final class SiteInventory
             ->where('status', 'draft')
             ->whereDate('report_date', today())
             ->get(['id', 'site_id', 'user_id']);
+    }
+
+    /**
+     * Ventes du jour connues du serveur et pas encore déduites du stock (brouillons), par ligne de stock.
+     * Un produit absent du résultat ne figure dans aucun rapport ouvert.
+     *
+     * @param  array<int, int>  $siteIds
+     * @return array<int, int>
+     */
+    public static function unsentUnits(array $siteIds): array
+    {
+        return DailyReportLine::query()
+            ->whereNotNull('site_product_id')
+            ->whereHas('report', fn ($q) => $q->whereIn('site_id', $siteIds)->where('status', 'draft')->whereDate('report_date', today()))
+            ->selectRaw('site_product_id, SUM(units_sold) as total')
+            ->groupBy('site_product_id')
+            ->pluck('total', 'site_product_id')
+            ->map(fn ($total) => (int) $total)
+            ->all();
     }
 
     /**

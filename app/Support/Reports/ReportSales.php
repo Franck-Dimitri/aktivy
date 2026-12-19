@@ -79,6 +79,7 @@ class ReportSales
 
         $restocked = self::restocked($report, $lines);
         $counted = self::counted($report, $lines);
+        $lowered = self::lowered($report, $lines);
         $packUnits = [];
         $packRevenue = [];
         $soldPacks = [];
@@ -113,9 +114,11 @@ class ReportSales
             // Saisie impossible : on ne vend pas plus que ce qu'il y avait sur le site. Un inventaire qui
             // baisse le stock ne bloque pas l'hôtesse : ses ventes ont pu avoir lieu avant.
             $available += max(0, $corrected);
-            if ($units > $available) {
+            // Même règle pour une correction à la baisse (déjà reportée sur le stock d'ouverture).
+            $limit = $available - ($lowered[$line->id] ?? 0);
+            if ($units > $limit) {
                 throw ValidationException::withMessages([
-                    'lines' => "{$line->product_name} : {$units} unités déclarées pour {$available} disponibles.",
+                    'lines' => "{$line->product_name} : {$units} unités déclarées pour {$limit} disponibles.",
                 ]);
             }
 
@@ -174,18 +177,28 @@ class ReportSales
     }
 
     /**
+     * Baisse nette (0 ou négative) due aux corrections de stock faites pendant le service, par id de ligne.
+     * Elle est déjà dans le stock d'ouverture (cf. SiteInventory::adjust) et ne sert qu'à ne pas bloquer des
+     * ventes faites avant la correction.
+     *
      * @param  Collection<int, DailyReportLine>|null  $lines
      * @return array<int, int>
      */
+    public static function lowered(DailyReport $report, ?Collection $lines = null): array
+    {
+        return array_map(fn (int $total) => min(0, $total), self::moved($report, StockMovement::ADJUSTMENT, $lines));
+    }
+
     /**
-     * @param  string|array<int, string>  $types
+     * @param  Collection<int, DailyReportLine>|null  $lines
+     * @return array<int, int>
      */
-    private static function moved(DailyReport $report, string|array $types, ?Collection $lines): array
+    private static function moved(DailyReport $report, string $type, ?Collection $lines): array
     {
         $lines ??= $report->lines()->get();
         $since = $report->visit?->checked_in_at;
 
-        $bySiteProduct = StockMovement::whereIn('type', (array) $types)
+        $bySiteProduct = StockMovement::where('type', $type)
             ->whereIn('site_product_id', $lines->pluck('site_product_id'))
             ->where('created_at', '>=', $since)
             ->when($report->submitted_at, fn ($q) => $q->where('created_at', '<=', $report->submitted_at))

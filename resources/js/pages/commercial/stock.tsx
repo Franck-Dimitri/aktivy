@@ -23,6 +23,7 @@ type Product = {
     unit: string | null;
     price: number;
     stock: number;
+    unsent: number | null;
     alert_threshold: number;
     critical_threshold: number;
     status: 'normal' | 'warning' | 'critical';
@@ -38,7 +39,6 @@ type Site = {
 };
 
 const endpoints: StockEndpoints = {
-    store: (site) => store(site).url,
     update: (item) => update(item).url,
     destroy: (item) => destroy(item).url,
     restock: (item) => restock(item).url,
@@ -204,7 +204,7 @@ export default function CommercialStock({
                                             present={site.products.map(
                                                 (p) => p.product_id,
                                             )}
-                                            endpoints={endpoints}
+                                            storeUrl={(site) => store(site).url}
                                         />
                                     }
                                 >

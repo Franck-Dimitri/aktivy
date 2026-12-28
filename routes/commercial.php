@@ -7,6 +7,7 @@ use App\Http\Controllers\Commercial\ControlVisitController;
 use App\Http\Controllers\Commercial\DashboardController;
 use App\Http\Controllers\Commercial\StockController;
 use App\Http\Controllers\Commercial\TourController;
+use App\Http\Controllers\Reports\ActivityReportController;
 use App\Http\Controllers\Stock\FieldStockController;
 use App\Http\Middleware\EnsureModuleIsActive;
 use App\Http\Middleware\EnsureUserHasRole;
@@ -18,6 +19,8 @@ Route::middleware(['auth', 'verified', EnsureUserHasRole::using(Role::Commercial
         Route::get('tableau-de-bord', DashboardController::class)->name('dashboard');
         Route::get('/', [TourController::class, 'index'])->name('home');
         Route::get('visites', [TourController::class, 'history'])->name('history');
+        // Son rapport d'activité en PDF (semaine, mois ou dates libres)
+        Route::get('mon-activite', [ActivityReportController::class, 'mine'])->middleware(EnsureModuleIsActive::using(Module::Reporting))->name('activity.pdf');
         Route::post('visites', [ControlVisitController::class, 'store'])->name('visits.store');
         Route::post('visites/{visit}/fiches', [ControlVisitController::class, 'sheet'])->name('visits.sheet');
         Route::post('visites/{visit}/inventaire', [ControlVisitController::class, 'inventory'])->middleware(EnsureModuleIsActive::using(Module::Stocks))->name('visits.inventory');

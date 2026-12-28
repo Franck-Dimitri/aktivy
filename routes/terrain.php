@@ -3,6 +3,7 @@
 use App\Enums\Module;
 use App\Enums\Role;
 use App\Http\Controllers\ReportPhotoController;
+use App\Http\Controllers\Reports\ActivityReportController;
 use App\Http\Controllers\Stock\FieldStockController;
 use App\Http\Controllers\Terrain\ControlController;
 use App\Http\Controllers\Terrain\DailyReportController;
@@ -50,6 +51,10 @@ Route::middleware(['auth', 'verified', EnsureUserHasRole::using(Role::FieldAgent
         Route::get('rapports/{dailyReport}/pdf', ReportPdfController::class)
             ->middleware(EnsureModuleIsActive::using(Module::Reporting))
             ->name('reports.pdf');
+        // Son rapport d'activité en PDF (semaine, mois ou dates libres)
+        Route::get('mon-activite', [ActivityReportController::class, 'mine'])
+            ->middleware(EnsureModuleIsActive::using(Module::Reporting))
+            ->name('activity.pdf');
 
         // Stock de ses points de vente, en lecture seule
         Route::get('stock', StockController::class)->name('stock');

@@ -32,6 +32,7 @@ use App\Http\Controllers\Company\StockCountController;
 use App\Http\Controllers\Company\SubscriptionController;
 use App\Http\Controllers\Company\TicketController;
 use App\Http\Controllers\Company\WeeklyTargetController;
+use App\Http\Controllers\Reports\ActivityReportController;
 use App\Http\Middleware\EnsureModuleIsActive;
 use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Support\Facades\Route;
@@ -57,6 +58,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('rapports', [ReportController::class, 'index'])->middleware(EnsureModuleIsActive::using(Module::Reporting))->name('reports.index');
             Route::get('rapports/export', [ReportController::class, 'export'])->middleware(EnsureModuleIsActive::using(Module::Reporting))->name('reports.export');
             Route::get('rapports/pdf', [ReportController::class, 'pdf'])->middleware(EnsureModuleIsActive::using(Module::Reporting))->name('reports.pdf');
+            // Rapport d'activité de l'équipe (semaine, mois ou dates libres)
+            Route::get('rapports/activite', [ActivityReportController::class, 'team'])->middleware(EnsureModuleIsActive::using(Module::Reporting))->name('reports.activity');
             // Onglet « Objectifs » : qui atteint son objectif de la semaine ou du mois
             Route::get('rapports/objectifs', [ReportController::class, 'objectives'])->middleware(EnsureModuleIsActive::using(Module::Reporting))->name('reports.objectives');
 

@@ -9,6 +9,8 @@ import { MetricStrip } from '@/components/page/surface';
 import { initials } from '@/lib/initials';
 import { cn } from '@/lib/utils';
 import { history, home } from '@/routes/commercial';
+import { pdf as activityPdf } from '@/routes/commercial/activity';
+import { ActivityPdfButton } from '@/components/reports/activity-pdf-button';
 
 type Control = {
     hostess: string | null;
@@ -108,9 +110,15 @@ export default function CommercialVisits({
                 title="Mes visites"
                 description="L’historique de vos passages en magasin et des fiches remplies."
                 actions={
-                    <ActionLink href={home().url} icon={<MapPin />}>
-                        Ma tournée
-                    </ActionLink>
+                    <div className="flex flex-wrap gap-2">
+                        <ActivityPdfButton
+                            url={(q) => activityPdf({ query: q }).url}
+                            description="Vos passages en magasin, inventaires et bons de commande, en PDF."
+                        />
+                        <ActionLink href={home().url} icon={<MapPin />}>
+                            Ma tournée
+                        </ActionLink>
+                    </div>
                 }
             >
                 <div className="flex flex-col gap-6">

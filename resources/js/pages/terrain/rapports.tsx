@@ -31,6 +31,8 @@ import {
     pdf as reportPdf,
 } from '@/routes/terrain/reports';
 import { show as reportShow } from '@/routes/terrain/report';
+import { pdf as activityPdf } from '@/routes/terrain/activity';
+import { ActivityPdfButton } from '@/components/reports/activity-pdf-button';
 import { formatAmount } from '@/lib/format';
 
 /* ─────────────────────── Types ─────────────────────── */
@@ -787,6 +789,12 @@ export default function TerrainRapports({
             <Page
                 title="Mes rapports"
                 description={`${reports.length} rapport${reports.length > 1 ? 's' : ''} dans l'historique`}
+                actions={
+                    <ActivityPdfButton
+                        url={(q) => activityPdf({ query: q }).url}
+                        description="Vos journées, heures, ventes et objectif, en PDF."
+                    />
+                }
             >
                 {reports.length === 0 ? (
                     <div className={cn(card, 'p-10 sm:p-16')}>

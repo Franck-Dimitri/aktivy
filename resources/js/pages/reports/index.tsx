@@ -1,3 +1,4 @@
+import { ActivityPdfButton } from '@/components/reports/activity-pdf-button';
 import { Head, router } from '@inertiajs/react';
 import {
     CalendarRange,
@@ -19,6 +20,7 @@ import {
     exportMethod as exportRoute,
     index as reportsIndex,
     pdf as pdfRoute,
+    activity as activityRoute,
 } from '@/routes/reports';
 import { EvolutionChart, type TimelinePoint } from './evolution-chart';
 import { day, money, number, signedPercent, variation } from './format';
@@ -249,6 +251,10 @@ export default function ReportsIndex(props: Props) {
                 description="Ventes déclarées par vos hôtesses dans leurs rapports journaliers envoyés. Exportez-les en Excel pour votre comptabilité."
                 actions={
                     <div className="flex flex-wrap gap-2">
+                        <ActivityPdfButton
+                            url={(q) => activityRoute({ query: q }).url}
+                            description="Présence des hôtesses, ventes, objectifs et points à suivre, en PDF."
+                        />
                         <a
                             href={pdfUrl}
                             download

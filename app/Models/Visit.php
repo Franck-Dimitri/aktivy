@@ -53,6 +53,9 @@ class Visit extends Model
     /** Au-delà de cette distance du site (en mètres), le pointage est signalé « hors site ». */
     public const OFF_SITE_METERS = 300;
 
+    /** Durée d'une journée au-delà de laquelle elle n'est pas enregistrée (cf. checkout). */
+    public const MAX_DURATION_MINUTES = 24 * 60;
+
     /**
      * Pointage fait loin du site : null si la distance n'est pas connue.
      */
@@ -134,7 +137,10 @@ class Visit extends Model
         $this->checked_out_at = $at;
         $this->checkout_latitude = $latitude;
         $this->checkout_longitude = $longitude;
-        $this->duration_minutes = (int) $this->checked_in_at->diffInMinutes($at);
+        // Clôturée plus d'une journée après le pointage (journée oubliée, rouverte des semaines plus tard) :
+        // la durée ne dit rien du temps passé au magasin, elle fausserait les moyennes. Elle reste inconnue.
+        $minutes = (int) $this->checked_in_at->diffInMinutes($at);
+        $this->duration_minutes = $minutes <= self::MAX_DURATION_MINUTES ? $minutes : null;
         $this->status = VisitStatus::Completed;
 
         if ($notes !== null) {

@@ -180,10 +180,45 @@ class AccessControlTest extends TestCase
             'assigned_by' => $manager->id,
         ]);
 
-        $this->actingAs($manager)->delete(route('sites.destroy', $site));
+        $this->actingAs($manager)->delete(route('sites.destroy', $site), ['confirm_name' => $site->name]);
 
         $this->assertSame(AffectationStatus::Completed, $affectation->fresh()->status);
         $this->actingAs($manager)->get(route('affectations.index'))->assertOk();
+    }
+
+    public function test_a_site_with_assigned_staff_is_only_deleted_once_its_name_is_typed()
+    {
+        $manager = User::factory()->create();
+        $agent = User::factory()->fieldAgent()->create(['company_id' => $manager->company_id]);
+        $site = $this->site($manager);
+        $site->update(['name' => 'Santa Lucia Essos']);
+        $affectation = $manager->company->affectations()->create([
+            'site_id' => $site->id,
+            'user_id' => $agent->id,
+            'starts_on' => now()->toDateString(),
+            'status' => AffectationStatus::Active,
+            'assigned_by' => $manager->id,
+        ]);
+
+        // Un clic de trop, ou un mauvais nom : rien ne bouge
+        $this->actingAs($manager)->delete(route('sites.destroy', $site))->assertSessionHasErrors('confirm_name');
+        $this->actingAs($manager)->delete(route('sites.destroy', $site), ['confirm_name' => 'Essos'])->assertSessionHasErrors('confirm_name');
+        $this->assertNotSoftDeleted($site);
+        $this->assertSame(AffectationStatus::Active, $affectation->fresh()->status);
+
+        // Majuscules, accents et espaces en trop ne comptent pas
+        $this->actingAs($manager)->delete(route('sites.destroy', $site), ['confirm_name' => '  santa  lucia ÉSSOS '])->assertSessionHasNoErrors();
+        $this->assertSoftDeleted($site);
+        $this->assertSame(AffectationStatus::Completed, $affectation->fresh()->status);
+    }
+
+    public function test_a_site_without_assigned_staff_is_deleted_in_one_click()
+    {
+        $manager = User::factory()->create();
+        $site = $this->site($manager);
+
+        $this->actingAs($manager)->delete(route('sites.destroy', $site))->assertSessionHasNoErrors();
+        $this->assertSoftDeleted($site);
     }
 
     public function test_the_manager_of_a_pending_company_can_log_back_in_to_finish_onboarding()

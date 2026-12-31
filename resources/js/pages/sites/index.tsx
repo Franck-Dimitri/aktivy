@@ -256,8 +256,23 @@ export default function SitesIndex({ sites, filters, stats, types }: Props) {
     const { ask, dialog } = useDeleteDialog<SiteListItem>({
         getUrl: (s) => siteDestroy(s.uuid).url,
         getTitle: (s) => `Supprimer « ${s.name} » ?`,
-        getDescription: () =>
-            'Ses affectations et visites passées restent consultables.',
+        getDescription: (s) =>
+            s.active_affectations_count > 0 ? (
+                <>
+                    <b className="text-red-700">
+                        {s.active_affectations_count === 1
+                            ? '1 personne y est affectée'
+                            : `${s.active_affectations_count} personnes y sont affectées`}{' '}
+                        : elles perdront ce point de vente et ne pourront plus y
+                        pointer.
+                    </b>{' '}
+                    Les visites et rapports passés restent consultables.
+                </>
+            ) : (
+                'Ses affectations et visites passées restent consultables.'
+            ),
+        getConfirmText: (s) =>
+            s.active_affectations_count > 0 ? s.name : null,
         getSuccessMessage: (s) => `« ${s.name} » a été supprimé.`,
         confirmLabel: 'Supprimer',
         icon: Trash2,

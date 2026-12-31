@@ -72,7 +72,24 @@ export default function SiteShow({
         getUrl: (s) => siteDestroy(s.uuid).url,
         getTitle: (s) => `Supprimer « ${s.name} » ?`,
         getDescription: () =>
-            'Les affectations et visites passées restent consultables.',
+            affectations.length > 0 ? (
+                <>
+                    <b className="text-red-700">
+                        {affectations.length === 1
+                            ? '1 personne perdra son affectation'
+                            : `${affectations.length} personnes perdront leur affectation`}{' '}
+                        {affectations.length === 1
+                            ? ' et ne pourra'
+                            : ' et ne pourront'}{' '}
+                        plus pointer ici :
+                    </b>{' '}
+                    {affectations.map((a) => a.agent_name).join(', ')}. Les
+                    visites et rapports passés restent consultables.
+                </>
+            ) : (
+                'Les affectations et visites passées restent consultables.'
+            ),
+        getConfirmText: (s) => (affectations.length > 0 ? s.name : null),
         getSuccessMessage: (s) => `« ${s.name} » a été supprimé.`,
         confirmLabel: 'Supprimer',
         icon: Trash2,

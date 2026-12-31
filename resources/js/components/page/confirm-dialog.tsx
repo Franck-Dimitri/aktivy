@@ -3,6 +3,7 @@ import { Trash2, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { ActionButton } from '@/components/page/buttons';
+import { Input } from '@/components/ui/input';
 import {
     Dialog,
     DialogContent,
@@ -20,8 +21,19 @@ type ConfirmDialogProps = {
     loading?: boolean;
     icon?: LucideIcon;
     tone?: 'danger' | 'primary';
-    onConfirm: () => void;
+    /** Si présent : le bouton reste grisé tant que ce texte n'est pas retapé (suppressions lourdes). */
+    confirmText?: string | null;
+    onConfirm: (typed: string) => void;
 };
+
+/** Majuscules, accents et espaces en trop ne comptent pas : même règle que côté serveur. */
+const normalize = (v: string) =>
+    v
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
 
 /**
  * Remplace window.confirm() : boîte de dialogue propre, avec chargement sur le bouton de confirmation.
@@ -36,14 +48,22 @@ export function ConfirmDialog({
     loading = false,
     icon: Icon = Trash2,
     tone = 'danger',
+    confirmText = null,
     onConfirm,
 }: ConfirmDialogProps) {
     const danger = tone === 'danger';
+    const [typed, setTyped] = useState('');
+    const blocked =
+        !!confirmText && normalize(typed) !== normalize(confirmText);
 
     return (
         <Dialog
             open={open}
-            onOpenChange={(next) => !loading && onOpenChange(next)}
+            onOpenChange={(next) => {
+                if (loading) return;
+                if (!next) setTyped('');
+                onOpenChange(next);
+            }}
         >
             <DialogContent
                 accent={danger ? 'red' : 'green'}
@@ -71,6 +91,24 @@ export function ConfirmDialog({
                         <DialogDescription className="mt-1.5 text-sm leading-relaxed text-slate-500">
                             {description}
                         </DialogDescription>
+                        {confirmText && (
+                            <label className="mt-4 block text-sm text-slate-600">
+                                Pour confirmer, tapez{' '}
+                                <b className="text-ink">{confirmText}</b>
+                                <Input
+                                    className="mt-1.5"
+                                    value={typed}
+                                    autoComplete="off"
+                                    onChange={(e) => setTyped(e.target.value)}
+                                    onKeyDown={(e) =>
+                                        e.key === 'Enter' &&
+                                        !blocked &&
+                                        !loading &&
+                                        onConfirm(typed)
+                                    }
+                                />
+                            </label>
+                        )}
                     </div>
                 </div>
                 <div
@@ -89,7 +127,8 @@ export function ConfirmDialog({
                     <ActionButton
                         variant={danger ? 'danger' : 'primary'}
                         loading={loading}
-                        onClick={onConfirm}
+                        disabled={blocked}
+                        onClick={() => onConfirm(typed)}
                     >
                         {confirmLabel}
                     </ActionButton>
@@ -111,6 +150,7 @@ export function useDeleteDialog<T>({
     getSuccessMessage,
     confirmLabel = 'Supprimer',
     icon,
+    getConfirmText,
 }: {
     getUrl: (item: T) => string;
     getTitle: (item: T) => string;
@@ -118,6 +158,8 @@ export function useDeleteDialog<T>({
     getSuccessMessage: (item: T) => string;
     confirmLabel?: string;
     icon?: LucideIcon;
+    /** Texte à retaper avant de confirmer (null : simple clic). Envoyé au serveur dans confirm_name. */
+    getConfirmText?: (item: T) => string | null;
 }) {
     const [open, setOpen] = useState(false);
     const [target, setTarget] = useState<T | null>(null);
@@ -128,10 +170,14 @@ export function useDeleteDialog<T>({
         setOpen(true);
     };
 
-    const confirm = () => {
+    const confirmText =
+        target === null ? null : (getConfirmText?.(target) ?? null);
+
+    const confirm = (typed: string) => {
         if (target === null) return;
 
         router.delete(getUrl(target), {
+            data: confirmText ? { confirm_name: typed } : {},
             preserveScroll: true,
             onStart: () => setProcessing(true),
             onSuccess: () => {
@@ -159,6 +205,7 @@ export function useDeleteDialog<T>({
                 confirmLabel={confirmLabel}
                 icon={icon}
                 loading={processing}
+                confirmText={confirmText}
                 onConfirm={confirm}
             />
         );

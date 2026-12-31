@@ -18,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -592,6 +593,16 @@ class SiteController extends Controller
     {
         $this->authorizeCompany($request, $site);
 
+        // Des hôtesses y travaillent encore : on exige le nom du site tapé à la main,
+        // pour qu'un clic de trop ne laisse pas une équipe sans point de vente.
+        $assigned = $site->affectations()->where('status', AffectationStatus::Active)->count();
+
+        if ($assigned > 0 && ! self::sameName((string) $request->input('confirm_name'), $site->name)) {
+            return back()->withErrors([
+                'confirm_name' => "Tapez le nom du site « {$site->name} » pour confirmer la suppression.",
+            ]);
+        }
+
         // Plus personne ne doit pouvoir pointer sur un site supprimé
         $site->affectations()
             ->where('status', AffectationStatus::Active)
@@ -601,6 +612,16 @@ class SiteController extends Controller
 
         return redirect()->route('sites.index')
             ->with('success', 'Site supprimé.');
+    }
+
+    /**
+     * Compare deux noms sans tenir compte des majuscules, accents ni espaces en trop.
+     */
+    private static function sameName(string $typed, string $name): bool
+    {
+        $clean = fn (string $v) => Str::lower(Str::ascii(Str::squish($v)));
+
+        return $typed !== '' && $clean($typed) === $clean($name);
     }
 
     /**
